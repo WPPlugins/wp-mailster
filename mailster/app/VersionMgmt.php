@@ -24,13 +24,13 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 	class MstVersionMgmt
 	{
         const MST_PT_NAME = 'WP Mailster Free';
-        const MST_PT_DATE = 'April 2021';
+        const MST_PT_DATE = 'August 2021';
 
         const MST_PT_TOP = '1';
         const MST_PT_SUB = '6';
-        const MST_PT_FIX = '20';
+        const MST_PT_FIX = '21';
         const MST_PT_BET = '-';
-        const MST_PT_BLD = '153';
+        const MST_PT_BLD = '154';
 
 		const MST_FT_REC_OCT    = '62';
         const MST_FT_MLT_OCT    = '3';

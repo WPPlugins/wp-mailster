@@ -2,7 +2,7 @@
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, group communication
 Requires at least: 4.3
-Tested up to: 5.7
+Tested up to: 5.8
 Stable tag: trunk
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -56,6 +56,14 @@ The cause can be a lot of things, e.g. hitting send limits (per hour/day) or sen
 You need to find out what your email servers are telling WP Mailster. Please follow our troubleshooting guide on our site.
 
 == Changelog ==
+
+= 1.6.21 =
+*Release Date - August 20th, 2021*
+
+*   [Improvement] Turn off opportunistic STARTTLS for imap_open
+*   [Improvement] Tested with WordPress v5.8
+*   [Bug Fix] Fix for PHP Deprecated:  Required parameter $value follows optional parameter $options
+*   [Bug Fix] Fix text string / spelling mistakes
 
 = 1.6.20 =
 *Release Date - April 15th, 2021*
@@ -425,6 +433,9 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 
 
 == Upgrade Notice ==
+= 1.6.21 =
+Fix spelling mistakes, fix PHP warnings, turn off opportunistic STARTTLS for imap_open
+
 = 1.6.20 =
 Catch digest sending problems, fix PHP warnings
 
@@ -439,10 +450,5 @@ Attachments are deleted when emails are removed from archive, more logging, fix 
 
 = 1.6.16 =
 Pro editions: registration plugin, improved profile shortcode, fix for CSV duplicate check, fix for send throttling
-
-= 1.6.15 =
-Fix for several WordPress 5.5 incompatibilities
-
-
 
 

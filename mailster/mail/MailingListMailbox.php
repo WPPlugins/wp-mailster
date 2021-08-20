@@ -34,7 +34,11 @@ class MstMailingListMailbox
 		$log = MstFactory::getLogger();
 		$mstConfig	= MstFactory::getConfig();
 		$useSecAuth = $this->mList->mail_in_use_sec_auth !== '0' ? '/secure' : '';
-		$useSec = $this->mList->mail_in_use_secure !== '' ? '/' . $this->mList->mail_in_use_secure : '';
+		if(is_null($this->mList->mail_in_use_secure) || $this->mList->mail_in_use_secure === ''){
+			$useSec = '/notls'; // against opportunistic STARTTLS
+		}else{
+			$useSec = '/' . $this->mList->mail_in_use_secure;
+		}
 		$protocol = $this->mList->mail_in_protocol !== '' ? '/' . $this->mList->mail_in_protocol : '';
 		$host =  '{'. trim($this->mList->mail_in_host) . ':' 
 					. trim($this->mList->mail_in_port) 

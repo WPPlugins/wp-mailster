@@ -28,7 +28,7 @@
 					$tmpUser = $subscrUtils->getUserByEmail( $user->user_email );
 					$subscrUtils->sendWelcomeOrGoodbyeSubscriberMsg( $tmpUser['name'], $user->user_email, $listId, MstConsts::SUB_TYPE_UNSUBSCRIBE );
 					if ( $success ) {
-						$message = __("Unsubscription Su'tccessful", 'wp-mailster');
+						$message = __("Unsubscription Successful", 'wp-mailster');
                         // ####### TRIGGER NEW EVENT #######
                         $mstEvents = MstFactory::getEvents();
                         $mstEvents->userUnsubscribedOnWebsite($user->user_email, $listId);

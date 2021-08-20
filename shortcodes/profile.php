@@ -100,7 +100,7 @@ $page_sfx = $pageclass_sfx;
 									$actionPossible = true;
 								}
 							} else {
-								$actionTitle = __( 'subscribe', 'wp-mailster');
+								$actionTitle = __( 'Subscribe', 'wp-mailster');
 								//$actionLink = 'index.php?view=profile&task=subscribe&listID='. $list->id.'&bl='.$backlink;
 								$actionLink  = '?subpage=profile_subscribe&amp;listID='. $list->id.'&bl='.$backlink;
 								if($list->allow_subscribe) {

@@ -35,7 +35,11 @@ function conncheck_callback() {
 		if (extension_loaded('imap')){
 
             $useSecAuth = $in_sec_auth !== '0' ? '/secure' : '';
-            $useSec	 = $in_secure !== '' ? '/' . $in_secure : '';
+            if(is_null($in_secure) || $in_secure === ''){
+                $useSec = '/notls'; // against opportunistic STARTTLS
+            }else{
+                $useSec = '/' . $in_secure;
+            }
             $protocol = $in_protocol !== '' ? '/' . $in_protocol : '';
 
 			$openTimeoutOld = imap_timeout(IMAP_OPENTIMEOUT);
