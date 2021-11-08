@@ -602,54 +602,119 @@ class MstMailSender
 		}
 					
 		if($mList->reply_to_sender != 2){ 
-			$replyTo = $mailUtils->getReplyToArray($mList, $mail->from_email, trim(str_replace(',', ' ', $mail->from_name)));	
-			$mail2send->addReplyTo($replyTo[0], $replyTo[1]); // only in the cases where exact one address should be the reply-to destination
+			$replyTo = $mailUtils->getReplyToArray($mList, $mail->from_email, trim(str_replace(',', ' ', $mail->from_name)));
+			try{
+				// only in the cases where exact one address should be the reply-to destination
+				$mail2send->addReplyTo($replyTo[0], $replyTo[1]);
+			} catch (Exception $e) {
+				$exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+				$log->error('prepareMail addReplyTo for'.print_r($replyTo, true).' caused exception: '.$exceptionErrorMsg);
+			}
 		}
 		
 		if($mail->has_attachments === '1') { // add attachments...
-			$attachs = $attachUtils->getAttachmentsOfMail($mail->id);	
-			$log->debug('prepareMail: has ' . count($attachs) . ' attachments...', MstConsts::LOGENTRY_MAIL_SEND);		
-			for($k = 0; $k < count($attachs); $k++) {
-				$log->debug('prepareMail: ----------- add attachment ' . ($k+1) . ' -----------', MstConsts::LOGENTRY_MAIL_SEND);			
-				$attach = &$attachs[$k];
-				$upload_dir = wp_upload_dir();
-				$basepath = $upload_dir['basedir'];
-				$pathToImage = $basepath.trim($attach->filepath);
-				$filePath = $pathToImage."/".$attach->filename;
-				$log->debug('Filepath of attachment: '.$filePath);
-				$newFilename = rawurldecode($attach->filename);
-				$log->debug('File name before URL decode: '.$attach->filename);
-				$log->debug('File name after URL decode: '.$newFilename);
-				$typeStr = $attachUtils->getAttachmentTypeString($attach->type, $attach->subtype);
-				$params = trim($attach->params);
-				$log->debug('prepareMail: has type: ' . $typeStr, MstConsts::LOGENTRY_MAIL_SEND);		
-				
-				if($attach->disposition == MstConsts::DISPOSITION_TYPE_ATTACH){
-					if(strtoupper(trim($attach->subtype)) === 'CALENDAR' ){
-						$log->debug('prepareMail: adding as calendar entry: ' . $filePath, MstConsts::LOGENTRY_MAIL_SEND);
-						if(strtolower(trim($attach->filename)) === strtolower(trim(MstConsts::ATTACHMENT_NO_FILENAME_FOUND))){							
-							$log->debug('prepareMail: we have no filename for this calendar entry, take "meeting.ics"', MstConsts::LOGENTRY_MAIL_SEND);
-							$newFilename = 'meeting.ics';
+			$mail2send = $this->prepareAttachments($mail2send, $mail); // add attachments...
+		}else{
+			$log->debug('prepareMail Mail has no attachments', MstConsts::LOGENTRY_MAIL_SEND);
+		}
+
+		$log->debug('Prepared Mail: ' . print_r($mail2send, true), MstConsts::LOGENTRY_MAIL_SEND);
+		return $mail2send;
+	}
+
+
+    /**
+     * @param MstMailer $mail2send
+     * @param stdClass $mail mail object
+     * @return MstMailer
+     */
+    function prepareAttachments($mail2send, $mail){
+		$log = MstFactory::getLogger();
+		$attachUtils = MstFactory::getAttachmentsUtils();
+		$attachs = $attachUtils->getAttachmentsOfMail($mail->id);
+		$log->debug('prepareAttachments: has ' . count($attachs) . ' attachments...', MstConsts::LOGENTRY_MAIL_SEND);
+		for($k = 0; $k < count($attachs); $k++) {
+			$log->debug('prepareAttachments: ----------- add attachment ' . ($k+1) . ' -----------', MstConsts::LOGENTRY_MAIL_SEND);
+			$attach = &$attachs[$k];
+			$upload_dir = wp_upload_dir();
+			$basepath = $upload_dir['basedir'];
+			$pathToImage = $basepath.trim($attach->filepath);
+			$filePath = $pathToImage."/".$attach->filename;
+			$log->debug('Filepath of attachment: '.$filePath);
+			$newFilename = rawurldecode($attach->filename);
+			$log->debug('File name before URL decode: '.$attach->filename);
+			$log->debug('File name after URL decode: '.$newFilename);
+			$typeStr = $attachUtils->getAttachmentTypeString($attach->type, $attach->subtype);
+			$params = trim($attach->params);
+			$log->debug('prepareAttachments: has type: ' . $typeStr, MstConsts::LOGENTRY_MAIL_SEND);
+			if(file_exists($filePath)){
+				$fileSize = filesize($filePath);
+				$log->debug('prepareAttachments Filepath of attachment exists: '.$filePath.' -> size is '.$fileSize.' bytes', MstConsts::LOGENTRY_MAIL_SEND);
+				if($fileSize > 0){
+					$mailSizeInKBytes = floor($fileSize/1024); // bytes to kBytes
+					if($mailSizeInKBytes >= 1024){ // larger than 1 MB
+						$mailSizeInMegaBytes = floor($mailSizeInKBytes/1024);
+						$log->debug('Mail "'.$mail->subject.'" attachment '.$newFilename.' has a size of '.$mailSizeInMegaBytes.' MB!', MstConsts::LOGENTRY_MAIL_SEND);
+						if($mailSizeInKBytes >= 3){ // larger than 3 MB
+							$log->info('Mail " attachment '.$newFilename.' has a size of '.$mailSizeInMegaBytes.' MB!', MstConsts::LOGENTRY_MAIL_SEND);
 						}
+						if($mailSizeInKBytes >= 10){ // larger than 10 MB
+							$log->warning('Mail "'.$mail->subject.' attachment '.$newFilename.' has a size of '.$mailSizeInMegaBytes.' MB!', MstConsts::LOGENTRY_MAIL_SEND);
+						}
+						if($mailSizeInKBytes >= 20){ // larger than 20 MB
+							$log->error('Mail "'.$mail->subject.' attachment '.$newFilename.' has a size of '.$mailSizeInMegaBytes.' MB!', MstConsts::LOGENTRY_MAIL_SEND);
+						}
+					}else{
+						$log->debug('Mail "'.$mail->subject.' attachment '.$newFilename.' is small with a size of '.$mailSizeInKBytes.' kBytes', MstConsts::LOGENTRY_MAIL_SEND);
 					}
-					$log->debug('prepareMail: adding as attachment: ' . $newFilename . ', type: ' . $typeStr . ', params: ' . $params . ' (path: ' . $filePath . ')', MstConsts::LOGENTRY_MAIL_SEND);
-					$mail2send->AddAttachment($filePath, $newFilename, 'base64', $typeStr . $params);
-				}elseif($attach->disposition == MstConsts::DISPOSITION_TYPE_INLINE){
-					$contentId = $attach->content_id;
-					$noContentIdProvided =  (is_null($contentId) || (trim($contentId) === '') );
-					if($noContentIdProvided){
-						$log->debug('No content id provided, take file name as content id (filename is ' . $newFilename . ')');
-						$contentId = $newFilename;
-					}
-					$log->debug('prepareMail: adding as inline attachment: content id: ' . $contentId  . ', type: ' . $typeStr . ' (' . $filePath . ')', MstConsts::LOGENTRY_MAIL_SEND);
-					$mail2send->AddEmbeddedImage($filePath, $contentId, '', 'base64', $typeStr . $params);
 				}
-				if(method_exists($mail2send, 'GetAttachments')){
-					$log->debug('Attachments now: '.print_r($mail2send->GetAttachments(), true));
+			}else{
+				$log->error('prepareAttachments Filepath of attachment DOES NOT EXIST: '.$filePath);
+				$log->error('prepareAttachments attachments info in DB: '.print_r($attachs, true));
+			}
+
+			if($attach->disposition == MstConsts::DISPOSITION_TYPE_ATTACH){
+				if(strtoupper(trim($attach->subtype)) === 'CALENDAR' ){
+					$log->debug('prepareAttachments: adding as calendar entry: ' . $filePath, MstConsts::LOGENTRY_MAIL_SEND);
+					if(strtolower(trim($attach->filename)) === strtolower(trim(MstConsts::ATTACHMENT_NO_FILENAME_FOUND))){
+						$log->debug('prepareAttachments: we have no filename for this calendar entry, take "meeting.ics"', MstConsts::LOGENTRY_MAIL_SEND);
+						$newFilename = 'meeting.ics';
+					}
+				}
+				$log->debug('prepareAttachments: adding as attachment: ' . $newFilename . ', type: ' . $typeStr . ', params: ' . $params . ' (path: ' . $filePath . ')', MstConsts::LOGENTRY_MAIL_SEND);
+				try{
+					$mail2send->AddAttachment($filePath, $newFilename, 'base64', $typeStr . $params);
+				} catch (Exception $e) {
+					$exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+					$log->error('prepareAttachments adding attachment: ' . $newFilename . ', type: ' . $typeStr . ', params: ' . $params . ' (path: ' . $filePath . ') caused exception: '.$exceptionErrorMsg);
+				}
+			}elseif($attach->disposition == MstConsts::DISPOSITION_TYPE_INLINE){
+				$contentId = $attach->content_id;
+				$noContentIdProvided =  (is_null($contentId) || (trim($contentId) === '') );
+				if($noContentIdProvided){
+					$log->debug('prepareAttachments No content id provided, take file name as content id (filename is ' . $newFilename . ')');
+					$contentId = $newFilename;
+				}
+				if($mail->content_type === 'multipart/mixed' && $noContentIdProvided){
+					// we consider this a special case since this is an inline attachment without Content-ID (comes e.g. from iPhone Mail), the attachment should nevertheless be displayed
+					// we will use a "special" inline type for PHPMailer so that it will also send the message as multipart/mixed
+					$log->debug('prepareAttachments: Special case! Adding as ATTACHMENT (even it is INLINE, in order to force multipart/mixed): content id: ' . $contentId  . ', type: ' . $typeStr . ' (' . $filePath . ')', MstConsts::LOGENTRY_MAIL_SEND);
+					$disposition = 'attachment';
+				}else{
+					$log->debug('prepareAttachments: adding as inline attachment: content id: ' . $contentId  . ', type: ' . $typeStr . ' (' . $filePath . ')', MstConsts::LOGENTRY_MAIL_SEND);
+				}
+
+				try {
+					$mail2send->AddEmbeddedImage($filePath, $contentId, '', 'base64', $typeStr . $params);
+				} catch (Exception $e) {
+					$exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+					$log->error('prepareAttachments AddEmbeddedImage content id: ' . $contentId  . ', type: ' . $typeStr . ' (' . $filePath . ') caused exception: '.$exceptionErrorMsg);
 				}
 			}
+			if(method_exists($mail2send, 'GetAttachments')){
+				$log->debug('Attachments now: '.print_r($mail2send->GetAttachments(), true));
+			}
 		}
-		$log->debug('Prepared Mail: ' . print_r($mail2send, true), MstConsts::LOGENTRY_MAIL_SEND);
 		return $mail2send;
 	}
 

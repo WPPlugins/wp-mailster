@@ -1114,7 +1114,7 @@ class MstMailUtils
         return $url;
     }
 
-    public static function getRecipInfoStr($recips, $separateWithCommaInsteadOfNewline=false, $useHtml=true){
+    public static function getRecipInfoStr($recips, $separateWithCommaInsteadOfNewline=false, $useHtml=true, $overWriteNewLineString=false){
         $recipStr = '';
         if(is_array($recips) && count($recips) > 0){
             for($i=0; $i < count($recips); $i++){
@@ -1127,17 +1127,21 @@ class MstMailUtils
                     if($separateWithCommaInsteadOfNewline){
                         $recipStr .= ", ";
                     }else{
-                        if($useHtml){
-                            $recipStr .= "<br/>\r\n";
-                        }else{
-                            $recipStr .= "\r\n";
+                        if($overWriteNewLineString){
+                            $recipStr .= $overWriteNewLineString;
+                        }else {
+                            if ($useHtml) {
+                                $recipStr .= "<br/>\r\n";
+                            } else {
+                                $recipStr .= "\r\n";
+                            }
                         }
                     }
                 }
             }
         }elseif(is_object($recips)){
             if(property_exists($recips, 'email')){
-                $email = $recips>email;
+                $email = $recips->email;
                 if($useHtml) {
                     $email = '<a href="mailto:' . $recips->email . '">' . $email . '</a>';
                 }
@@ -1145,10 +1149,14 @@ class MstMailUtils
                 if($separateWithCommaInsteadOfNewline){
                     $recipStr .= ", ";
                 }else{
-                    if($useHtml){
-                        $recipStr .= "<br/>\r\n";
-                    }else{
-                        $recipStr .= "\r\n";
+                    if($overWriteNewLineString){
+                        $recipStr .= $overWriteNewLineString;
+                    }else {
+                        if ($useHtml) {
+                            $recipStr .= "<br/>\r\n";
+                        } else {
+                            $recipStr .= "\r\n";
+                        }
                     }
                 }
             }

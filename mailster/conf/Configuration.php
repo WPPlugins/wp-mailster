@@ -138,6 +138,14 @@ class MstConfiguration
 		}
 		return false;
 	}
+
+    public static function includeAttachmentsInModerationRequests() {
+        if ( get_option('wpmst_cfg_include_attachments_in_moderation_requests', 1) > 0 ) {
+            return true;
+        }
+        return false;
+    }
+
 	
 	public static function isUndoLineWrapping(){	
 		if ( get_option('wpmst_cfg_undo_line_wrapping') > 0 ) {

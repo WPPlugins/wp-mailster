@@ -127,9 +127,8 @@ class MailsterModelGroup extends MailsterModel
 		);
 		if ( $columns ) {
 			return true;
-		} else {
-			$result = false;
 		}
+		return false;
 	}
 	public function addCoreUser($user_id) {
 		global $wpdb;

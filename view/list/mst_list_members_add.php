@@ -24,6 +24,7 @@ $removedUsers = array();
 $newRecipientCounter = 0;
 $removedRecipientsCounter = 0;
 $messages = array();
+$haveDoneActions = false;
 
 if ( isset( $_POST[ "tab" ] ) && intval($_POST[ "tab" ]) == 2 ) {
     $nonce = sanitize_text_field( $_REQUEST['_wpnonce'] );
@@ -35,10 +36,12 @@ if ( isset( $_POST[ "tab" ] ) && intval($_POST[ "tab" ]) == 2 ) {
     $listUtils = MstFactory::getMailingListUtils();
     $mList = $listUtils->getMailingList(intval($lid));
     $oldRecipCount = $mstRecipients->getTotalRecipientsCount($lid); // get old, cached number
+    $log->debug('oldRecipCount (cached version, both from direct and groups): '.$oldRecipCount . ' for list ID '.$lid);
     $currentListMembers = $list->getAllListMembers();
     $oldListMembersCount = count($currentListMembers); // get count of recipients part of directly added recipients
+    $log->debug('oldListMembersCount (directly added recipients): '.$oldListMembersCount);
 	if(isset($_POST[ 'to' ])) {
-
+        $haveDoneActions = true;
         foreach ( $_POST['to'] as $futureRecipUserInfo ) {
             if ( isset( $futureRecipUserInfo ) && $futureRecipUserInfo != '' ) {
                 $futureRecipUserData  = explode( '-', $futureRecipUserInfo );
@@ -70,8 +73,8 @@ if ( isset( $_POST[ "tab" ] ) && intval($_POST[ "tab" ]) == 2 ) {
             }
         }
 
-        // $log->debug('After checking for new users, currentListMembers: '.print_r($currentListMembers, true));
-        // $log->debug('After checking for new users, newUsers: '.print_r($newUsers, true));
+        $log->debug('After checking for new users, currentListMembers: '.print_r($currentListMembers, true));
+        $log->debug('After checking for new users, newUsers: '.print_r($newUsers, true));
 
         // Now let us look which list members will no longer be among the list members...
         for($i = 0; $i < count($currentListMembers); $i++){
@@ -87,26 +90,29 @@ if ( isset( $_POST[ "tab" ] ) && intval($_POST[ "tab" ]) == 2 ) {
 
         $futureCount = $oldRecipCount - $removedRecipientsCounter + $newRecipientCounter;
 
-        /*
         $log->debug('oldRecipCount: '.$oldRecipCount);
         $log->debug('removedRecipientsCounter: '.$removedRecipientsCounter);
         $log->debug('newRecipientCounter: '.$newRecipientCounter);
         $log->debug('futureCount: '.$futureCount);
         $log->debug('removedUsers: '.print_r($removedUsers, true));
         $log->debug('newUsers: '.print_r($newUsers, true));
-        */
 
         //do something about over limit
         if($futureCount >  MstFactory::getV()->getFtSetting(MstVersionMgmt::MST_FT_ID_REC) ) {
             $messages[] = $this->wpmst_view_message("error", __("Too many recipients, max list members limit reached.", 'wp-mailster'));
+            $log->error('Too many recipients, max list members limit reached for list ID '.$lid.', futureCount: '.$futureCount);
         } else {
+            $log->debug('Remove existing #users: '.count($removedUsers));
             //remove existing users ...
             foreach($removedUsers AS $removedUser){
-                $list->removeUserById( intval($removedUser->user_id), intval($removedUser->is_core_user) );
+                $res = $list->removeUserById( intval($removedUser->user_id), intval($removedUser->is_core_user) );
+                $log->debug('removeUserById for user_id: '.intval($removedUser->user_id) . ', is_core_user: '. intval($removedUser->is_core_user).', result: '.$res);
             }
+            $log->debug('Add new #users: '.count($newUsers));
             // ... and add the new users
             foreach($newUsers AS $newUser){
                 $res = $list->addUserById( intval($newUser->id), intval($newUser->is_core_user) );
+                $log->debug('addUserById for user_id: '.intval($newUser->user_id) . ', is_core_user: '. intval($newUser->is_core_user).', result: '.$res);
                 if ( $res && !$newUser->isRecip && $mList && $mList->welcome_msg > 0 && $mList->welcome_msg_admin > 0 ) {
                     $subscrUtils = MstFactory::getSubscribeUtils();
                     //$log->debug('mst_list_members_add add user ' .print_r($newUser, true));
@@ -126,11 +132,14 @@ if ( isset( $_POST[ "tab" ] ) && intval($_POST[ "tab" ]) == 2 ) {
             }
         }
     }else{
+	    $log->debug('No recipients present, at least now');
         // there are no recipients present (at least now)
         if($oldListMembersCount > 0){
             // in the past there are recipients, so remove all of them
+            $log->debug('Remove all existing #users: '.count($currentListMembers));
             foreach($currentListMembers AS $currentListMember){
-                $list->removeUserById( intval($currentListMember->user_id), intval($currentListMember->is_core_user) );
+                $res = $list->removeUserById( intval($currentListMember->user_id), intval($currentListMember->is_core_user) );
+                $log->debug('removeUserById for user_id: '.intval($currentListMember->user_id) . ', is_core_user: '. intval($currentListMember->is_core_user).', result: '.$res);
             }
             $mstRecipients->recipientsUpdated($lid);
             $messages[] = $this->wpmst_view_message("updated", sprintf(__("%d user(s) were removed from the list", 'wp-mailster'), $oldListMembersCount));
@@ -157,6 +166,11 @@ for($i=0;$i<count($allUsers);$i++){
     }else{
         $nonMembers[] = $allUsers[$i];
     }
+}
+
+if($haveDoneActions){
+    $log->debug('After actions in nonMembers: '.print_r($nonMembers, true));
+    $log->debug('After actions in existingMembers: '.print_r($existingMembers, true));
 }
 
 ?>

@@ -83,14 +83,6 @@ $listData = $list->getData();
 </div>
 <script>
 jQuery(document).ready(function($) {
-	$('#mst_table').DataTable({
-		responsive: true,
-		aaSorting: [[0, 'asc']]
-	});
-});
-</script>
-<script>
-jQuery(document).ready(function($) {
 	$( "#tabs" ).tabs();
 });
 </script>

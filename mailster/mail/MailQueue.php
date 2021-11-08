@@ -393,7 +393,6 @@ class MstMailQueue
 	
 	public static function saveNonQueueMail($mail, $mList, $blocked, $bounced, $filtered, $moderated){
 		$log = MstFactory::getLogger();
-        $moderationUtils = MstFactory::getModerationUtils();
 		// The blocked_mail field has the following coding:
 		// 0 - not blocked
 		// 1 - blocked because of not authorized sender
@@ -493,7 +492,7 @@ class MstMailQueue
 		}elseif($filtered){
 			$mstEvents->newFilteredMail($mail->id);
 		}elseif($moderated){
-            $moderationUtils->sendRequestForModeration($mail->id);
+            // request for moderation will be sent outside this function - a little later until attachments etc. are also stored and ready
             $mstEvents->newModeratedMail($mail->id);
 
             // ####### SAVE SEND EVENT  ########

@@ -80,6 +80,7 @@ if( isset( $_POST['server_action'] ) ) { //if form is submitted
 			$server_options['connection_parameter'] = "";
 		}
 		$server_options['published'] = 1;
+        $server_options['user_edited'] = 1; // if we save it here, it has to be edited by user
 		$Server->saveData($server_options, sanitize_text_field($_POST['add_server']));
 		$sid = $Server->getId();
 	}
@@ -155,10 +156,10 @@ if( ! isset($options->id) ) {
 					</tr>
 				</tbody>
 			</table>
-		<input type="hidden" name="add_server" value="<?php echo $action; ?>" /> 
-		<input type="hidden" name="sid" value="<?php echo $sid; ?>" />
-		<input type="submit" class="button-primary" name="server_action" value="<?php echo $button; ?>">
-	</form>	
+		    <input type="hidden" name="add_server" value="<?php echo $action; ?>" />
+		    <input type="hidden" name="sid" value="<?php echo $sid; ?>" />
+            <input type="submit" class="button-primary" name="server_action" value="<?php echo $button; ?>">
+        </form>
 
 	<?php 
 	$lists = $Server->getLists();		

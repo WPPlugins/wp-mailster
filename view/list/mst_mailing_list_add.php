@@ -103,6 +103,7 @@ if( isset( $_POST['list_action'] ) ) { //if form is submitted
 			$server_options['connection_parameter'] = "";
 		}
 		$server_options['published'] = 1;
+        $server_options['user_edited'] = 1; // if we save it here, it has to be edited by user
 
 		if ( $_POST['server_inb_id'] == 0 ) { //add a new server
 			$created = $ServerIn->saveData( $server_options, 'add' );

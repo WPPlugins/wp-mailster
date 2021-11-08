@@ -33,7 +33,7 @@ class MstMailingListMailbox
 		
 		$log = MstFactory::getLogger();
 		$mstConfig	= MstFactory::getConfig();
-		$useSecAuth = $this->mList->mail_in_use_sec_auth !== '0' ? '/secure' : '';
+		$useSecAuth = intval($this->mList->mail_in_use_sec_auth) !== 0 ? '/secure' : '';
 		if(is_null($this->mList->mail_in_use_secure) || $this->mList->mail_in_use_secure === ''){
 			$useSec = '/notls'; // against opportunistic STARTTLS
 		}else{
@@ -526,6 +526,11 @@ class MstMailingListMailbox
 		
 		if($threadId){
 			$threadUtils->updateThreadId($mail->id, $threadId);
+		}
+
+		if($mail->needsModeration){
+			$moderationUtils = MstFactory::getModerationUtils();
+			$moderationUtils->sendRequestForModeration($mail->id);
 		}
 
 		if ($insertId > 0) {

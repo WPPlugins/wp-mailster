@@ -13,6 +13,12 @@ $dbUtils->checkAndFixDBCollations(false);
 $active = '<span class="dashicons dashicons-yes"></span>';
 $inactive = '<span class="dashicons dashicons-no"></span>';
 
+$mstversion = mst_get_version();
+global $wp_version;
+?>
+
+<?php
+/*  */
 ?>
 <div class="mst_container">
 	<div class="wrap">
@@ -58,6 +64,9 @@ $inactive = '<span class="dashicons dashicons-no"></span>';
                     </ul>
                 </div>
 			</div>
+            <?php
+            /*  */
+            ?>
 			
 			<div class="statistic">
 				<?php

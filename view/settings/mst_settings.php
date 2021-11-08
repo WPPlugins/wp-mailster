@@ -277,6 +277,7 @@ jQuery(document).ready(function() {
 
         $this->mst_display_truefalse_field( __("Alternative text variables", 'wp-mailster'), 'wpmst_cfg_use_alt_txt_vars', $mstConfig->isUseAlternativeTextVars(), false, __("You can use alternative text variables. This is only recommended for the rare case when the text variables are incompatible with e.g. your mailing server", 'wp-mailster'));
         $this->mst_display_truefalse_field( __("Include mail body in bounced/blocked mail notifications", 'wp-mailster'), 'wpmst_cfg_include_body_in_blocked_bounced_notifies', $mstConfig->includeBodyInBouncedBlockedNotifications(), false, __("The text of the bounced/blocked email can be included in the notification messages", 'wp-mailster'));
+        $this->mst_display_truefalse_field( __("Include attachments in moderation requests", 'wp-mailster'), 'wpmst_cfg_include_attachments_in_moderation_requests', $mstConfig->includeAttachmentsInModerationRequests(), false, __("Moderators get sent all attachments in the emails asking them to make a moderation decision. That way they can have a look at the attachment contents as well.", 'wp-mailster'));
 		$this->mst_display_select_field( __("Message format to use within digests", 'wp-mailster'), 'wpmst_cfg_digest_format_html_or_plain',
 			array(
 				'plain' =>  __("Plain", 'wp-mailster'),

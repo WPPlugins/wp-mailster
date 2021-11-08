@@ -77,6 +77,7 @@ class MstModerationUtils
     public static function getModerationRequestMailTmpl($mail, $mList){
         $log = MstFactory::getLogger();
         $env = MstFactory::getEnvironment();
+        $mstConfig = MstFactory::getConfig();
         $mailSender = MstFactory::getMailSender();
         $subject = sprintf(__('Please moderate mail: %s', 'wp-mailster'), $mail->subject);
         $senderStr = ((!is_null($mail->from_name) && (strlen($mail->from_name)>0)) ? ($mail->from_name . ' ') : '') . '<'.$mail->from_email.'>';
@@ -134,6 +135,17 @@ class MstModerationUtils
         $mailer->setSubject($subject);
         $mailer->IsHTML(true);
         $mailer->setBody($body);
+
+        if($mstConfig->includeAttachmentsInModerationRequests()){
+            if(intval($mail->has_attachments) > 0) {
+                $log->debug('getModerationRequestMailTmpl Adding attachments');
+                $mailer = $mailSender->prepareAttachments($mailer, $mail); // add attachments...
+            }else{
+                $log->debug('getModerationRequestMailTmpl Mail has no attachments');
+            }
+        }else{
+            $log->debug('getModerationRequestMailTmpl Attachment adding is turned off');
+        }
 
         return $mailer;
     }

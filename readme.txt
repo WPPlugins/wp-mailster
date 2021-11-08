@@ -57,6 +57,17 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 
 == Changelog ==
 
+= 1.6.22 =
+*Release Date - November 8th, 2021*
+
+*   [Improvement] Society & Enterprise edition: attachments are included in moderation requests (moderators can review attachments). Setting on by default, can be deactivated in global settings.
+*   [Improvement] Paid editions: show license status in Start Center
+*   [Bug Fix] Fix mailbox connection (pulling in secure authentication when not setup)
+*   [Bug Fix] Fix recipient hover display in mail archive's send reports
+*   [Bug Fix] Fix Javascript error on recipient management screen
+*   [Bug Fix] German translation updated
+
+
 = 1.6.21 =
 *Release Date - August 20th, 2021*
 
@@ -433,6 +444,9 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 
 
 == Upgrade Notice ==
+= 1.6.22 =
+Fix mailbox connection problems, fix send report recipient display, fix JS errors, update German translation
+
 = 1.6.21 =
 Fix spelling mistakes, fix PHP warnings, turn off opportunistic STARTTLS for imap_open
 
@@ -447,8 +461,5 @@ Frontend email archive improvements, email charset problems resolved, PHP8 compa
 
 = 1.6.17 =
 Attachments are deleted when emails are removed from archive, more logging, fix PHP warnings
-
-= 1.6.16 =
-Pro editions: registration plugin, improved profile shortcode, fix for CSV duplicate check, fix for send throttling
 
 

@@ -210,9 +210,9 @@ class MstSendEvent
 			$entry->recips->toImg = plugins_url( $eventImg.'16-user-to.png', dirname(__FILE__) );
 			$entry->recips->ccImg = plugins_url( $eventImg.'16-user-cc.png', dirname(__FILE__) );
 			$entry->recips->bccImg = plugins_url( $eventImg.'16-user-bcc.png', dirname(__FILE__) );
-			$entry->recips->toStr = $mailUtils->getRecipInfoStr($entry->recips->to);
-			$entry->recips->ccStr = $mailUtils->getRecipInfoStr($entry->recips->cc);
-			$entry->recips->bccStr = $mailUtils->getRecipInfoStr($entry->recips->bcc);
+			$entry->recips->toStr = $mailUtils->getRecipInfoStr($entry->recips->to, false, false, "\r\n");
+			$entry->recips->ccStr = $mailUtils->getRecipInfoStr($entry->recips->cc, false, false, "\r\n");
+			$entry->recips->bccStr = $mailUtils->getRecipInfoStr($entry->recips->bcc, false, false, "\r\n");
 		}
 	}
 	

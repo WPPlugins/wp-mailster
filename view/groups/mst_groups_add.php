@@ -19,6 +19,7 @@ $action = 'add';
 $message = "";
 $options = array();
 
+$log = MstFactory::getLogger();
 $Group = null;
 $User = new MailsterModelUser();
 
@@ -28,8 +29,10 @@ if($sid) {
 	$Group = new MailsterModelGroup();
 }
 
+$haveDoneActions = false;
 if( isset($_POST['group_action']) && !is_null($_POST['group_action']) ) { //if form is submitted
 	if ( isset( $_POST[ 'add_group' ] ) ) {
+        $haveDoneActions = true;
         $nonce = sanitize_text_field( $_REQUEST['_wpnonce'] );
         if ( ! wp_verify_nonce( $nonce, 'mst_groups_add' ) ) {
             die( 'Stop CSRF!' );
@@ -45,18 +48,29 @@ if( isset($_POST['group_action']) && !is_null($_POST['group_action']) ) { //if f
 
 		//if we are editing an existing group, we can add members
 		if ( $addGroup == 'edit' ) {
+		    $log->debug('add_group -> edit (now emptying all group users, then re-adding)');
 			//remove all members and then insert all new ones
-			$Group->emtpyUsers();
+			$delRes = $Group->emtpyUsers();
+			$log->debug('add_group -> edit  Group id '.$sid.' #deleted users by emptying: '.$delRes);
 			//insert the selected members in the group
 			if( $_POST['to'] ) {
+                $log->debug('add_group -> edit  Values in "to": '.print_r($_POST['to'], true));
+                $added2GroupCount = 0;
 				foreach ( $_POST['to'] as $k => $v ) {
 					if( isset( $v ) && $v != '' ) {
 						$val = explode( '-', $v );
 						$user_id = intval($val[0]);
 						$is_core_user = intval($val[1]);
 						$res = $Group->addUserById( $user_id, $is_core_user );
+						if($res){
+						    $log->debug('add_group added by id: '.$v);
+                            $added2GroupCount++;
+                        }else{
+                            $log->error('add_group failed to add to group: '.$v);
+                        }
 					}
 				}
+                $log->debug('add_group -> edit  #Added to group: '.$added2GroupCount);
 			}
 		}
 	}
@@ -89,6 +103,10 @@ if( $sid ) {
         }
     }
 
+    if($haveDoneActions){
+        $log->debug('After actions in nonMembers: '.print_r($nonMembers, true));
+        $log->debug('After actions in existingMembers: '.print_r($existingMembers, true));
+    }
 }
 
 $options = $Group->getFormData();

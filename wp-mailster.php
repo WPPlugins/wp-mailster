@@ -5,7 +5,7 @@
  * Description: The Mailing List Plugin For WordPress
  * Author: brandtoss
  * Author URI: https://www.wpmailster.com
- * Version: 1.6.21.0
+ * Version: 1.6.22.0
  * License: GPL-2.0+
  * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
  *
@@ -180,7 +180,7 @@ class wpmst_mailster {
                 $log->info('mst_setup No wpmst_cfg_mailster_db_version');
                 mailster_install_or_update();
             }else{
-                $currentVersion = "1.6.21.0";
+                $currentVersion = "1.6.22.0";
                 $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
                 if(version_compare($dbVersion, $currentVersion, '<')){
                     $log->info('mst_setup DB version '.$dbVersion.' smaller than current version '.$currentVersion);
@@ -1940,7 +1940,7 @@ add_action( 'plugins_loaded', function() {
 	function wpmst_admin_notice() {
 		if(get_option('wpmst_cfg_version_license') == 'free' && get_option('wpmst_cfg_current_version') != 'free') {
 			?>
-			<div class="notice notice-warning is-dismissible wpmst-license-msg">
+			<div class="notice notice-warning is-dismissible wpmst-license-msg-notice">
 				<p><?php _e( 'Your WP Mailster version will become the FREE edition the next time you update it. Go to <a href="admin.php?page=wpmst_settings">WPMailster settings</a> to add your license key', 'wp-mailster' ); ?></p>
 			</div>
 			<?php 
@@ -1952,9 +1952,9 @@ add_action( 'plugins_loaded', function() {
 					if(response) {
 						var resultObject = eval(response);
 						if(resultObject && resultObject.status == 0) {
-							jQuery('.wpmst-license-msg').show(250);
+							jQuery('.wpmst-license-msg-notice').show(250);
 						} else {
-							jQuery('.wpmst-license-msg').hide(250);
+							jQuery('.wpmst-license-msg-notice').hide(250);
 							// update version_license in the background
 							var data = {
 								'action': 'wpmst_checkserial'
@@ -1972,7 +1972,7 @@ add_action( 'plugins_loaded', function() {
 						}
 					}else{
 						console.log("Could not complete ajax request");
-						jQuery('.wpmst-license-msg').show(250);
+						jQuery('.wpmst-license-msg-notice').show(250);
 					}
 				};
 				jQuery(document).ready(function() {

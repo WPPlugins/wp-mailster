@@ -28,6 +28,7 @@ function mailster_install_or_update() {
 
 function setupInitialDatabaseIfNeeded(){
     $log = MstFactory::getLogger();
+    $log->debug('setupInitialDatabaseIfNeeded');
     $dbUtils = MstFactory::getDBUtils();
 
 	global $wpdb;
@@ -457,7 +458,7 @@ function mailster_remove_cc_addressing(){
 function wpmst_update_db_check(){
     $log = MstFactory::getLogger();
     $dbUtils = MstFactory::getDBUtils();
-    $currentVersion = '1.6.21.0';
+    $currentVersion = '1.6.22.0';
     $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
     $legacyDbOption = get_option('mailster_db_version', '47.11');
     $dbVersion = get_option('wpmst_cfg_mailster_db_version');
@@ -481,7 +482,7 @@ function wpmst_update_db_check(){
         if($legacyDbOption !== '47.11'){
             $log->info('wpmst_update_db_check Run updates for 1.5.10 (DB version: '.$dbVersion.') -> legacy options to new options');
             $legacyOptions = array();
-            $legacyOptions[] = array('mailster_db_version', '1.6.21.0');
+            $legacyOptions[] = array('mailster_db_version', '1.6.22.0');
             $legacyOptions[] = array('license_key', '');
             $legacyOptions[] = array('current_version', 'free');
             $legacyOptions[] = array('version_license', 'free');
@@ -584,9 +585,9 @@ function wpmst_update_db_check(){
             update_option('wpmst_cfg_mailster_db_version', '1.6.12');
         }
 
-        if(version_compare($dbVersion, "1.6.21", "<")){ // dummy DB update
-            $log->info('wpmst_update_db_check Update db version to: 1.6.21', MstConsts::LOGENTRY_INSTALLER);
-            update_option('wpmst_cfg_mailster_db_version', '1.6.21');
+        if(version_compare($dbVersion, "1.6.22", "<")){ // dummy DB update
+            $log->info('wpmst_update_db_check Update db version to: 1.6.22', MstConsts::LOGENTRY_INSTALLER);
+            update_option('wpmst_cfg_mailster_db_version', '1.6.22');
         }
 
         //$log->info('wpmst_update_db_check Update db version to: '.$currentVersion, MstConsts::LOGENTRY_INSTALLER);
@@ -809,6 +810,7 @@ function createUpdateEmailProviderSetting($providerType, $defaultSettings){
 	}
 
 	if($serverSetting['id'] == 0 || ($serverSetting['id'] > 0 && $serverSetting['user_edited'] < 1)){
+        $log->debug('Updating/overwriting server settings (since not changed by user) for provider type '.$providerType.' using default settings: '.print_r($defaultSettings, true), MstConsts::LOGENTRY_INSTALLER);
 	    // was not updated, so we can update existing settings
 	    $serverSetting['name'] = $defaultSettings->name;
 	    $serverSetting['server_type'] = $defaultSettings->server_type;
