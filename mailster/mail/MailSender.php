@@ -436,55 +436,76 @@ class MstMailSender
 		// do modifications (header, footer, subject)
 		$mail = $mailUtils->modifyMailContent($mList, $mail);
 		// load template
-		$mail2send = $this->getListMailTmpl($mList);	
-		
-		$noFromName = ( is_null($mail->from_name) || (trim($mail->from_name) === '') );
-		
-		$mailingListAsFrom = false;		
-		if($mList->mail_from_mode == MstConsts::MAIL_FROM_MODE_GLOBAL){
-			if($mstConfig->useMailingListAddressAsFromField()){	
-				$mailingListAsFrom = true;				
-			}else{	
-				$mailingListAsFrom = false;
-			}
-		}elseif($mList->mail_from_mode == MstConsts::MAIL_FROM_MODE_MAILING_LIST){	
-			$mailingListAsFrom = true;
-		}elseif($mList->mail_from_mode == MstConsts::MAIL_FROM_MODE_SENDER_EMAIL){	
-			$mailingListAsFrom = false;
-			
+		$log->debug('prepareMail() Load list template');
+		$mail2send = $this->getListMailTmpl($mList);
+		if(is_null($mail2send)){
+			$log->error('prepareMail No Mailer object - exit method');
+			return false;
 		}
 		
-		$mailingListAsName = false;
-		if($mList->name_from_mode == MstConsts::NAME_FROM_MODE_GLOBAL){
-			if($mstConfig->useMailingListNameAsFromField()){	
-				$mailingListAsName = true;				
-			}else{	
-				$mailingListAsName = false;
+		$noFromName = ( is_null($mail->from_name) || (trim($mail->from_name) === '') );
+
+		$mailingListAsFrom = false;
+		if($mList->mail_from_mode == MstConsts::MAIL_FROM_MODE_GLOBAL){
+			if($mstConfig->useMailingListAddressAsFromField()){
+				$mailingListAsFrom = true;
+			}else{
+				$mailingListAsFrom = false;
 			}
-		}elseif($mList->name_from_mode == MstConsts::NAME_FROM_MODE_MAILING_LIST_NAME){	
-			$mailingListAsName = true;
-		}elseif($mList->name_from_mode == MstConsts::NAME_FROM_MODE_SENDER_NAME){	
-			$mailingListAsName = false;			
+		}elseif($mList->mail_from_mode == MstConsts::MAIL_FROM_MODE_MAILING_LIST){
+			$mailingListAsFrom = true;
+		}elseif($mList->mail_from_mode == MstConsts::MAIL_FROM_MODE_SENDER_EMAIL){
+			$mailingListAsFrom = false;
+		}
+
+		if($mstConfig->adjustSettingsForDMARC_Providers() && $mail->sender_dmarc_relevant > 0){
+			$log->debug('adjustSettingsForDMARC_Providers Mail was sent from DMARC policy "reject" provider, thus need to set FROM to mailing list no matter what', MstConsts::LOGENTRY_MAIL_SEND);
+			$mailingListAsFrom = true;
 		}
 
 		if($mailingListAsFrom){
+			$log->debug('Set FROM to '.trim($mList->list_mail));
 			$mail2send->From = trim($mList->list_mail);
 			$log->debug('Set as FROM address (should be mailing list address): ' . $mail2send->From, MstConsts::LOGENTRY_MAIL_SEND);
 		}else{
+			$log->debug('Set FROM to '.trim($mail->from_email));
 			$mail2send->From = trim($mail->from_email);
 			$log->debug('Set as FROM address (should be the sender address): ' . $mail2send->From, MstConsts::LOGENTRY_MAIL_SEND);
+
+			if($mail->sender_dmarc_relevant > 0){
+				$log->debug('Mail was sent from DMARC policy "reject" provider, thus need to set FROM to mailing list no matter what', MstConsts::LOGENTRY_MAIL_SEND);
+				$log->debug('Set FROM to '.trim($mList->list_mail));
+				$mail2send->From = trim($mList->list_mail);
+			}
 		}
-		
-		if($mailingListAsName){
+
+		$nameFromMode = $mList->name_from_mode;
+		if($mList->name_from_mode == MstConsts::NAME_FROM_MODE_GLOBAL){
+			$nameFromMode = $mstConfig->getMailingListNameGlobalSetting();
+		}
+
+		$log->debug('Name FROM mode: ' . $nameFromMode, MstConsts::LOGENTRY_MAIL_SEND);
+		if($nameFromMode == MstConsts::NAME_FROM_MODE_MAILING_LIST_NAME){
+			$log->debug('Set FROM-NAME to '.trim(str_replace(',', ' ', $mList->name)));
 			$mail2send->FromName = trim(str_replace(',', ' ', $mList->name)); // names may not contain commas
 			$log->debug('Set as FROM name (should be the mailing list name): ' . $mail2send->FromName, MstConsts::LOGENTRY_MAIL_SEND);
-		}else{
+		}else{ // name should contain sender (and maybe list name in addition)
+			$fromNameSenderName = '';
 			if($noFromName){
-                $mail2send->FromName = '';
-                $log->debug('Set as FROM name (should be empty): ' . $mail2send->FromName, MstConsts::LOGENTRY_MAIL_SEND);
+				$fromNameSenderName = '';
+				$log->debug('Use as FROM sender name (should be empty): ' . $fromNameSenderName, MstConsts::LOGENTRY_MAIL_SEND);
 			}else{
-				$mail2send->FromName = trim(str_replace(',', ' ', $mail->from_name));
-				$log->debug('Set as FROM name (should be the sender name): ' . $mail2send->FromName, MstConsts::LOGENTRY_MAIL_SEND);
+				$fromNameSenderName = trim(str_replace(',', ' ', $mail->from_name));
+				$log->debug('Use as FROM sender name (should be the sender name): ' . $fromNameSenderName, MstConsts::LOGENTRY_MAIL_SEND);
+			}
+
+			if($nameFromMode == MstConsts::NAME_FROM_MODE_SENDER_NAME){
+				$log->debug('Set sender name as FROM name: ' . $fromNameSenderName, MstConsts::LOGENTRY_MAIL_SEND);
+				$mail2send->FromName = $fromNameSenderName;
+			}elseif($nameFromMode == MstConsts::NAME_FROM_MODE_SENDER_NAME_VIA_LIST_NAME){
+				$fromNameSenderName .= (' '.__('via', 'wp-mailster').' '.trim(str_replace(',', ' ', $mList->name)));
+				$log->debug('Set sender name via list name as FROM name: ' . $fromNameSenderName, MstConsts::LOGENTRY_MAIL_SEND);
+				$mail2send->FromName = $fromNameSenderName;
 			}
 		}
 			

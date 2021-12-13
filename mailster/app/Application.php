@@ -134,15 +134,14 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 
             $log->debug('Maintenance Task #2: Delete old send reports');
 			foreach($lists AS $list){
-				$log->debug('Searching mails with old send reports of list '.$list->name . ' (ID '.$list->id.')...');
 				$mails = $sendEvents->getMailsWithSendReportOlderThan($list->id, $list->save_send_reports);
 
                 if(($execEnd > 0) && (($execEnd - time()) <= $minDuration)){
-                    $log->debug('Timeout, do not work on old send reports');
+                    $log->debug('Timeout, stop working on old send reports');
                     break;
                 }
 
-				$log->debug('Found ' . count($mails) . ' mails with a send report to delete (age older than '.$list->save_send_reports.' days)');
+				$log->debug('#Found mails w/ old ('.$list->save_send_reports.' days & older) send reports ("'.$list->name . '", ID '.$list->id.'): '.count($mails));
 				if($mails){
 					foreach($mails AS $mail){
 						$log->debug('Deleting send report of mail '.$mail->mail_id);
@@ -180,11 +179,12 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
                 $log->debug('Time left to run: ' . ($execEnd - time()) . ' for performing maintenance (execEnd: ' . $execEnd . ', minDuration: ' . $minDuration . ')');
             }
 
+            $offlineArchivingDeactivatedCr = 0;
             $log->debug('Maintenance Task #4: Do offline archiving');
             foreach($lists AS $list){
                 if($list->archive_offline > 0){
                     if(($execEnd > 0) && (($execEnd - time()) <= $minDuration)){
-                        $log->debug('Timeout, do not work on offlineF archiving');
+                        $log->debug('Timeout, do not work on offline archiving');
                         break;
                     }
                     $log->debug('Offline archiving enabled for list '.$list->name . ' (ID '.$list->id.'), search for live emails older than '.$list->archive_offline.' days...');
@@ -201,9 +201,10 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
                         $mailsModel->moveEmailsToOfflineArchive($mailIds);
                     }
                 }else{
-                    $log->debug('Offline archiving disabled for list '.$list->name . ' (ID '.$list->id.')...');
+					$offlineArchivingDeactivatedCr++;
                 }
             }
+            $log->debug('Offline archiving disabled for #lists: '.$offlineArchivingDeactivatedCr);
 
             if(($execEnd > 0) && (($execEnd - time()) <= $minDuration)){
                 $log->debug('Timeout after/while doing offline archiving, skip further maintenance tasks');
@@ -218,14 +219,16 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 				if($list->id > 0 && $list->archive_retention > 0){ // for lists that don't have an indefinite retention period
 					$oldMails = $mailsModel->getEmailsOlderThanDays($list->archive_retention, $list->id, false, false, true, 100); // return max. 100 blocked emails' IDs
 					$oldMails = $objects = array_map(function($o) { return $o->id; }, $oldMails);
-					$log->debug('Clear emails of list ID '.$list->id.' out of retention period, found '.count($oldMails).' old mails, with IDs: '.implode(',', $oldMails));
-					$mailsModel->delete($oldMails);
+					if(count($oldMails)>0) {
+						$log->debug('Clear emails of list ID ' . $list->id . ' out of retention period, found ' . count($oldMails) . ' old mails, with IDs: ' . implode(',', $oldMails));
+						$mailsModel->delete($oldMails);
+					}else{
+						$log->debug('No emails to clear for list ID ' . $list->id);
+					}
 
 					if(($execEnd > 0) && (($execEnd - time()) <= $minDuration)){
 						$log->debug('Timeout after/while deleting emails out of retention period, skip further maintenance tasks');
 						return;
-					}else{
-						$log->debug('Time left: ' . ($execEnd - time()) . ' for performing maintenance (execEnd: ' . $execEnd . ', minDuration: ' . $minDuration . ')');
 					}
 				}
 			}

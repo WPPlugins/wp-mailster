@@ -82,14 +82,14 @@ if($altTextVars){
 	$this->mst_display_truefalse_field( __("Text version in html email", 'wp-mailster'), 'mail_format_altbody', $options->mail_format_altbody, false, __("It is a good idea to include a (plain) text version in HTML emails so that the readability is ensured", 'wp-mailster') );
 
     if(MstFactory::getV()->getFtSetting(MstVersionMgmt::MST_FT_ID_D_FOOTER)){
-	    $this->mst_display_truefalse_field( __('Disable \"powered by Mailster\" email footer', 'wp-mailster'), 'disable_mail_footer', $options->disable_mail_footer, false, __("Disable the automatic inserted \"powered by Mailster\" footer", 'wp-mailster') , (MstFactory::getV()->getFtSetting(MstVersionMgmt::MST_FT_ID_D_FOOTER) == false));
+	    $this->mst_display_truefalse_field( __('Disable "powered by Mailster" email footer', 'wp-mailster'), 'disable_mail_footer', $options->disable_mail_footer, false, __('Disable the automatic inserted "powered by Mailster" footer', 'wp-mailster') , (MstFactory::getV()->getFtSetting(MstVersionMgmt::MST_FT_ID_D_FOOTER) == false));
     }else{
         $this->mst_display_sometext( __('Disable "powered by Mailster" email footer', 'wp-mailster'), sprintf(__("Available in %s", 'wp-mailster'), MstFactory::getV()->getMinV4Ft(MstVersionMgmt::MST_FT_ID_D_FOOTER)), __('Disable "powered by Mailster" email footer', 'wp-mailster'));
     }
 	?>
 	<tr>
 		<th scope="row">
-			<label for="custom_header"><?php _e("Custom header :", 'wp-mailster'); ?></label>
+			<label for="custom_header"><?php _e("Custom header", 'wp-mailster'); ?></label>
 		</th>
 		<td>
 			<a href="#" id="mst_hide_header" ><?php _e("Show custom header", 'wp-mailster'); ?></a>
@@ -97,7 +97,7 @@ if($altTextVars){
 	</tr>
 	<tr class="mst_custom_header">
 		<th scope="row">
-			<label for="custom_header_plain"><?php _e("Custom header (Text) :", 'wp-mailster'); ?></label>
+			<label for="custom_header_plain"><?php _e("Custom header (Text)", 'wp-mailster'); ?></label>
 		</th>
 		<td>
 			<textarea name="custom_header_plain" ><?php echo (isset($options->custom_header_plain) && $options->custom_header_plain!=''?$options->custom_header_plain:''); ?></textarea>
@@ -105,7 +105,7 @@ if($altTextVars){
 	</tr>
 	<tr class="mst_custom_header">
 		<th scope="row">
-			<label for="custom_header_html"><?php _e("Custom header (HTML) :", 'wp-mailster'); ?> </label>
+			<label for="custom_header_html"><?php _e("Custom header (HTML)", 'wp-mailster'); ?> </label>
 		</th>
 		<td>
 			<?php
@@ -128,7 +128,7 @@ if($altTextVars){
 	</tr>
 	<tr>
 		<th scope="row">
-			<label for="custom_footer"><?php _e("Custom footer :", 'wp-mailster'); ?></label>
+			<label for="custom_footer"><?php _e("Custom footer", 'wp-mailster'); ?></label>
 		</th>
 		<td>
 			<a href="#" id="mst_hide_footer"><?php _e("Show custom footer", 'wp-mailster'); ?></a>
@@ -136,7 +136,7 @@ if($altTextVars){
 	</tr>
 	<tr class="mst_custom_footer">
 		<th scope="row">
-			<label for="custom_footer_plain"><?php _e("Custom footer (Text) :", 'wp-mailster'); ?></label>
+			<label for="custom_footer_plain"><?php _e("Custom footer (Text)", 'wp-mailster'); ?></label>
 		</th>
 		<td>
 			<textarea name="custom_footer_plain" ><?php echo (isset($options->custom_footer_plain) && $options->custom_footer_plain!=''?$options->custom_footer_plain:''); ?></textarea>
@@ -144,7 +144,7 @@ if($altTextVars){
 	</tr>
 	<tr class="mst_custom_footer">
 		<th scope="row">
-			<label for="custom_footer_html"><?php _e("Custom footer (HTML) :", 'wp-mailster'); ?></label>
+			<label for="custom_footer_html"><?php _e("Custom footer (HTML)", 'wp-mailster'); ?></label>
 		</th>
 		<td>
 			<?php

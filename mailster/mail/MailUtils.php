@@ -340,12 +340,14 @@ class MstMailUtils
 	}
 
     public static function isBlockedEmailAddress($senderAddress){
+        $log = MstFactory::getLogger();
         $mstConf = MstFactory::getConfig();
         $blockedEmailAddresses = $mstConf->getBlockedEmailAddresses();
         $senderAddressParts = self::splitEmailAddressInLocalAndDomainPart(strtolower(trim($senderAddress)));
         if(!is_null($blockedEmailAddresses) && is_array($blockedEmailAddresses)){
             foreach ($blockedEmailAddresses as $blockedEmailAddress) {
                 if(strtolower(trim($senderAddress)) === strtolower(trim($blockedEmailAddress))){
+                    $log->debug('isBlockedEmailAddress '.$senderAddress.' matches '.$blockedEmailAddress);
                     return true; // exact match of email address and blocked email address
                 }
                 $blockedAddressParts = self::splitEmailAddressInLocalAndDomainPart(strtolower(trim($blockedEmailAddress)));
@@ -353,12 +355,61 @@ class MstMailUtils
                     // blocked email address is defined as a wildcard like john@* or john@
                     // therefore, we only have to match the local part
                     if($senderAddressParts->local === $blockedAddressParts->local){
+                        $log->debug('isBlockedEmailAddress '.$senderAddress.' matches '.$blockedEmailAddress . ' (local part)');
                         return true; // local part match of email address and blocked email address
+                    }
+                }
+                if($blockedAddressParts->local === '*' || $blockedAddressParts->local === ''){
+                    if($senderAddressParts->domain === $blockedAddressParts->domain){ // blocked email address is defined as a wildcard like *@mail.ru or @mail.ru
+                        $log->debug('isBlockedEmailAddress '.$senderAddress.' matches '.$blockedEmailAddress . ' (domain part)');
+                        return true; // domain part match of email address and blocked email address
+                    }
+                    if($blockedAddressParts->tld === '*'){ // top-level-domain also defined as wildcard (e.g. *@example.*)
+                        if($senderAddressParts->host === $blockedAddressParts->host){
+                            $log->debug('isBlockedEmailAddress '.$senderAddress.' matches '.$blockedEmailAddress . ' (host name part)');
+                            return true; // host name match of email address and blocked email address
+                        }
+                    }
+                    if($blockedAddressParts->host === '*'){ // host name also defined as wildcard (e.g. *@*.in)
+                        if($senderAddressParts->tld === $blockedAddressParts->tld){
+                            $log->debug('isBlockedEmailAddress '.$senderAddress.' matches '.$blockedEmailAddress . ' (TLD part)');
+                            return true; // top-level-domain match of email address and blocked email address
+                        }
                     }
                 }
             }
         }
         // no match with blocked email address
+        return false;
+    }
+
+
+    public static function isSentFromDMARC_PolicyRejectProvider($senderAddress){
+        $log = MstFactory::getLogger();
+        $mstConf = MstFactory::getConfig();
+        $dmarcProviders = $mstConf->getDMARC_Providers();
+        $senderAddressParts = self::splitEmailAddressInLocalAndDomainPart(strtolower(trim($senderAddress)));
+        $log->debug('isSentFromDMARC_PolicyRejectProvider: check '.print_r($senderAddressParts, true).' against '.print_r($dmarcProviders, true));
+        if(!is_null($dmarcProviders) && is_array($dmarcProviders)){
+            foreach ($dmarcProviders as $dmarcProvider) {
+                if(strtolower(trim($senderAddressParts->domain)) === strtolower(trim($dmarcProvider))){
+                    $log->debug('isSentFromDMARC_PolicyRejectProvider: Found among DMARC providers [domain]: '.$dmarcProvider);
+                    return true; // exact match of email address domain and dmarc provider domain
+                }
+                $dmarcProviderParts = self::splitEmailAddressInLocalAndDomainPart(strtolower(trim($dmarcProvider)));
+                $log->debug('isSentFromDMARC_PolicyRejectProvider: Compare now with provider parts: '.print_r($dmarcProviderParts, true));
+                if($dmarcProviderParts->tld === '*' || $dmarcProviderParts->tld === ''){
+                    // dmarc provider is defined as a wildcard like greatprovider@* or greatprovider@
+                    // therefore, we only have to match the domain's second level part (=hostname)
+                    if($senderAddressParts->host === $dmarcProviderParts->host){
+                        $log->debug('isSentFromDMARC_PolicyRejectProvider: Found among DMARC providers [host]: '.$dmarcProviderParts->host);
+                        return true; // hostname part match of email address and dmarc provider
+                    }
+                }
+            }
+        }
+        $log->debug('isSentFromDMARC_PolicyRejectProvider: No match among DMARC providers');
+        // no match with dmarc provider
         return false;
     }
 
@@ -368,12 +419,27 @@ class MstMailUtils
             $domainPart = array_pop($atParts); #remove last element.
             $localPart = implode('@',$atParts);
         }else{
-            $domainPart = '';
-            $localPart = $emailAddress;
+            $domainPart = $emailAddress;
+            $localPart = '';
         }
         $addressParts = new stdClass();
         $addressParts->local = $localPart;
         $addressParts->domain = $domainPart;
+        if($addressParts->domain && strlen($addressParts->domain) >= 3){
+            $domParts = explode('.',$addressParts->domain);
+            if(count($domParts) >= 2){
+                $tldPart = array_pop($domParts); #remove last element.
+                $hostName = implode('.',$domParts);
+            }else{
+                $tldPart = '';
+                $hostName = $addressParts->domain;
+            }
+        }else{
+            $tldPart = '';
+            $hostName = $addressParts->domain;
+        }
+        $addressParts->tld = $tldPart;
+        $addressParts->host = $hostName;
         return $addressParts;
     }
 
@@ -829,9 +895,9 @@ class MstMailUtils
 		$replyTo = null;
 		if($listObj->reply_to_sender == 0){ // reply to list
 			$replyTo = array($listObj->list_mail, $listObj->name);
-		}elseif($listObj->reply_to_sender == 1){ // reply to sender
+		}elseif($listObj->reply_to_sender == 1){ // reply to sender (and optional to list with reply-to-all for CC address...)
 			$replyTo = array($senderMail, $senderName);
-		}elseif($listObj->reply_to_sender == 2){ // reply to sender (and optional to list with reply-to-all for CC address...)
+		}elseif($listObj->reply_to_sender == 2){ // no explicit reply-to header
 			$replyTo = array(); // don't set reply to!
 		}else{ // reply to list (default)
 			$replyTo = array($listObj->list_mail, $listObj->name);

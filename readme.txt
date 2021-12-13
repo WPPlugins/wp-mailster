@@ -57,6 +57,14 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 
 == Changelog ==
 
+= 1.7.0 =
+*Release Date - December 12th, 2021*
+
+*   [Feature] Introduce options to deal with email hosters with a DMARC policy "reject" setting
+*   [Bug Fix] Hide irrelevant submenu entries more reliable
+*   [Bug Fix] Better recognize requests for rest API
+*   [Bug Fix] Avoid several PHP warnings and notices
+
 = 1.6.22 =
 *Release Date - November 8th, 2021*
 
@@ -66,7 +74,6 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 *   [Bug Fix] Fix recipient hover display in mail archive's send reports
 *   [Bug Fix] Fix Javascript error on recipient management screen
 *   [Bug Fix] German translation updated
-
 
 = 1.6.21 =
 *Release Date - August 20th, 2021*
@@ -444,6 +451,9 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 
 
 == Upgrade Notice ==
+= 1.7.0 =
+DMARC handling, user interface fixes, avoid warnings and notices
+
 = 1.6.22 =
 Fix mailbox connection problems, fix send report recipient display, fix JS errors, update German translation
 
@@ -458,8 +468,4 @@ Protection against CSRF attacks, fix for multiple identical named attachments, d
 
 = 1.6.18 =
 Frontend email archive improvements, email charset problems resolved, PHP8 compatibility, fix PHP warnings
-
-= 1.6.17 =
-Attachments are deleted when emails are removed from archive, more logging, fix PHP warnings
-
 

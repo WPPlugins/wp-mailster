@@ -88,10 +88,11 @@ jQuery(document).ready(function() {
         MstFactory::getLogger()->debug('mst_settings name: '.$fromNameLabel);
 		$this->mst_display_select_field($fromNameLabel , 'wpmst_cfg_name_from_field',
 			array(
-				0 => __("Sender name", 'wp-mailster'),
-				1 => __("Mailing list name", 'wp-mailster')
+				"sender_name" => __("Sender name", 'wp-mailster'),
+				"list_name" => __("Mailing list name", 'wp-mailster'),
+                "sender_name_via_list_name" => __("Sender name via list name", 'wp-mailster')
 			),
-			get_option('wpmst_cfg_name_from_field'),
+			get_option('wpmst_cfg_name_from_field', 'sender_name_via_list_name'),
 			false,
 			false,
             __('The emails forwarded from Mailster use this name in the From field.', 'wp-mailster'),
@@ -144,8 +145,27 @@ jQuery(document).ready(function() {
             array(),
             false,
             false,
-            'spacer-bottom'
+            ''
 		);
+        $this->mst_display_truefalse_field( __("DMARC: adjust sender settings", 'wp-mailster'),
+            'wpmst_cfg_dmarc_adjust_for_policy_reject_providers',
+            get_option('wpmst_cfg_dmarc_adjust_for_policy_reject_providers', 1),
+            false,
+            __("When an email comes from one of the given providers enforcing policy=reject, then automatically adjust sender settings to improve deliverability", 'wp-mailster'),
+            false,
+            false,
+            ''
+        );
+        $this->mst_display_textarea_field( __("DMARC providers", 'wp-mailster'),
+            'wpmst_cfg_dmarc_providers_policy_reject',
+            get_option('wpmst_cfg_dmarc_providers_policy_reject', 'aol.*, yahoo.*'),
+            null,
+            false,
+            esc_html__('Email providers that have a DMARC policy with the setting "REJECT". Here you can configure both complete domain names as well as so called wildcard domains. Wildcard means, that only the host name part (the name before the period character) is checked for, not the top-level domain of the email address. An example is the wildcard domain example.* - that means that all email addresses coming from a domain with "example" as the host name are matched, examples: "example.com", "example.net" and "example.co.uk"', 'wp-mailster'),
+            false,
+            false,
+            'spacer-bottom'
+        );
 		$regPlgDisabled = !MstFactory::getV()->getFtSetting(MstVersionMgmt::MST_FT_ID_REG_PLG);
 		if($regPlgDisabled){
             echo '<tr><td colspan="2"><span class="mst-pro-only">'.sprintf(__( "Feature \"%s\" available in %s", 'wp-mailster' ), __( "Registration Plugin", 'wp-mailster' ), MstFactory::getV()->getMinV4Ft(MstVersionMgmt::MST_FT_ID_REG_PLG)).'</span></td></tr>';

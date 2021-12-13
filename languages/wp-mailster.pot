@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 "Project-Id-Version: WP Mailster Free\n"
-"POT-Creation-Date: 2021-11-07 10:44+0100\n"
+"POT-Creation-Date: 2021-11-15 20:52+0100\n"
 "PO-Revision-Date: 2021-11-06 15:57+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -21,24 +21,24 @@ msgstr ""
 "X-Poedit-SearchPath-0: .\n"
 "X-Poedit-SearchPathExcluded-0: *.min.js\n"
 
-#: admin/mst_config.php:854
+#: admin/mst_config.php:856
 #, php-format
 msgid "Update to version %s: error in step %d"
 msgstr ""
 
-#: admin/mst_config.php:859
+#: admin/mst_config.php:861
 #, php-format
 msgid "Update to version %s: step %d OK"
 msgstr ""
 
-#: admin/mst_config.php:870
+#: admin/mst_config.php:872
 #, php-format
 msgid ""
 "Database update to version %s FAILED, please copy errors or take a "
 "screenshot and contact support."
 msgstr ""
 
-#: admin/mst_config.php:874
+#: admin/mst_config.php:876
 #, php-format
 msgid "Database update to version %s successful!"
 msgstr ""
@@ -47,7 +47,7 @@ msgstr ""
 msgid "Archived Email"
 msgstr ""
 
-#: classes/mst_archived.php:16 wp-mailster.php:383 wp-mailster.php:652
+#: classes/mst_archived.php:16 wp-mailster.php:385 wp-mailster.php:654
 msgid "Archived Emails"
 msgstr ""
 
@@ -178,7 +178,7 @@ msgstr ""
 msgid "Moderation: Rejected emails"
 msgstr ""
 
-#: classes/mst_group_members.php:15 view/users/mst_users_add.php:121
+#: classes/mst_group_members.php:15 view/users/mst_users_add.php:123
 msgid "Group Member"
 msgstr ""
 
@@ -191,10 +191,10 @@ msgid "No Group Members available."
 msgstr ""
 
 #: classes/mst_group_members.php:126 classes/mst_users.php:191
-#: view/groups/mst_groups_add.php:129 view/groups/mst_groups_add.php:146
+#: view/groups/mst_groups_add.php:141 view/groups/mst_groups_add.php:158
 #: view/list/mst_digest_management.php:89
-#: view/list/mst_list_members_add.php:180
-#: view/list/mst_list_members_add.php:197 view/list/recipients-tab1.php:54
+#: view/list/mst_list_members_add.php:196
+#: view/list/mst_list_members_add.php:213 view/list/recipients-tab1.php:54
 #: view/list/recipients-tab2.php:39
 msgid "(no name)"
 msgstr ""
@@ -211,7 +211,7 @@ msgstr ""
 #: view/list/recipients-tab1.php:17 view/list/recipients-tab1.php:27
 #: view/list/recipients-tab2.php:15 view/list/recipients-tab2.php:23
 #: view/list/recipients-tab3.php:15 view/list/recipients-tab3.php:22
-#: view/users/mst_users_add.php:103 widget/subscribe-widget.php:524
+#: view/users/mst_users_add.php:105 widget/subscribe-widget.php:524
 #: widget/subscribe-widget.php:748
 msgid "Name"
 msgstr ""
@@ -220,7 +220,7 @@ msgstr ""
 #: classes/mst_users.php:265 conncheck.php:146 view/csv/import.php:806
 #: view/list/mst_digest_management.php:132 view/list/recipients-tab1.php:18
 #: view/list/recipients-tab1.php:28 view/list/recipients-tab2.php:16
-#: view/list/recipients-tab2.php:24 view/users/mst_users_add.php:104
+#: view/list/recipients-tab2.php:24 view/users/mst_users_add.php:106
 #: widget/subscribe-widget.php:537 widget/subscribe-widget.php:639
 #: widget/subscribe-widget.php:749 widget/subscribe-widget.php:758
 msgid "Email"
@@ -234,7 +234,7 @@ msgstr ""
 msgid "Group"
 msgstr ""
 
-#: classes/mst_groups.php:16 wp-mailster.php:378 wp-mailster.php:867
+#: classes/mst_groups.php:16 wp-mailster.php:380 wp-mailster.php:869
 msgid "Groups"
 msgstr ""
 
@@ -260,7 +260,7 @@ msgid "Mailing List"
 msgstr ""
 
 #: classes/mst_mailing_lists.php:16 shortcodes/mst_view_mailing_list.php:82
-#: view/stats/mst_intro.php:86 wp-mailster.php:350 wp-mailster.php:425
+#: view/stats/mst_intro.php:86 wp-mailster.php:352 wp-mailster.php:427
 msgid "Mailing Lists"
 msgstr ""
 
@@ -321,7 +321,7 @@ msgstr ""
 msgid "Queued Email"
 msgstr ""
 
-#: classes/mst_queued.php:35 wp-mailster.php:361 wp-mailster.php:522
+#: classes/mst_queued.php:35 wp-mailster.php:363 wp-mailster.php:524
 msgid "Queued Emails"
 msgstr ""
 
@@ -345,7 +345,7 @@ msgstr ""
 msgid "Server"
 msgstr ""
 
-#: classes/mst_servers.php:16 wp-mailster.php:366 wp-mailster.php:741
+#: classes/mst_servers.php:16 wp-mailster.php:368 wp-mailster.php:743
 msgid "Servers"
 msgstr ""
 
@@ -361,7 +361,7 @@ msgstr ""
 msgid "SMTP"
 msgstr ""
 
-#: classes/mst_servers.php:233 view/servers/mst_servers_add.php:110
+#: classes/mst_servers.php:233 view/servers/mst_servers_add.php:111
 msgid "Server Type"
 msgstr ""
 
@@ -373,7 +373,7 @@ msgstr ""
 msgid "User"
 msgstr ""
 
-#: classes/mst_users.php:16 wp-mailster.php:372 wp-mailster.php:803
+#: classes/mst_users.php:16 wp-mailster.php:374 wp-mailster.php:805
 msgid "Users"
 msgstr ""
 
@@ -382,7 +382,7 @@ msgid "No users available."
 msgstr ""
 
 #: classes/mst_users.php:266 mailster/app/Events.php:49
-#: view/mail/mst_emaildetails.php:280 view/users/mst_users_add.php:105
+#: view/mail/mst_emaildetails.php:280 view/users/mst_users_add.php:107
 msgid "Description"
 msgstr ""
 
@@ -436,12 +436,12 @@ msgid "Working settings"
 msgstr ""
 
 #: conncheck.php:95 view/list/tab2.php:30 view/list/tab3.php:33
-#: view/servers/mst_servers_add.php:112
+#: view/servers/mst_servers_add.php:113
 msgid "Host/Server"
 msgstr ""
 
 #: conncheck.php:96 view/list/tab2.php:31 view/list/tab3.php:34
-#: view/servers/mst_servers_add.php:113
+#: view/servers/mst_servers_add.php:114
 msgid "Port"
 msgstr ""
 
@@ -458,36 +458,36 @@ msgid "hidden"
 msgstr ""
 
 #: conncheck.php:99 view/list/tab2.php:43 view/list/tab3.php:35
-#: view/servers/mst_servers_add.php:114
+#: view/servers/mst_servers_add.php:115
 msgid "Secure setting"
 msgstr ""
 
 #: conncheck.php:99 view/diagnosis/mst_diagnosis.php:131 view/list/tab2.php:45
-#: view/list/tab3.php:37 view/servers/mst_servers_add.php:116
+#: view/list/tab3.php:37 view/servers/mst_servers_add.php:117
 msgid "None"
 msgstr ""
 
 #: conncheck.php:100 view/list/tab2.php:54 view/list/tab3.php:46
-#: view/servers/mst_servers_add.php:125
+#: view/servers/mst_servers_add.php:126
 msgid "Use secure authentication"
 msgstr ""
 
 #: conncheck.php:100 view/csv/import.php:655
 #: view/diagnosis/mst_diagnosis.php:190 view/diagnosis/mst_diagnosis.php:205
 #: view/mail/mst_emaildetails.php:135 view/mail/mst_emaildetails.php:181
-#: view/users/mst_users_add.php:137 view/users/mst_users_add.php:167
+#: view/users/mst_users_add.php:139 view/users/mst_users_add.php:169
 #: widget/subscribe-widget.php:377 widget/subscribe-widget.php:467
 #: widget/subscribe-widget.php:489 widget/subscribe-widget.php:511
-#: widget/subscribe-widget.php:613 wp-mailster.php:1085
+#: widget/subscribe-widget.php:613 wp-mailster.php:1087
 msgid "No"
 msgstr ""
 
 #: conncheck.php:100 view/csv/import.php:648 view/mail/mst_emaildetails.php:135
 #: view/mail/mst_emaildetails.php:170 view/mail/mst_emaildetails.php:181
-#: view/users/mst_users_add.php:136 view/users/mst_users_add.php:166
+#: view/users/mst_users_add.php:138 view/users/mst_users_add.php:168
 #: widget/subscribe-widget.php:471 widget/subscribe-widget.php:493
 #: widget/subscribe-widget.php:515 widget/subscribe-widget.php:617
-#: wp-mailster.php:1075
+#: wp-mailster.php:1077
 msgid "Yes"
 msgstr ""
 
@@ -587,27 +587,27 @@ msgstr ""
 msgid "Delete log file"
 msgstr ""
 
-#: mailster/app/Application.php:263
+#: mailster/app/Application.php:266
 msgid "Plugin (backend activity)"
 msgstr ""
 
-#: mailster/app/Application.php:266
+#: mailster/app/Application.php:269
 msgid "Plugin (frontend activity)"
 msgstr ""
 
-#: mailster/app/Application.php:269
+#: mailster/app/Application.php:272
 msgid "Cron job (fetch-all task)"
 msgstr ""
 
-#: mailster/app/Application.php:272
+#: mailster/app/Application.php:275
 msgid "Cron job (fetch task - single list)"
 msgstr ""
 
-#: mailster/app/Application.php:275
+#: mailster/app/Application.php:278
 msgid "Cron job (send task)"
 msgstr ""
 
-#: mailster/app/Application.php:278
+#: mailster/app/Application.php:281
 msgid "Cron job (all task)"
 msgstr ""
 
@@ -819,11 +819,11 @@ msgstr ""
 msgid "Digest"
 msgstr ""
 
-#: mailster/mail/MailQueue.php:199
+#: mailster/mail/MailQueue.php:201
 msgid "WP Mailster Send Error - too many recipients"
 msgstr ""
 
-#: mailster/mail/MailQueue.php:199
+#: mailster/mail/MailQueue.php:201
 msgid ""
 "You are using an edition of WP Mailster which has a limitation in the number "
 "of recipients per mailing list. We strongly recommend to not use this "
@@ -831,14 +831,18 @@ msgid ""
 "Consider to purchase an upgrade, more information:"
 msgstr ""
 
-#: mailster/mail/MailUtils.php:607 mailster/mail/MailUtils.php:610
-#: mailster/mail/MailUtils.php:614 mailster/mail/MailUtils.php:1014
+#: mailster/mail/MailSender.php:506
+msgid "via"
+msgstr ""
+
+#: mailster/mail/MailUtils.php:673 mailster/mail/MailUtils.php:676
+#: mailster/mail/MailUtils.php:680 mailster/mail/MailUtils.php:1080
 msgid ""
 "powered by WP Mailster - the flexible mailing list solution for WordPress, "
 "more information: "
 msgstr ""
 
-#: mailster/mail/MailUtils.php:622
+#: mailster/mail/MailUtils.php:688
 msgid ""
 "powered by WP Mailster - the flexible mailing list solution for WordPress, "
 "more information: https://wpmailster.com"
@@ -1115,7 +1119,7 @@ msgstr ""
 msgid " - No mailing list - "
 msgstr ""
 
-#: mailster/subscr/SubscribeUtils.php:739 view/settings/mst_settings.php:210
+#: mailster/subscr/SubscribeUtils.php:739 view/settings/mst_settings.php:230
 msgid "Captcha"
 msgstr ""
 
@@ -1123,48 +1127,48 @@ msgstr ""
 #: view/list/tab4.php:87 view/list/tab5.php:14 view/list/tab7.php:13
 #: view/list/tab7.php:24 view/list/tab7.php:34 view/list/tab8.php:12
 #: view/list/tab8.php:38 view/list/tab9.php:56 view/list/tab_moderate.php:8
-#: view/settings/mst_settings.php:120 view/settings/mst_settings.php:209
-#: view/settings/mst_settings.php:235
+#: view/settings/mst_settings.php:121 view/settings/mst_settings.php:229
+#: view/settings/mst_settings.php:255
 #, php-format
 msgid "Available in %s"
 msgstr ""
 
-#: mailster/subscr/SubscriberPlugin.php:52 wp-mailster.php:1503
+#: mailster/subscr/SubscriberPlugin.php:52 wp-mailster.php:1505
 msgid "Please provide a name"
 msgstr ""
 
 #: mailster/subscr/SubscriberPlugin.php:53
-#: mailster/subscr/SubscriberPlugin.php:239 wp-mailster.php:1504
-#: wp-mailster.php:1667
+#: mailster/subscr/SubscriberPlugin.php:239 wp-mailster.php:1506
+#: wp-mailster.php:1669
 msgid "Please provide your email address"
 msgstr ""
 
-#: mailster/subscr/SubscriberPlugin.php:54 wp-mailster.php:1505
+#: mailster/subscr/SubscriberPlugin.php:54 wp-mailster.php:1507
 msgid "Invalid email address"
 msgstr ""
 
 #: mailster/subscr/SubscriberPlugin.php:55
-#: mailster/subscr/SubscriberPlugin.php:240 wp-mailster.php:1506
-#: wp-mailster.php:1669
+#: mailster/subscr/SubscriberPlugin.php:240 wp-mailster.php:1508
+#: wp-mailster.php:1671
 msgid "You have no mailing list chosen"
 msgstr ""
 
 #: mailster/subscr/SubscriberPlugin.php:56
-#: shortcodes/mst_view_mailing_list.php:46 wp-mailster.php:1507
+#: shortcodes/mst_view_mailing_list.php:46 wp-mailster.php:1509
 msgid "Too many recipients (Product limit)"
 msgstr ""
 
-#: mailster/subscr/SubscriberPlugin.php:57 wp-mailster.php:1508
+#: mailster/subscr/SubscriberPlugin.php:57 wp-mailster.php:1510
 msgid "Registration currently not possible"
 msgstr ""
 
-#: mailster/subscr/SubscriberPlugin.php:58 wp-mailster.php:1509
+#: mailster/subscr/SubscriberPlugin.php:58 wp-mailster.php:1511
 msgid "Subscribing not allowed for unregistered users. Please login first."
 msgstr ""
 
 #: mailster/subscr/SubscriberPlugin.php:59
-#: mailster/subscr/SubscriberPlugin.php:241 wp-mailster.php:1510
-#: wp-mailster.php:1672
+#: mailster/subscr/SubscriberPlugin.php:241 wp-mailster.php:1512
+#: wp-mailster.php:1674
 msgid "The captcha code you entered was wrong, please try again"
 msgstr ""
 
@@ -1194,11 +1198,11 @@ msgstr ""
 msgid "Monthly digest"
 msgstr ""
 
-#: mailster/subscr/SubscriberPlugin.php:242 wp-mailster.php:1671
+#: mailster/subscr/SubscriberPlugin.php:242 wp-mailster.php:1673
 msgid "Email address is not subscribed"
 msgstr ""
 
-#: mailster/subscr/SubscriberPlugin.php:243 wp-mailster.php:1670
+#: mailster/subscr/SubscriberPlugin.php:243 wp-mailster.php:1672
 msgid "Unsubscribing currently not possible"
 msgstr ""
 
@@ -1377,9 +1381,9 @@ msgstr ""
 msgid "Go Back"
 msgstr ""
 
-#: shortcodes/mails.php:117 shortcodes/threads.php:105 wp-mailster.php:277
-#: wp-mailster.php:439 wp-mailster.php:532 wp-mailster.php:664
-#: wp-mailster.php:755 wp-mailster.php:817 wp-mailster.php:879
+#: shortcodes/mails.php:117 shortcodes/threads.php:105 wp-mailster.php:279
+#: wp-mailster.php:441 wp-mailster.php:534 wp-mailster.php:666
+#: wp-mailster.php:757 wp-mailster.php:819 wp-mailster.php:881
 msgid "Search"
 msgstr ""
 
@@ -1387,8 +1391,9 @@ msgstr ""
 msgid "Sender"
 msgstr ""
 
-#: shortcodes/mails.php:126 view/list/tab6.php:42
-#: view/mail/mst_emaildetails.php:124 view/settings/mst_settings.php:81
+#: shortcodes/mails.php:126 view/list/tab6.php:41 view/list/tab6.php:47
+#: view/list/tab6.php:94 view/mail/mst_emaildetails.php:124
+#: view/settings/mst_settings.php:81
 msgid "Sender address"
 msgstr ""
 
@@ -1746,7 +1751,7 @@ msgid "Preview Users to Import"
 msgstr ""
 
 #: view/diagnosis/mst_diagnosis.php:46 view/stats/mst_intro.php:31
-#: wp-mailster.php:271
+#: wp-mailster.php:273
 msgid "Product Edition"
 msgstr ""
 
@@ -1760,7 +1765,7 @@ msgid "License Expiration"
 msgstr ""
 
 #: view/diagnosis/mst_diagnosis.php:48 view/stats/mst_intro.php:33
-#: wp-mailster.php:274
+#: wp-mailster.php:276
 msgid "Expired"
 msgstr ""
 
@@ -1818,7 +1823,7 @@ msgid "Site Url"
 msgstr ""
 
 #: view/diagnosis/mst_diagnosis.php:189 view/list/tab2.php:35
-#: view/servers/mst_servers_add.php:135
+#: view/servers/mst_servers_add.php:136
 msgid "IMAP"
 msgstr ""
 
@@ -1826,11 +1831,12 @@ msgstr ""
 msgid "Loaded"
 msgstr ""
 
-#: view/diagnosis/mst_diagnosis.php:195 view/settings/mst_settings.php:277
+#: view/diagnosis/mst_diagnosis.php:195 view/settings/mst_settings.php:297
 msgid "Open mailbox timeout"
 msgstr ""
 
-#: view/diagnosis/mst_diagnosis.php:195
+#: view/diagnosis/mst_diagnosis.php:195 view/list/tab6.php:40
+#: view/list/tab6.php:60
 msgid "Global setting"
 msgstr ""
 
@@ -1892,11 +1898,11 @@ msgstr ""
 msgid "Logging possible"
 msgstr ""
 
-#: view/diagnosis/mst_diagnosis.php:280 view/settings/mst_settings.php:318
+#: view/diagnosis/mst_diagnosis.php:280 view/settings/mst_settings.php:338
 msgid "Force logging"
 msgstr ""
 
-#: view/diagnosis/mst_diagnosis.php:284 view/settings/mst_settings.php:301
+#: view/diagnosis/mst_diagnosis.php:284 view/settings/mst_settings.php:321
 msgid "Logging Level"
 msgstr ""
 
@@ -1924,43 +1930,43 @@ msgstr ""
 msgid "OK"
 msgstr ""
 
-#: view/groups/mst_groups_add.php:17 wp-mailster.php:357 wp-mailster.php:380
+#: view/groups/mst_groups_add.php:17 wp-mailster.php:359 wp-mailster.php:382
 msgid "Add Group"
 msgstr ""
 
-#: view/groups/mst_groups_add.php:75 view/list/recipients-tab3.php:42
+#: view/groups/mst_groups_add.php:82 view/list/recipients-tab3.php:42
 msgid "Edit Group"
 msgstr ""
 
-#: view/groups/mst_groups_add.php:76
+#: view/groups/mst_groups_add.php:83
 msgid "Update Group"
 msgstr ""
 
-#: view/groups/mst_groups_add.php:116 view/users/mst_users_add.php:120
+#: view/groups/mst_groups_add.php:128 view/users/mst_users_add.php:122
 msgid "Group Name"
 msgstr ""
 
-#: view/groups/mst_groups_add.php:122
+#: view/groups/mst_groups_add.php:134
 msgid "Choose users to add to group"
 msgstr ""
 
-#: view/groups/mst_groups_add.php:135 view/list/mst_list_groups_add.php:128
-#: view/list/mst_list_members_add.php:186
+#: view/groups/mst_groups_add.php:147 view/list/mst_list_groups_add.php:140
+#: view/list/mst_list_members_add.php:202
 msgid "Add all"
 msgstr ""
 
-#: view/groups/mst_groups_add.php:136 view/list/mst_list_groups_add.php:129
-#: view/list/mst_list_members_add.php:187
+#: view/groups/mst_groups_add.php:148 view/list/mst_list_groups_add.php:141
+#: view/list/mst_list_members_add.php:203
 msgid "Add selected"
 msgstr ""
 
-#: view/groups/mst_groups_add.php:137 view/list/mst_list_groups_add.php:130
-#: view/list/mst_list_members_add.php:188
+#: view/groups/mst_groups_add.php:149 view/list/mst_list_groups_add.php:142
+#: view/list/mst_list_members_add.php:204
 msgid "Remove selected"
 msgstr ""
 
-#: view/groups/mst_groups_add.php:138 view/list/mst_list_groups_add.php:131
-#: view/list/mst_list_members_add.php:189
+#: view/groups/mst_groups_add.php:150 view/list/mst_list_groups_add.php:143
+#: view/list/mst_list_members_add.php:205
 msgid "Remove all"
 msgstr ""
 
@@ -1994,7 +2000,7 @@ msgid "Digest next sending"
 msgstr ""
 
 #: view/list/mst_digest_management.php:164
-#: view/list/mst_list_groups_add.php:146 view/list/mst_list_members_add.php:206
+#: view/list/mst_list_groups_add.php:158 view/list/mst_list_members_add.php:222
 msgid "Back"
 msgstr ""
 
@@ -2006,54 +2012,54 @@ msgstr ""
 msgid "Queue empty"
 msgstr ""
 
-#: view/list/mst_list_groups_add.php:68 view/list/mst_list_members_add.php:101
+#: view/list/mst_list_groups_add.php:77 view/list/mst_list_members_add.php:104
 msgid "Too many recipients, max list members limit reached."
 msgstr ""
 
-#: view/list/mst_list_groups_add.php:81
+#: view/list/mst_list_groups_add.php:92
 msgid "Group(s) successfully updated"
 msgstr ""
 
-#: view/list/mst_list_groups_add.php:105
+#: view/list/mst_list_groups_add.php:117
 msgid "Manage Groups"
 msgstr ""
 
-#: view/list/mst_list_groups_add.php:110
+#: view/list/mst_list_groups_add.php:122
 msgid "Manage List Groups"
 msgstr ""
 
-#: view/list/mst_list_groups_add.php:113
+#: view/list/mst_list_groups_add.php:125
 msgid "Choose groups to add to list"
 msgstr ""
 
-#: view/list/mst_list_groups_add.php:122
+#: view/list/mst_list_groups_add.php:134
 msgid "No groups found"
 msgstr ""
 
-#: view/list/mst_list_groups_add.php:148 view/list/mst_list_members_add.php:208
+#: view/list/mst_list_groups_add.php:160 view/list/mst_list_members_add.php:224
 msgid "Save changes"
 msgstr ""
 
-#: view/list/mst_list_members_add.php:119
+#: view/list/mst_list_members_add.php:127
 #, php-format
 msgid "%d user(s) were added to list"
 msgstr ""
 
-#: view/list/mst_list_members_add.php:122
-#: view/list/mst_list_members_add.php:136
+#: view/list/mst_list_members_add.php:130
+#: view/list/mst_list_members_add.php:147
 #, php-format
 msgid "%d user(s) were removed from the list"
 msgstr ""
 
-#: view/list/mst_list_members_add.php:165
+#: view/list/mst_list_members_add.php:181
 msgid "Manage Members"
 msgstr ""
 
-#: view/list/mst_list_members_add.php:170
+#: view/list/mst_list_members_add.php:186
 msgid "Manage List Members"
 msgstr ""
 
-#: view/list/mst_list_members_add.php:173
+#: view/list/mst_list_members_add.php:189
 msgid "Choose users to add to list"
 msgstr ""
 
@@ -2069,83 +2075,83 @@ msgstr ""
 msgid "New Mailing List"
 msgstr ""
 
-#: view/list/mst_mailing_list_add.php:22 wp-mailster.php:354
+#: view/list/mst_mailing_list_add.php:22 wp-mailster.php:356
 msgid "Add Mailing List"
 msgstr ""
 
-#: view/list/mst_mailing_list_add.php:112
+#: view/list/mst_mailing_list_add.php:113
 msgid "There was an error while saving the inbox server. Please try again."
 msgstr ""
 
-#: view/list/mst_mailing_list_add.php:160
+#: view/list/mst_mailing_list_add.php:161
 msgid "There was an error while saving the outbox server. Please try again."
 msgstr ""
 
-#: view/list/mst_mailing_list_add.php:361
-msgid "Something went wrong, data not saved. Please try again"
+#: view/list/mst_mailing_list_add.php:366
+msgid "Something went wrong, data not saved. Please try again."
 msgstr ""
 
-#: view/list/mst_mailing_list_add.php:363
+#: view/list/mst_mailing_list_add.php:368
 msgid "Mailing list saved successfully."
 msgstr ""
 
-#: view/list/mst_mailing_list_add.php:396
+#: view/list/mst_mailing_list_add.php:401
 msgid "Edit Mailing List"
 msgstr ""
 
-#: view/list/mst_mailing_list_add.php:397
+#: view/list/mst_mailing_list_add.php:402
 msgid "Update Mailing List"
 msgstr ""
 
-#: view/list/mst_mailing_list_add.php:626
+#: view/list/mst_mailing_list_add.php:631
 msgid "Deleted Notification"
 msgstr ""
 
-#: view/list/mst_mailing_list_add.php:646
+#: view/list/mst_mailing_list_add.php:651
 msgid "General"
 msgstr ""
 
-#: view/list/mst_mailing_list_add.php:647
+#: view/list/mst_mailing_list_add.php:652
 msgid "Mailbox settings"
 msgstr ""
 
-#: view/list/mst_mailing_list_add.php:648
+#: view/list/mst_mailing_list_add.php:653
 msgid "Sender settings"
 msgstr ""
 
-#: view/list/mst_mailing_list_add.php:649
+#: view/list/mst_mailing_list_add.php:654
 msgid "Mail content"
 msgstr ""
 
-#: view/list/mst_mailing_list_add.php:650
+#: view/list/mst_mailing_list_add.php:655
 msgid "List behaviour"
 msgstr ""
 
-#: view/list/mst_mailing_list_add.php:651 view/mail/mst_emaildetails.php:117
+#: view/list/mst_mailing_list_add.php:656 view/mail/mst_emaildetails.php:117
 msgid "Moderation"
 msgstr ""
 
-#: view/list/mst_mailing_list_add.php:652
+#: view/list/mst_mailing_list_add.php:657
 msgid "Sending behaviour"
 msgstr ""
 
-#: view/list/mst_mailing_list_add.php:653
+#: view/list/mst_mailing_list_add.php:658
 msgid "Subscribing"
 msgstr ""
 
-#: view/list/mst_mailing_list_add.php:654
+#: view/list/mst_mailing_list_add.php:659
 msgid "Archiving"
 msgstr ""
 
-#: view/list/mst_mailing_list_add.php:655 view/list/tab_moderate.php:80
+#: view/list/mst_mailing_list_add.php:660 view/list/tab_moderate.php:80
 msgid "Notifications"
 msgstr ""
 
-#: view/list/mst_mailing_list_add.php:656 view/stats/mst_intro.php:204
+#: view/list/mst_mailing_list_add.php:661 view/stats/mst_intro.php:204
 msgid "Tools"
 msgstr ""
 
-#: view/list/mst_mailing_list_add.php:742
+#: view/list/mst_mailing_list_add.php:747
 msgid "Undo Add"
 msgstr ""
 
@@ -2198,8 +2204,8 @@ msgstr ""
 msgid "Edit List Groups"
 msgstr ""
 
-#: view/list/tab1.php:8 view/list/tab4.php:52 view/list/tab6.php:51
-#: view/settings/mst_settings.php:102
+#: view/list/tab1.php:8 view/list/tab4.php:52 view/list/tab6.php:63
+#: view/list/tab6.php:79 view/settings/mst_settings.php:102
 msgid "Mailing list name"
 msgstr ""
 
@@ -2209,7 +2215,8 @@ msgid ""
 "used in the frontend."
 msgstr ""
 
-#: view/list/tab1.php:9 view/list/tab6.php:43 view/settings/mst_settings.php:82
+#: view/list/tab1.php:9 view/list/tab6.php:41 view/list/tab6.php:48
+#: view/list/tab6.php:93 view/settings/mst_settings.php:82
 msgid "Mailing list address"
 msgstr ""
 
@@ -2230,7 +2237,7 @@ msgid ""
 "administrator can get important notifications."
 msgstr ""
 
-#: view/list/tab1.php:11 wp-mailster.php:273
+#: view/list/tab1.php:11 wp-mailster.php:275
 msgid "Active"
 msgstr ""
 
@@ -2312,60 +2319,60 @@ msgid "Show / edit server settings"
 msgstr ""
 
 #: view/list/tab2.php:30 view/list/tab3.php:33
-#: view/servers/mst_servers_add.php:112
+#: view/servers/mst_servers_add.php:113
 msgid "Domain/IP of the mail server"
 msgstr ""
 
 #: view/list/tab2.php:31 view/list/tab3.php:34
-#: view/servers/mst_servers_add.php:113
+#: view/servers/mst_servers_add.php:114
 msgid "Port number of the mail service (depends on the protocol)"
 msgstr ""
 
-#: view/list/tab2.php:32 view/servers/mst_servers_add.php:132
+#: view/list/tab2.php:32 view/servers/mst_servers_add.php:133
 msgid "Protocol"
 msgstr ""
 
-#: view/list/tab2.php:34 view/servers/mst_servers_add.php:134
+#: view/list/tab2.php:34 view/servers/mst_servers_add.php:135
 msgid "POP3"
 msgstr ""
 
-#: view/list/tab2.php:36 view/servers/mst_servers_add.php:136
+#: view/list/tab2.php:36 view/servers/mst_servers_add.php:137
 msgid "NNTP"
 msgstr ""
 
-#: view/list/tab2.php:41 view/servers/mst_servers_add.php:141
+#: view/list/tab2.php:41 view/servers/mst_servers_add.php:142
 msgid "Protocol of the mail server"
 msgstr ""
 
 #: view/list/tab2.php:46 view/list/tab3.php:38
-#: view/servers/mst_servers_add.php:117
+#: view/servers/mst_servers_add.php:118
 msgid "SSL"
 msgstr ""
 
 #: view/list/tab2.php:47 view/list/tab3.php:39
-#: view/servers/mst_servers_add.php:118
+#: view/servers/mst_servers_add.php:119
 msgid "TLS"
 msgstr ""
 
 #: view/list/tab2.php:52 view/list/tab3.php:44
-#: view/servers/mst_servers_add.php:123
+#: view/servers/mst_servers_add.php:124
 msgid ""
 "Security settings related to the communication between WP Mailster and the "
 "mail server"
 msgstr ""
 
 #: view/list/tab2.php:54 view/list/tab3.php:46
-#: view/servers/mst_servers_add.php:125
+#: view/servers/mst_servers_add.php:126
 msgid ""
 "Secure authentication = send encrypted password, must be supported by the "
 "mail server"
 msgstr ""
 
-#: view/list/tab2.php:55 view/servers/mst_servers_add.php:143
+#: view/list/tab2.php:55 view/servers/mst_servers_add.php:144
 msgid "Special Parameters"
 msgstr ""
 
-#: view/list/tab2.php:55 view/servers/mst_servers_add.php:143
+#: view/list/tab2.php:55 view/servers/mst_servers_add.php:144
 msgid ""
 "Special Parameters (optional), not needed for all mail servers. For example "
 "when you use a server with a self signed certificate you have to use the "
@@ -2374,7 +2381,7 @@ msgid ""
 msgstr ""
 
 #: view/list/tab2.php:60 view/list/tab3.php:51
-#: view/servers/mst_servers_add.php:152
+#: view/servers/mst_servers_add.php:153
 msgid ""
 "Not sure which settings you need? Have a look at what other WP Mailster "
 "users have used!"
@@ -2420,7 +2427,7 @@ msgstr ""
 msgid "Sender email address"
 msgstr ""
 
-#: view/list/tab4.php:47 view/list/tab6.php:50
+#: view/list/tab4.php:47 view/list/tab6.php:66 view/list/tab6.php:78
 #: view/settings/mst_settings.php:101
 msgid "Sender name"
 msgstr ""
@@ -2524,20 +2531,16 @@ msgid ""
 "the readability is ensured"
 msgstr ""
 
-#: view/list/tab4.php:85
-msgid "Disable \\\"powered by Mailster\\\" email footer"
+#: view/list/tab4.php:85 view/list/tab4.php:87
+msgid "Disable \"powered by Mailster\" email footer"
 msgstr ""
 
 #: view/list/tab4.php:85
 msgid "Disable the automatic inserted \"powered by Mailster\" footer"
 msgstr ""
 
-#: view/list/tab4.php:87
-msgid "Disable \"powered by Mailster\" email footer"
-msgstr ""
-
 #: view/list/tab4.php:92
-msgid "Custom header :"
+msgid "Custom header"
 msgstr ""
 
 #: view/list/tab4.php:95
@@ -2545,15 +2548,15 @@ msgid "Show custom header"
 msgstr ""
 
 #: view/list/tab4.php:100
-msgid "Custom header (Text) :"
+msgid "Custom header (Text)"
 msgstr ""
 
 #: view/list/tab4.php:108
-msgid "Custom header (HTML) :"
+msgid "Custom header (HTML)"
 msgstr ""
 
 #: view/list/tab4.php:131
-msgid "Custom footer :"
+msgid "Custom footer"
 msgstr ""
 
 #: view/list/tab4.php:134
@@ -2561,11 +2564,11 @@ msgid "Show custom footer"
 msgstr ""
 
 #: view/list/tab4.php:139
-msgid "Custom footer (Text) :"
+msgid "Custom footer (Text)"
 msgstr ""
 
 #: view/list/tab4.php:147
-msgid "Custom footer (HTML) :"
+msgid "Custom footer (HTML)"
 msgstr ""
 
 #: view/list/tab5.php:8
@@ -2591,7 +2594,7 @@ msgid ""
 msgstr ""
 
 #: view/list/tab5.php:12 view/list/tab5.php:14
-#: view/settings/mst_settings.php:121
+#: view/settings/mst_settings.php:122
 msgid "Email content filtering"
 msgstr ""
 
@@ -2662,78 +2665,71 @@ msgstr ""
 msgid "No BCC addressing, send one mail per recipient"
 msgstr ""
 
-#: view/list/tab6.php:39
+#: view/list/tab6.php:44
 msgid "From email address"
 msgstr ""
 
-#: view/list/tab6.php:41 view/list/tab6.php:49
-msgid "General setting (Mailster config)"
+#: view/list/tab6.php:46 view/list/tab6.php:77
+msgid "Global setting (Mailster config)"
 msgstr ""
 
-#: view/list/tab6.php:47
+#: view/list/tab6.php:69 view/list/tab6.php:80
+#: view/settings/mst_settings.php:103
+msgid "Sender name via list name"
+msgstr ""
+
+#: view/list/tab6.php:75
 msgid "From name"
 msgstr ""
 
-#: view/list/tab6.php:60
-msgid "Replies only to mailing list"
+#: view/list/tab6.php:91
+msgid "Reply-To header"
 msgstr ""
 
-#: view/list/tab6.php:61
-msgid "Configure where replies to mailing list emails should be sent to"
+#: view/list/tab6.php:95
+msgid "No explicit Reply-To header"
 msgstr ""
 
-#: view/list/tab6.php:66
-msgid "Replies only to sender"
-msgstr ""
-
-#: view/list/tab6.php:72
-msgid "Reply to sender (and optional mailing list with reply-to-all)"
-msgstr ""
-
-#: view/list/tab6.php:74
-msgid "Reply destination"
-msgstr ""
-
-#: view/list/tab6.php:80
+#: view/list/tab6.php:104
 msgid "No dedicated bounces address"
 msgstr ""
 
-#: view/list/tab6.php:81
+#: view/list/tab6.php:105
 msgid ""
 "Determines where automatic replies (e.g. out-of-office replies and delivery "
 "status notifications) should go to. Without a dedicated bounces address "
 "those emails go back to the list where they are not forwarded."
 msgstr ""
 
-#: view/list/tab6.php:86
+#: view/list/tab6.php:110
 msgid "Dedicated bounces address"
 msgstr ""
 
-#: view/list/tab6.php:89
+#: view/list/tab6.php:113
 msgid "Bounces destination"
 msgstr ""
 
-#: view/list/tab6.php:96
+#: view/list/tab6.php:120
 msgid "Bounces email"
 msgstr ""
 
-#: view/list/tab6.php:101
+#: view/list/tab6.php:125
 msgid "Max. send attempts"
 msgstr ""
 
-#: view/list/tab6.php:103
+#: view/list/tab6.php:127
 msgid "Send reports"
 msgstr ""
 
-#: view/list/tab6.php:105
+#: view/list/tab6.php:129
 msgid "Do not save send report"
 msgstr ""
 
-#: view/list/tab6.php:106
+#: view/list/tab6.php:130
 msgid "Save send reports for 7 days"
 msgstr ""
 
-#: view/list/tab6.php:107
+#: view/list/tab6.php:131
 msgid "Save send reports for 30 days"
 msgstr ""
 
@@ -3057,35 +3053,35 @@ msgstr ""
 msgid "Add Mail Server"
 msgstr ""
 
-#: view/servers/mst_servers_add.php:89
+#: view/servers/mst_servers_add.php:90
 msgid "Edit Mail Server"
 msgstr ""
 
-#: view/servers/mst_servers_add.php:90
+#: view/servers/mst_servers_add.php:91
 msgid "Update Mail Server"
 msgstr ""
 
-#: view/servers/mst_servers_add.php:109
+#: view/servers/mst_servers_add.php:110
 msgid "Inbox Server"
 msgstr ""
 
-#: view/servers/mst_servers_add.php:109
+#: view/servers/mst_servers_add.php:110
 msgid "SMTP Server"
 msgstr ""
 
-#: view/servers/mst_servers_add.php:167
+#: view/servers/mst_servers_add.php:168
 msgid "Sever used for the following mailing lists"
 msgstr ""
 
-#: view/servers/mst_servers_add.php:170
+#: view/servers/mst_servers_add.php:171
 msgid "Number"
 msgstr ""
 
-#: view/servers/mst_servers_add.php:171 view/users/mst_users_add.php:150
+#: view/servers/mst_servers_add.php:172 view/users/mst_users_add.php:152
 msgid "List Name"
 msgstr ""
 
-#: view/servers/mst_servers_add.php:192
+#: view/servers/mst_servers_add.php:193
 msgid "Not used in any lists."
 msgstr ""
 
@@ -3202,15 +3198,15 @@ msgstr ""
 msgid "Date-only format in WP Mailster"
 msgstr ""
 
-#: view/settings/mst_settings.php:87 view/settings/mst_settings.php:107
+#: view/settings/mst_settings.php:87 view/settings/mst_settings.php:108
 msgid "The emails forwarded from Mailster use this name in the From field."
 msgstr ""
 
-#: view/settings/mst_settings.php:114
+#: view/settings/mst_settings.php:115
 msgid "Blocked Email Addresses"
 msgstr ""
 
-#: view/settings/mst_settings.php:114
+#: view/settings/mst_settings.php:115
 msgid ""
 "Emails coming from one of the configured email addresses will not be "
 "forwarded. Here you can configure both complete email addresses as so called "
@@ -3220,138 +3216,163 @@ msgid ""
 "addresses that start with john@ will not be forwarded."
 msgstr ""
 
-#: view/settings/mst_settings.php:121 view/settings/mst_settings.php:161
-#: view/settings/mst_settings.php:210 view/settings/mst_settings.php:236
+#: view/settings/mst_settings.php:122 view/settings/mst_settings.php:181
+#: view/settings/mst_settings.php:230 view/settings/mst_settings.php:256
 #, php-format
 msgid "Feature \"%s\" available in %s"
 msgstr ""
 
-#: view/settings/mst_settings.php:124
+#: view/settings/mst_settings.php:125
 msgid "Words to filter"
 msgstr ""
 
-#: view/settings/mst_settings.php:124
+#: view/settings/mst_settings.php:125
 msgid ""
 "When mail filtering is activated in the mailing list, mails containing on of "
 "these words in the subject or body are not forwarded. Separate the key words "
 "with comma."
 msgstr ""
 
-#: view/settings/mst_settings.php:125
+#: view/settings/mst_settings.php:126
 msgid "Keep blocked emails for #days"
 msgstr ""
 
-#: view/settings/mst_settings.php:138 view/settings/mst_settings.php:153
+#: view/settings/mst_settings.php:139 view/settings/mst_settings.php:154
 msgid "After the time period the emails are deleted to keep a smaller database"
 msgstr ""
 
-#: view/settings/mst_settings.php:140
+#: view/settings/mst_settings.php:141
 msgid "Keep bounced emails for #days"
 msgstr ""
 
-#: view/settings/mst_settings.php:161
+#: view/settings/mst_settings.php:160
+msgid "DMARC: adjust sender settings"
+msgstr ""
+
+#: view/settings/mst_settings.php:164
+msgid ""
+"When an email comes from one of the given providers enforcing policy=reject, "
+"then automatically adjust sender settings to improve deliverability"
+msgstr ""
+
+#: view/settings/mst_settings.php:169
+msgid "DMARC providers"
+msgstr ""
+
+#: view/settings/mst_settings.php:174
+msgid ""
+"Email providers that have a DMARC policy with the setting \"REJECT\". Here "
+"you can configure both complete domain names as well as so called wildcard "
+"domains. Wildcard means, that only the host name part (the name before the "
+"period character) is checked for, not the top-level domain of the email "
+"address. An example is the wildcard domain example.* - that means that all "
+"email addresses coming from a domain with \"example\" as the host name are "
+"matched, examples: \"example.com\", \"example.net\" and \"example.co.uk\""
+msgstr ""
+
+#: view/settings/mst_settings.php:181
 msgid "Registration Plugin"
 msgstr ""
 
-#: view/settings/mst_settings.php:168
+#: view/settings/mst_settings.php:188
 msgid "Add user to mailing list(s) on registration"
 msgstr ""
 
-#: view/settings/mst_settings.php:173
+#: view/settings/mst_settings.php:193
 msgid ""
 "When user register at your site, they can be automatically added as "
 "subscribers to one or multiple of the mailing lists"
 msgstr ""
 
-#: view/settings/mst_settings.php:186
+#: view/settings/mst_settings.php:206
 msgid "Add user to group(s) on registration"
 msgstr ""
 
-#: view/settings/mst_settings.php:191
+#: view/settings/mst_settings.php:211
 msgid ""
 "When user register at your site, they can be automatically added to one or "
 "multiple of the WP user groups"
 msgstr ""
 
-#: view/settings/mst_settings.php:213
+#: view/settings/mst_settings.php:233
 msgid "reCAPTCHA public key"
 msgstr ""
 
-#: view/settings/mst_settings.php:213 view/settings/mst_settings.php:214
+#: view/settings/mst_settings.php:233 view/settings/mst_settings.php:234
 msgid ""
 "To use the reCAPTCHA (which is provided externally through Google) you have "
 "to have a private and public API key for your domain. reCAPTCHA API keys can "
 "be retrieved for free from https://www.google.com/recaptcha/admin/create"
 msgstr ""
 
-#: view/settings/mst_settings.php:214
+#: view/settings/mst_settings.php:234
 msgid "reCAPTCHA private key"
 msgstr ""
 
-#: view/settings/mst_settings.php:215
+#: view/settings/mst_settings.php:235
 msgid "reCAPTCHA Theme"
 msgstr ""
 
-#: view/settings/mst_settings.php:217
+#: view/settings/mst_settings.php:237
 msgid "Light"
 msgstr ""
 
-#: view/settings/mst_settings.php:218
+#: view/settings/mst_settings.php:238
 msgid "Dark"
 msgstr ""
 
-#: view/settings/mst_settings.php:223
+#: view/settings/mst_settings.php:243
 msgid "Change the design of the captcha to fit your site appearance"
 msgstr ""
 
-#: view/settings/mst_settings.php:236
+#: view/settings/mst_settings.php:256
 msgid "Send Throttling"
 msgstr ""
 
-#: view/settings/mst_settings.php:238
+#: view/settings/mst_settings.php:258
 msgid "Send limit (per hour)"
 msgstr ""
 
-#: view/settings/mst_settings.php:238
+#: view/settings/mst_settings.php:258
 msgid ""
 "Max. number of emails to send per hour. 0 and empty field means unthrottled/"
 "unlimited sending."
 msgstr ""
 
-#: view/settings/mst_settings.php:239
+#: view/settings/mst_settings.php:259
 msgid "Send limit (per minute)"
 msgstr ""
 
-#: view/settings/mst_settings.php:239
+#: view/settings/mst_settings.php:259
 msgid ""
 "Max. number of emails to send per minute. 0 and empty field means "
 "unthrottled/unlimited sending."
 msgstr ""
 
-#: view/settings/mst_settings.php:240
+#: view/settings/mst_settings.php:260
 msgid "Wait between the sending of two emails"
 msgstr ""
 
-#: view/settings/mst_settings.php:242
+#: view/settings/mst_settings.php:262
 msgid "0 seconds - Do not wait"
 msgstr ""
 
-#: view/settings/mst_settings.php:243
+#: view/settings/mst_settings.php:263
 msgid "0.1 seconds"
 msgstr ""
 
-#: view/settings/mst_settings.php:244
+#: view/settings/mst_settings.php:264
 msgid "0.5 seconds"
 msgstr ""
 
-#: view/settings/mst_settings.php:245 view/settings/mst_settings.php:246
-#: view/settings/mst_settings.php:247 view/settings/mst_settings.php:248
-#: view/settings/mst_settings.php:249 view/settings/mst_settings.php:250
+#: view/settings/mst_settings.php:265 view/settings/mst_settings.php:266
+#: view/settings/mst_settings.php:267 view/settings/mst_settings.php:268
+#: view/settings/mst_settings.php:269 view/settings/mst_settings.php:270
 #, php-format
 msgid "%d seconds"
 msgstr ""
 
-#: view/settings/mst_settings.php:255
+#: view/settings/mst_settings.php:275
 msgid ""
 "Wait between the sending of two emails at least the defined time period (in "
 "seconds). This can throttle the sending process and is there for you, in "
@@ -3360,152 +3381,152 @@ msgid ""
 "the throttling-supporting product editions!"
 msgstr ""
 
-#: view/settings/mst_settings.php:263
+#: view/settings/mst_settings.php:283
 msgid "Minimal time between email retrievals"
 msgstr ""
 
-#: view/settings/mst_settings.php:268
+#: view/settings/mst_settings.php:288
 msgid "Try to retrieve emails every x seconds"
 msgstr ""
 
-#: view/settings/mst_settings.php:273
+#: view/settings/mst_settings.php:293
 msgid "Minimal time between email sending"
 msgstr ""
 
-#: view/settings/mst_settings.php:273
+#: view/settings/mst_settings.php:293
 msgid "Continue to forward/send enqueued mails every x seconds"
 msgstr ""
 
-#: view/settings/mst_settings.php:274
+#: view/settings/mst_settings.php:294
 msgid "Minimal time between maintenance runs"
 msgstr ""
 
-#: view/settings/mst_settings.php:274
+#: view/settings/mst_settings.php:294
 msgid ""
 "Execute system maintenance every x seconds (recommended: at least 3600 "
 "seconds = 1 hour, not more than 86400 seconds = 24 hours)"
 msgstr ""
 
-#: view/settings/mst_settings.php:275
+#: view/settings/mst_settings.php:295
 msgid "Max. execution time"
 msgstr ""
 
-#: view/settings/mst_settings.php:275
+#: view/settings/mst_settings.php:295
 msgid ""
 "Max. time (seconds) to take for retrieving/sending of emails. Recommended: "
 "not more than half of the PHP Max Execution Time setting"
 msgstr ""
 
-#: view/settings/mst_settings.php:276
+#: view/settings/mst_settings.php:296
 msgid "Minimal operation duration"
 msgstr ""
 
-#: view/settings/mst_settings.php:276
+#: view/settings/mst_settings.php:296
 msgid ""
 "Time (seconds) that is needed to complete an action like connect to a "
 "mailbox, adjust it to server performance -> increase it when you experience "
 "time outs, has to be significantly lower than Max. Execution Time"
 msgstr ""
 
-#: view/settings/mst_settings.php:282
+#: view/settings/mst_settings.php:302
 msgid ""
 "Time in seconds for a mailbox connection to be established. Otherwise a "
 "timeout occurs."
 msgstr ""
 
-#: view/settings/mst_settings.php:288
+#: view/settings/mst_settings.php:308
 msgid "Alternative text variables"
 msgstr ""
 
-#: view/settings/mst_settings.php:288
+#: view/settings/mst_settings.php:308
 msgid ""
 "You can use alternative text variables. This is only recommended for the "
 "rare case when the text variables are incompatible with e.g. your mailing "
 "server"
 msgstr ""
 
-#: view/settings/mst_settings.php:289
+#: view/settings/mst_settings.php:309
 msgid "Include mail body in bounced/blocked mail notifications"
 msgstr ""
 
-#: view/settings/mst_settings.php:289
+#: view/settings/mst_settings.php:309
 msgid ""
 "The text of the bounced/blocked email can be included in the notification "
 "messages"
 msgstr ""
 
-#: view/settings/mst_settings.php:290
+#: view/settings/mst_settings.php:310
 msgid "Include attachments in moderation requests"
 msgstr ""
 
-#: view/settings/mst_settings.php:290
+#: view/settings/mst_settings.php:310
 msgid ""
 "Moderators get sent all attachments in the emails asking them to make a "
 "moderation decision. That way they can have a look at the attachment "
 "contents as well."
 msgstr ""
 
-#: view/settings/mst_settings.php:291
+#: view/settings/mst_settings.php:311
 msgid "Message format to use within digests"
 msgstr ""
 
-#: view/settings/mst_settings.php:293
+#: view/settings/mst_settings.php:313
 msgid "Plain"
 msgstr ""
 
-#: view/settings/mst_settings.php:294
+#: view/settings/mst_settings.php:314
 msgid "HTML"
 msgstr ""
 
-#: view/settings/mst_settings.php:299
+#: view/settings/mst_settings.php:319
 msgid ""
 "Either the original HTML is used or a conversion into plain text can be done "
 "to get a more uniform looking digest"
 msgstr ""
 
-#: view/settings/mst_settings.php:303
+#: view/settings/mst_settings.php:323
 msgid "Disabled"
 msgstr ""
 
-#: view/settings/mst_settings.php:304
+#: view/settings/mst_settings.php:324
 msgid "Errors only"
 msgstr ""
 
-#: view/settings/mst_settings.php:305
+#: view/settings/mst_settings.php:325
 msgid "Normal"
 msgstr ""
 
-#: view/settings/mst_settings.php:306
+#: view/settings/mst_settings.php:326
 msgid "Max. Logging (Debug)"
 msgstr ""
 
-#: view/settings/mst_settings.php:311
+#: view/settings/mst_settings.php:331
 msgid ""
 "The logging level determines which kind of events (e.g. an error while "
 "retrieving mails) should be written to WP Mailster's log file"
 msgstr ""
 
-#: view/settings/mst_settings.php:318
+#: view/settings/mst_settings.php:338
 msgid ""
 "Deactivates checks whether log dir is existing and log file is writable. Use "
 "with caution! This can not work e.g. if your log path is configured wrong."
 msgstr ""
 
-#: view/settings/mst_settings.php:319
+#: view/settings/mst_settings.php:339
 msgid "Log file warning size limit (MB)"
 msgstr ""
 
-#: view/settings/mst_settings.php:319
+#: view/settings/mst_settings.php:339
 msgid ""
 "When this size of the log file (in megabyte) is exceeded a warning message "
 "is produced"
 msgstr ""
 
-#: view/settings/mst_settings.php:321
+#: view/settings/mst_settings.php:341
 msgid "Delete data when uninstalling the plugin"
 msgstr ""
 
-#: view/settings/mst_settings.php:324
+#: view/settings/mst_settings.php:344
 msgid ""
 "Checking this option will remove all WP Mailster related data, including "
 "your lists, groups and WP Mailster users."
@@ -3556,7 +3577,7 @@ msgstr ""
 msgid "Plugin Activity"
 msgstr ""
 
-#: view/stats/mst_intro.php:123 wp-mailster.php:1798 wp-mailster.php:1800
+#: view/stats/mst_intro.php:123 wp-mailster.php:1800 wp-mailster.php:1802
 msgid "Reset"
 msgstr ""
 
@@ -3576,7 +3597,7 @@ msgstr ""
 msgid "Edit mailing list"
 msgstr ""
 
-#: view/stats/mst_intro.php:151 wp-mailster.php:355
+#: view/stats/mst_intro.php:151 wp-mailster.php:357
 msgid "Manage Recipients"
 msgstr ""
 
@@ -3624,8 +3645,8 @@ msgstr ""
 msgid "bounced"
 msgstr ""
 
-#: view/stats/mst_intro.php:180 wp-mailster.php:427 wp-mailster.php:743
-#: wp-mailster.php:805 wp-mailster.php:869
+#: view/stats/mst_intro.php:180 wp-mailster.php:429 wp-mailster.php:745
+#: wp-mailster.php:807 wp-mailster.php:871
 msgid "Add New"
 msgstr ""
 
@@ -3668,27 +3689,27 @@ msgstr ""
 msgid "Add Mailster User"
 msgstr ""
 
-#: view/users/mst_users_add.php:78
+#: view/users/mst_users_add.php:80
 msgid "Edit Mailster User"
 msgstr ""
 
-#: view/users/mst_users_add.php:79
+#: view/users/mst_users_add.php:81
 msgid "Update Mailster User"
 msgstr ""
 
-#: view/users/mst_users_add.php:109
+#: view/users/mst_users_add.php:111
 msgid "Edit WordPress User"
 msgstr ""
 
-#: view/users/mst_users_add.php:117
+#: view/users/mst_users_add.php:119
 msgid "User member of Groups"
 msgstr ""
 
-#: view/users/mst_users_add.php:147
+#: view/users/mst_users_add.php:149
 msgid "User member of Lists"
 msgstr ""
 
-#: view/users/mst_users_add.php:151
+#: view/users/mst_users_add.php:153
 msgid "List Member"
 msgstr ""
 
@@ -3853,125 +3874,125 @@ msgstr ""
 msgid "Unsubscription error text"
 msgstr ""
 
-#: wp-mailster.php:267
+#: wp-mailster.php:269
 msgid ""
 "Non valid key. You do not have access to premium automatic updates."
 "<br><br>If you update the plugin, it will become a free version."
 msgstr ""
 
-#: wp-mailster.php:268
+#: wp-mailster.php:270
 msgid ""
 "Please allow the plugin to send data to the author in the respective option. "
 "Otherwise the license key can not be validated."
 msgstr ""
 
-#: wp-mailster.php:269
+#: wp-mailster.php:271
 msgid "Checking license key..."
 msgstr ""
 
-#: wp-mailster.php:270
+#: wp-mailster.php:272
 msgid "License key correct."
 msgstr ""
 
-#: wp-mailster.php:272
+#: wp-mailster.php:274
 msgid "License Status"
 msgstr ""
 
-#: wp-mailster.php:275
+#: wp-mailster.php:277
 msgid "expires in {days} days on {date}"
 msgstr ""
 
-#: wp-mailster.php:276
+#: wp-mailster.php:278
 msgid "expired on {date}"
 msgstr ""
 
-#: wp-mailster.php:346
+#: wp-mailster.php:348
 msgid "WP Mailster"
 msgstr ""
 
-#: wp-mailster.php:356
+#: wp-mailster.php:358
 msgid "Add Recipient"
 msgstr ""
 
-#: wp-mailster.php:368
+#: wp-mailster.php:370
 msgid "Add Server"
 msgstr ""
 
-#: wp-mailster.php:374
+#: wp-mailster.php:376
 msgid "Add User"
 msgstr ""
 
-#: wp-mailster.php:389
+#: wp-mailster.php:391
 msgid "Settings"
 msgstr ""
 
-#: wp-mailster.php:542 wp-mailster.php:545
+#: wp-mailster.php:544 wp-mailster.php:547
 msgid "Confirmation Required"
 msgstr ""
 
-#: wp-mailster.php:543
+#: wp-mailster.php:545
 msgid "Are you sure you want to delete the selected queue entries?"
 msgstr ""
 
-#: wp-mailster.php:546
+#: wp-mailster.php:548
 msgid "Are you sure you want to delete ALL queue entries?"
 msgstr ""
 
-#: wp-mailster.php:644
+#: wp-mailster.php:646
 #, php-format
 msgid "Sent %d emails to %d mailing lists"
 msgstr ""
 
-#: wp-mailster.php:1668
+#: wp-mailster.php:1670
 msgid "Please provide a valid email address"
 msgstr ""
 
-#: wp-mailster.php:1792 wp-mailster.php:1817
+#: wp-mailster.php:1794 wp-mailster.php:1819
 msgid "Reset timer called"
 msgstr ""
 
-#: wp-mailster.php:1798
+#: wp-mailster.php:1800
 msgid "Ok"
 msgstr ""
 
-#: wp-mailster.php:1800
+#: wp-mailster.php:1802
 msgid "Not Ok"
 msgstr ""
 
-#: wp-mailster.php:1803
+#: wp-mailster.php:1805
 msgid "Unknown task"
 msgstr ""
 
-#: wp-mailster.php:1900
+#: wp-mailster.php:1902
 msgid "Deleted Log file"
 msgstr ""
 
-#: wp-mailster.php:1902
+#: wp-mailster.php:1904
 msgid "Failed to delete Log file"
 msgstr ""
 
-#: wp-mailster.php:2003
+#: wp-mailster.php:2005
 msgid ""
 "Your WP Mailster version will become the FREE edition the next time you "
 "update it. Go to <a href=\"admin.php?page=wpmst_settings\">WPMailster "
 "settings</a> to add your license key"
 msgstr ""
 
-#: wp-mailster.php:2349
+#: wp-mailster.php:2351
 msgid "Successfully unsubscribed"
 msgstr ""
 
-#: wp-mailster.php:2352 wp-mailster.php:2365
+#: wp-mailster.php:2354 wp-mailster.php:2367
 msgid "Unsubscription failed"
 msgstr ""
 
-#: wp-mailster.php:2358
+#: wp-mailster.php:2360
 msgid ""
 "An email was sent to you in order to confirm that you wanted to unsubscribe. "
 "Please follow the instructions in the email."
 msgstr ""
 
-#: wp-mailster.php:2361
+#: wp-mailster.php:2363
 msgid "Email not subscribed"
 msgstr ""
 

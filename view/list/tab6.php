@@ -35,43 +35,67 @@
 			</td>
 		</tr>
 		<?php
-		
+        $mstConfig = MstFactory::getConfig();
+
+        $globalAddressFromModeStr = '('.__('Global setting', 'wp-mailster') . ': ';
+        $globalAddressFromModeStr .= $mstConfig->useMailingListAddressAsFromField() ? __("Mailing list address", 'wp-mailster') : __("Sender address", 'wp-mailster');
+        $globalAddressFromModeStr .= ')';
+        $globalAddressFromModeStr = '<span class="mst-info-glob-setting">'.$globalAddressFromModeStr.'</span>';
 		$this->mst_display_select_field( __('From email address', 'wp-mailster'), 'mail_from_mode',
 			array(
-				0 => __("General setting (Mailster config)", 'wp-mailster'),
+				0 => __("Global setting (Mailster config)", 'wp-mailster'),
 				1 => __("Sender address", 'wp-mailster'),
 				2 => __("Mailing list address", 'wp-mailster')
 			),
-			$options->mail_from_mode
+			$options->mail_from_mode,
+            null,
+            false,
+            null,
+            array(),
+            false,
+            $globalAddressFromModeStr
 		);
+
+        $globalNameFromMode = $mstConfig->getMailingListNameGlobalSetting();
+        $globalNameFromModeStr = '('.__('Global setting', 'wp-mailster') . ': ';
+        switch($globalNameFromMode){
+            case MstConsts::NAME_FROM_MODE_MAILING_LIST_NAME:
+                $globalNameFromModeStr .= __("Mailing list name", 'wp-mailster');
+                break;
+            case MstConsts::NAME_FROM_MODE_SENDER_NAME:
+                $globalNameFromModeStr .= __("Sender name", 'wp-mailster');
+                break;
+            case MstConsts::NAME_FROM_MODE_SENDER_NAME_VIA_LIST_NAME:
+                $globalNameFromModeStr .= __("Sender name via list name", 'wp-mailster');
+                break;
+        }
+        $globalNameFromModeStr .= ')';
+        $globalNameFromModeStr = '<span class="mst-info-glob-setting">'.$globalNameFromModeStr.'</span>';
+
 		$this->mst_display_select_field( __('From name', 'wp-mailster'), 'name_from_mode',
 			array(
-				0 => __("General setting (Mailster config)", 'wp-mailster'),
+				0 => __("Global setting (Mailster config)", 'wp-mailster'),
 				1 => __("Sender name", 'wp-mailster'),
-				2 => __("Mailing list name", 'wp-mailster')
+				2 => __("Mailing list name", 'wp-mailster'),
+                3 => __("Sender name via list name", 'wp-mailster')
 			),
-			$options->name_from_mode
+			$options->name_from_mode,
+            null,
+            false,
+            null,
+            array(),
+            false,
+            $globalNameFromModeStr
 		);
-
-		$fields = array();
-		$fields[0] = new stdClass();
-		$fields[0]->value = 0;
-		$fields[0]->id = "replyToList";
-		$fields[0]->text = __("Replies only to mailing list", 'wp-mailster');
-		$fields[0]->title = __("Configure where replies to mailing list emails should be sent to", 'wp-mailster');
-		
-		$fields[1] = new stdClass();
-		$fields[1]->value = 1;
-		$fields[1]->id = "replyToSender";
-		$fields[1]->text = __("Replies only to sender", 'wp-mailster');
-		$fields[1]->title = "";
-
-		$fields[2] = new stdClass();
-		$fields[2]->value = 2;
-		$fields[2]->id = "replyToSenderAndList";
-		$fields[2]->text = __("Reply to sender (and optional mailing list with reply-to-all)", 'wp-mailster');
-		$fields[2]->title = "";		
-		$this->mst_display_multiple_radio_fields( __("Reply destination", 'wp-mailster'), 'reply_to_sender', $fields, $options->reply_to_sender);
+		// $placeholder = null, $required = false, $info = null, $readonlyOptions = array(), $disabled = false, $embedHtml = false, $outerClasses = false, $selectClasses = false, $multiSelect = false) {
+        $this->mst_display_select_field( __('Reply-To header', 'wp-mailster'), 'reply_to_sender',
+            array(
+                0 => __("Mailing list address", 'wp-mailster'),
+                1 => __("Sender address", 'wp-mailster'),
+                2 => __("No explicit Reply-To header", 'wp-mailster')
+            ),
+            $options->reply_to_sender
+        );
 
 		$fields = array();
 		$fields[0] = new stdClass();

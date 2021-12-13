@@ -229,6 +229,7 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 		const NAME_FROM_MODE_GLOBAL = 0;
 		const NAME_FROM_MODE_SENDER_NAME = 1;
 		const NAME_FROM_MODE_MAILING_LIST_NAME = 2;
+        const NAME_FROM_MODE_SENDER_NAME_VIA_LIST_NAME = 3;
 		
 		const MAIL_FLAG_BLOCKED_NOT_BLOCKED = 0;
 		const MAIL_FLAG_BLOCKED_BLOCKED = 1;

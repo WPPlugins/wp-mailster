@@ -30,11 +30,13 @@ if($sid) {
 }
 
 $haveDoneActions = false;
+$log->debug('mst_groups_add POST: '.print_r($_POST, true));
 if( isset($_POST['group_action']) && !is_null($_POST['group_action']) ) { //if form is submitted
 	if ( isset( $_POST[ 'add_group' ] ) ) {
         $haveDoneActions = true;
         $nonce = sanitize_text_field( $_REQUEST['_wpnonce'] );
         if ( ! wp_verify_nonce( $nonce, 'mst_groups_add' ) ) {
+            $log->warning('mst_groups_add CSRF stop!');
             die( 'Stop CSRF!' );
         }
 		$addGroup = sanitize_text_field($_POST['add_group']);

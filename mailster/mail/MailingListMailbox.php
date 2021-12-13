@@ -441,9 +441,9 @@ class MstMailingListMailbox
 		$mail->isFilteredMail = false;
 		
 		$filterMails = ($this->mList->filter_mails == 1 ? true : false);
-		if($filterMails){					
+		if($filterMails){
 			$mail->isFilteredMail = $mailUtils->checkMailWithWordsToFilter($mail);
-			$log->info('Mail Filtering active for this list, mail blocked because of word filter: ' 
+			$log->info('Mail filtering active for this list, mail blocked because of word filter: '
 				. ($mail->isFilteredMail ? 'yes' : 'no'), MstConsts::LOGENTRY_MAIL_RETRIEVE);	
 				
 			if($mail->isFilteredMail && !$mail->isBouncedMail){
@@ -453,6 +453,8 @@ class MstMailingListMailbox
 				$mstEvents->mailIsNotForwarded($this->mList->id, $mail->subject, $mail->from_name, $mail->from_email, false, $emailFilteredByWords, false);
 				// #################################						
 			}	
+		}else{
+			$log->debug('Mail filtering not active');
 		}
 
         $mail->sender_user_id = 0;
@@ -471,6 +473,8 @@ class MstMailingListMailbox
         if($mail->needsModeration){
             $log->info('Mail "'.$mail->subject.'" of list '.$this->mList->name . ' (id: ' . $this->mList->id . ') needs to be put into moderation');
         }
+
+		$mail->sender_dmarc_relevant = $mailUtils->isSentFromDMARC_PolicyRejectProvider($mail->from_email);
 		
 		// try to remove all mail modifications that were applied previously
 		// -> only when this is an answer to a mail that was processed with Mailster 			

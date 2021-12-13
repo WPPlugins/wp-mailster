@@ -95,7 +95,8 @@ class MailsterModelMail extends MailsterModel
 			$mail->from_name				= null;
 			$mail->from_email				= null;
 			$mail->sender_user_id			= null;
-			$mail->sender_is_joomla_user	= null;
+			$mail->sender_is_core_user		= null;
+			$mail->sender_dmarc_relevant	= 0;
 			$mail->orig_to_recips			= null;
 			$mail->orig_cc_recips			= null;
 			$mail->subject					= null;

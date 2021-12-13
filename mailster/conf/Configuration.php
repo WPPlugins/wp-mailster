@@ -62,46 +62,45 @@ class MstConfiguration
 		return (get_option('wpmst_cfg_name_from_field') > 0 );
 	}
 
+    public static function getMailingListNameGlobalSetting(){
+        /*
+         * earlier global format:
+         *      <option value="0">COM_MAILSTER_SENDER_NAME</option>
+         *      <option value="1">COM_MAILSTER_MAILING_LIST_NAME</option>
+         *
+         */
+        $nameFromField = get_option('wpmst_cfg_name_from_field', MstConsts::NAME_FROM_MODE_SENDER_NAME_VIA_LIST_NAME);
+        switch($nameFromField){
+            case "0": // old format for sender name
+                return MstConsts::NAME_FROM_MODE_SENDER_NAME;
+                break;
+            case "1": // old format for list name
+                return MstConsts::NAME_FROM_MODE_MAILING_LIST_NAME;
+                break;
+            case "sender_name": // new format for sender name
+                return MstConsts::NAME_FROM_MODE_SENDER_NAME;
+                break;
+            case "list_name": // new format for list name
+                return MstConsts::NAME_FROM_MODE_MAILING_LIST_NAME;
+                break;
+            case "sender_name_via_list_name": // format for sender name via list name
+                return MstConsts::NAME_FROM_MODE_SENDER_NAME_VIA_LIST_NAME;
+                break;
+            default:
+                return  MstConsts::NAME_FROM_MODE_SENDER_NAME_VIA_LIST_NAME;
+        }
+    }
+
 	public static function getBlockedEmailAddresses() {
 		$words = array();
 		$wordsStr = get_option('wpmst_cfg_blocked_email_addresses');
-		$words = explode( ',', $wordsStr );
-		if ( $words ) {
-			$nrWords = count( $words );
-			for ( $i=0; $i < $nrWords; $i++ ) {
-				$word = $words[ $i ];
-				$word = trim( $word );
-				if ( ( $word === '' ) || ( $word === MstConsts::NO_PARAMETER_SUPPLIED_FLAG ) ) {
-					unset( $words[$i] ); // remove empty element
-				} else {
-					$words[ $i ] = $word; // take trimmed version
-				}
-			}
-			$words = array_values( $words ); // re-index
-		} else {
-			$words = array();
-		}
-		return $words;
-	}
+        return self::extractWordsFromConfigString($wordsStr, $words);
+    }
 	
 	public static function getWordsToFilter() {
 		$words = array();
 		$wordsStr = get_option('wpmst_cfg_words_to_filter');
-		$words = explode( ',', $wordsStr );
-		if ( $words ) {
-			$nrWords = count( $words );
-			for( $i=0; $i < $nrWords; $i++ ) {
-				$word = $words[ $i ];
-				$word = trim( $word );
-				if ( ( $word === '' ) || ( $word === MstConsts::NO_PARAMETER_SUPPLIED_FLAG ) ) {
-					unset( $words[ $i ] ); // remove empty element
-				}
-			}
-			$words = array_values( $words ); // re-index
-		} else {
-			$words = array();
-		}
-		return $words;
+        return self::extractWordsFromConfigString($wordsStr, $words, false);
 	}
 	
 	public static function getDigestMailFormat() {
@@ -286,5 +285,39 @@ class MstConfiguration
 
     public static function getRecaptchaTheme(){
         return get_option('wpmst_cfg_recaptcha_theme', 'light');
+    }
+
+    public static function adjustSettingsForDMARC_Providers(){
+	    $adjustSettings = (get_option('wpmst_cfg_dmarc_adjust_for_policy_reject_providers', 1) > 0);
+        return $adjustSettings;
+    }
+
+    public static function getDMARC_Providers(){
+        $words = array();
+        $wordsStr = get_option('wpmst_cfg_dmarc_providers_policy_reject', 'aol.*, yahoo.*');
+        return self::extractWordsFromConfigString($wordsStr, $words);
+    }
+
+    protected static function extractWordsFromConfigString($wordsStr, $words, $returnTrimmedVersion=true): array
+    {
+        $words = explode(',', $wordsStr);
+        if ($words) {
+            $nrWords = count($words);
+            for ($i = 0; $i < $nrWords; $i++) {
+                $word = $words[$i];
+                $word = trim($word);
+                if (($word === '') || ($word === MstConsts::NO_PARAMETER_SUPPLIED_FLAG)) {
+                    unset($words[$i]); // remove empty element
+                } else {
+                    if($returnTrimmedVersion) {
+                        $words[$i] = $word; // take trimmed version
+                    }
+                }
+            }
+            $words = array_values($words); // re-index
+        } else {
+            $words = array();
+        }
+        return $words;
     }
 }

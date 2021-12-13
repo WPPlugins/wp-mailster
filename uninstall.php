@@ -79,6 +79,8 @@
 		unregister_setting( 'wp_mailster_settings', 'wpmst_cfg_minduration' );
         unregister_setting( 'wp_mailster_settings', 'wpmst_cfg_registration_add_to_lists' );
         unregister_setting( 'wp_mailster_settings', 'wpmst_cfg_registration_add_to_groups' );
+        unregister_setting( 'wp_mailster_settings', 'wpmst_cfg_dmarc_providers_policy_reject' );
+        unregister_setting( 'wp_mailster_settings', 'wpmst_cfg_dmarc_adjust_for_policy_reject_providers' );
 
 		delete_option('wpmst_cfg_mailster_db_version' );
 		delete_option('wpmst_cfg_license_key' );
@@ -127,4 +129,6 @@
 		delete_option('wpmst_cfg_minduration' );
         delete_option( 'wp_mailster_settings', 'wpmst_cfg_registration_add_to_lists' );
         delete_option( 'wp_mailster_settings', 'wpmst_cfg_registration_add_to_groups' );
+        delete_option( 'wp_mailster_settings', 'wpmst_cfg_dmarc_providers_policy_reject' );
+        delete_option( 'wp_mailster_settings', 'wpmst_cfg_dmarc_adjust_for_policy_reject_providers' );
 	}

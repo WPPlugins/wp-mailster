@@ -307,7 +307,11 @@ if( isset( $_POST['list_action'] ) ) { //if form is submitted
 
 		//tab7
 		$options['allow_subscribe'] = intval($_POST['allow_subscribe']);
-		$options['public_registration'] = intval($_POST['public_registration']);
+        if( isset( $_POST['public_registration'] ) ) {
+            $options['public_registration'] = intval($_POST['public_registration']);
+        }else{
+            $options['public_registration'] = 1;
+        }
         if( isset( $_POST['subscribe_mode'] ) ) {
 		    $options['subscribe_mode'] = intval($_POST['subscribe_mode']);
         }else{
@@ -359,7 +363,7 @@ if( isset( $_POST['list_action'] ) ) { //if form is submitted
 		//save or update data
 		$saved = $List->saveData($options, sanitize_text_field($_POST['add_list']));
 		if ( $saved == null ) { //unsuccessful save
-			$message = $this->wpmst_view_message("updated", __("Something went wrong, data not saved. Please try again", 'wp-mailster'));
+			$message = $this->wpmst_view_message("updated", __("Something went wrong, data not saved. Please try again.", 'wp-mailster'));
 		} else { 
 			$message = $this->wpmst_view_message("updated", __("Mailing list saved successfully.", 'wp-mailster'));
 			$lid = $List->getId();

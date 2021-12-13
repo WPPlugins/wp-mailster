@@ -197,10 +197,16 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 		}
 
 		private function isRequestForRestAPI(){
-			if(array_key_exists('REQUEST_URI', $_SERVER) && (strpos($_SERVER['REQUEST_URI'], 'wp-json/wp/v2') !== false)){
-				return true;
+			$isWpJsonV2 = false;
+			$isRestUrlPath = false;
+			$isRestRoute = isset($_GET['rest_route']);
+			if (! empty( $_SERVER['REQUEST_URI'] ) ) {
+				$isWpJsonV2 = (array_key_exists('REQUEST_URI', $_SERVER) && (strpos($_SERVER['REQUEST_URI'], 'wp-json/wp/v2') !== false));
+				$restUrlPath = trim(parse_url( home_url( '/wp-json/'), PHP_URL_PATH), '/');
+				$requestUrl  = trim($_SERVER['REQUEST_URI'], '/');
+				$isRestUrlPath = (strpos( $requestUrl, $restUrlPath ) === 0);
 			}
-			return false;
+			return ($isWpJsonV2 || $isRestUrlPath || $isRestRoute);
 		}
 
         private function isHeartbeatRequest(){

@@ -34,10 +34,12 @@ if($sid) {
 	$User = new MailsterModelUser();
 }
 
+$log->debug('mst_users_add POST: '.print_r($_POST, true));
 if( isset( $_POST['user_action'] ) ) { //if form is submitted	
 	if ( isset( $_POST['add_user'] ) ) {
         $nonce = sanitize_text_field( $_REQUEST['_wpnonce'] );
         if ( ! wp_verify_nonce( $nonce, 'mst_users_add' ) ) {
+            $log->warning('mst_users_add CSRF stop!');
             die( 'Stop CSRF!' );
         }
 	    //$log->debug('mst_users_add User (user_id: '.$sid.', core: '.$is_core_user.'): '.print_r($User, true));

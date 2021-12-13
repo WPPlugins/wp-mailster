@@ -21,10 +21,12 @@ if($lid) {
 $Group = new MailsterModelGroup();
 $log = MstFactory::getLogger();
 
+$log->debug('mst_list_groups_add POST: '.print_r($_POST, true));
 if ( isset( $_POST[ "tab" ] ) && intval($_POST[ "tab" ]) == 3 ) {
 
     $nonce = sanitize_text_field( $_REQUEST['_wpnonce'] );
     if ( ! wp_verify_nonce( $nonce, 'mst_add_list_groups' ) ) {
+        $log->warning('mst_list_groups_add CSRF stop!');
         die( 'Stop CSRF!' );
     }
 
@@ -64,13 +66,22 @@ if ( isset( $_POST[ "tab" ] ) && intval($_POST[ "tab" ]) == 3 ) {
 	$deletedCount = $oldRecipCount - $stayingUsersCount;
 	$futureCount = $oldRecipCount - $deletedCount + $newGroupUserCount;
 
+    $log->debug('oldRecipCount: '.$oldRecipCount);
+    $log->debug('newGroupUserCount: '.$newGroupUserCount);
+    $log->debug('totalNewCount: '.$totalNewCount);
+    $log->debug('stayingUsersCount: '.$stayingUsersCount);
+    $log->debug('deletedCount: '.$deletedCount);
+    $log->debug('futureCount: '.$futureCount);
+
 	if($futureCount >  MstFactory::getV()->getFtSetting(MstVersionMgmt::MST_FT_ID_REC) ) {
 		$messages[] = $this->wpmst_view_message("error", __("Too many recipients, max list members limit reached.", 'wp-mailster'));
 	} else {
-		$list->emtpyGroups();
+		$res = $list->emtpyGroups();
+        $log->debug('mst_list_groups_add emptyGroups result: '.$res);
         if(array_key_exists('to', $_POST) && $_POST[ 'to' ] && is_array($_POST[ 'to' ]) ){
             foreach ( $_POST['to'] as $k => $group_id ) {
                 if ( isset( $group_id ) && $group_id != '' ) {
+                    $log->debug('mst_list_groups_add add group ID '.intval($group_id));
                     $list->addGroupById( intval( $group_id ) );
                 }
             }
@@ -88,7 +99,6 @@ foreach( $listGroups as $listGroup ) {
 	$selected[] = $listGroup->group_id;
 }
 $allGroups  = $Group->getAllGroups();
-$log->debug('allGroups: '.print_r($allGroups, true));
 $nonListGroups = array();
 $existingListGroups = array();
 for($i=0;$i<count($allGroups);$i++){
@@ -98,6 +108,8 @@ for($i=0;$i<count($allGroups);$i++){
         $nonListGroups[] = $allGroups[$i];
     }
 }
+$log->debug('mst_list_groups_add existingListGroups: '.print_r($existingListGroups, true));
+$log->debug('mst_list_groups_add nonListGroups: '.print_r($nonListGroups, true));
 $listData = $list->getData();
 ?>
 <div class="mst_container">

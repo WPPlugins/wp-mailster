@@ -169,10 +169,12 @@ jQuery(document).ready(function() {
 		var data2send = '{ "task": "unlockMailingList", "listId":  "' + listid + '"}';
 		jQuery('#unlockMailingListProgressIndicator').removeClass('mtrActivityIndicator').addClass('mtrActivityIndicator');	
 	    var data = {
-			'action': 'removeAllMailsInSendQueue',
+			'action': 'unlockMailingList',
 			'mtrAjaxData': data2send     // We pass php values differently!
 		};
 	    jQuery.post(ajaxurl, data, function(resultData){
+	    	console.log('res');
+	    	console.log(resultData);
 	    	if(resultData){
 		        var resultObject = eval(resultData)[0];
 				if(resultObject.res == 'true'){
@@ -531,7 +533,7 @@ function getLicSubInfo(license_key, mstversion, wpversion, date_format, callBack
 }
 function saveLicChkResult(daysLeft, expiryDate, expiryStatus, version){
     var data2send = '{ "daysLeft": "' + daysLeft + '", "expiryDate": "' + expiryDate + '", "expiryStatus": "' + expiryStatus + '", "version": "' + version + '" }';
-    console.log('saveLicChkResult data2send: '+data2send);
+    //console.log('saveLicChkResult data2send: '+data2send);
     var data = {
         'action': 'saveLicChkResult',
         'mtrAjaxData': data2send     // We pass php values differently!

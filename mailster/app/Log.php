@@ -41,11 +41,8 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 
 	    	$logFileName = WP_PLUGIN_DIR."/wp-mailster/log/mailster.log.php";
 
-		    // Initialise the file if not already done.
-		    $log = new MstLog();
-
             try{
-                $log->initFile();
+                self::initFile();
             }catch(RuntimeException $e){
                 return false;
             }

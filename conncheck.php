@@ -285,7 +285,7 @@ function removeAllMailsInSendQueue_callback(){
 }
 
 add_action( 'wp_ajax_unlockMailingList', 'unlockMailingList_callback' );
-function unlockMailingList(){
+function unlockMailingList_callback(){
 	$mstUtils 	= MstFactory::getUtils();
 	$listUtils 	= MstFactory::getMailingListUtils();
 	$resultArray = array();

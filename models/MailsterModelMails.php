@@ -443,11 +443,11 @@ class MailsterModelMails extends MailsterModel
 	function delete($cid = array())
 	{
 		$log = MstFactory::getLogger();
-		$log->debug('MailsterModelMails->delete, cid: '.print_r($cid, true));
 		global $wpdb;
 		$result = false;
 
 		if (count( $cid )){
+			$log->debug('MailsterModelMails->delete, cid: '.print_r($cid, true));
             /** @var MailsterModelQueue $queueModel */
              // TODO FIX IMPLEMENT MailsterModelQueue
             $queueModel = MstFactory::getQueueModel();

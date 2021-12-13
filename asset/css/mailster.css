@@ -25,7 +25,7 @@
 .mst_listing{margin-bottom:20px;}
 .mst_recipients{margin:20px 0;}
 .mst_listing .form-table th, .mst_listing .form-table td{padding:5px;}
-.mst_listing .form-table{width:55%;}
+.mst_listing .form-table{width:80%;}
 .mst_required{color:#ff0000;}
 .mst_container h2 {margin-bottom:20px;}
 .mst_list_members h4{margin:20px 0;}
@@ -154,12 +154,6 @@ table.form-table input.invalidChar{border: 1px solid red;}
 }
 #inbox_settings > td, #outbox_settings > td {
     padding: 0;
-}
-
-#toplevel_page_wpmst_mailster_intro ul li:nth-child(5),
-#toplevel_page_wpmst_mailster_intro ul li:nth-child(6),
-#toplevel_page_wpmst_mailster_intro ul li:nth-child(7) {
-    display: none;
 }
 
 .ui-widget-content{

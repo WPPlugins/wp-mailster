@@ -26,9 +26,11 @@ $removedRecipientsCounter = 0;
 $messages = array();
 $haveDoneActions = false;
 
+$log->debug('mst_list_members_add POST: '.print_r($_POST, true));
 if ( isset( $_POST[ "tab" ] ) && intval($_POST[ "tab" ]) == 2 ) {
     $nonce = sanitize_text_field( $_REQUEST['_wpnonce'] );
     if ( ! wp_verify_nonce( $nonce, 'mst_list_members_add' ) ) {
+        $log->warning('mst_list_members_add CSRF stop!');
         die( 'Stop CSRF!' );
     }
     $log->debug('mst_list_members_add -> tab 2');

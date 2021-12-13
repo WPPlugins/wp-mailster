@@ -836,7 +836,7 @@
 							?>
 						</table>
 						<input type="hidden" name="task" value="<?php echo $task; ?>" />
-						<input type="hidden" name="usercount" value="<?php echo count( $users ); ?>" />
+						<input type="hidden" name="usercount" value="<?php echo ($users ? count( $users ) : 0); ?>" />
 					</form>
 				</div>
 			</div>
