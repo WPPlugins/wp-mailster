@@ -114,12 +114,12 @@ if ( isset( $_POST[ "tab" ] ) && intval($_POST[ "tab" ]) == 2 ) {
             // ... and add the new users
             foreach($newUsers AS $newUser){
                 $res = $list->addUserById( intval($newUser->id), intval($newUser->is_core_user) );
-                $log->debug('addUserById for user_id: '.intval($newUser->user_id) . ', is_core_user: '. intval($newUser->is_core_user).', result: '.$res);
+                $log->debug('addUserById for id: '.intval($newUser->id) . ', is_core_user: '. intval($newUser->is_core_user).', result: '.$res);
                 if ( $res && !$newUser->isRecip && $mList && $mList->welcome_msg > 0 && $mList->welcome_msg_admin > 0 ) {
                     $subscrUtils = MstFactory::getSubscribeUtils();
                     //$log->debug('mst_list_members_add add user ' .print_r($newUser, true));
                     $subscrUtils->sendWelcomeOrGoodbyeSubscriberMsg( $newUser->name, $newUser->email, intval( $lid ), MstConsts::SUB_TYPE_SUBSCRIBE );
-                    $log->debug( 'mst_list_members_add sent welcome message to user_id: '.intval($newUser->id).' (core: '.intval($newUser->is_core_user).'): ' . $newUser->name . ', ' . $newUser->email );
+                    $log->debug( 'mst_list_members_add sent welcome message to id: '.intval($newUser->id).' (core: '.intval($newUser->is_core_user).'): ' . $newUser->name . ', ' . $newUser->email );
                 }
             }
 

@@ -1,9 +1,8 @@
 === WP Mailster ===
 Contributors: brandtoss, svelon
-Tags: mailing list, listserv, discussion list, group communication
-Requires at least: 4.3
-Tested up to: 5.8
-Stable tag: trunk
+Tags: mailing list, listserv, discussion list, group communication, mailman alternative, group email
+Tested up to: 5.9
+Stable tag: 1.7.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -11,34 +10,33 @@ WP Mailster allows your users to be part of a group and communicate by email wit
 
 == Description ==
 
-WP Mailster allows your users to be part of a group and communicate by email without having to log into a website.
+<strong>True two-way group communication over email</strong>
+
+Allow your users to be part of a group and communicate by email without having to log into a website.
 Similar to programs like Mailman or Listserv this plugin allows you to run a discussion mailing list.
 
 That means that every email sent to a central email address is forwarded to the rest of the members of the list.
-When members reply to such emails WP Mailster again forwards them to the other list recipients.
+When members reply to such emails [WP Mailster](https://wpmailster.com/?utm_source=wordpress.org&utm_medium=referral&utm_campaign=WPMST&utm_content=plugin+repo+description) again forwards them to the other list recipients.
 Unlike newsletter plugins this allows true two-way communication via email.
 
 Features include:
 
-*   group communication through email
-*   usable with any POP3/IMAP email account
-*   recipients can be managed in the WordPress admin area
-*   users can subscribe/unsubscribe through widgets on the website
-*   all WP users can be chosen as recipients, additional recipients can be stored (without having to create them as WP users)
-*   users can be organized in groups
-*   single users or whole groups can be added as recipients of a mailing list
-*   replies to mailing list messages can be forwarded to all recipients (or only the sender)
-*   email archive for browsing the mails
-*   full support of HTML emails and attachments
-*   custom headers and footers
-*   subject prefixes
-*   many more features
+* group communication through email
+* usable with any POP3/IMAP email account
+* recipients can be managed in the WordPress admin area
+* users can subscribe/unsubscribe through widgets on the website
+* all WP users can be chosen as recipients, additional recipients can be stored (without having to create them as WP users)
+* users can be organized in groups
+* single users or whole groups can be added as recipients of a mailing list
+* replies to mailing list messages can be forwarded to all recipients (or only the sender)
+* email archive for browsing the mails
+* full support of HTML emails and attachments
+* custom headers and footers
+* subject prefixes
+* many [more features](https://wpmailster.com/feature-comparison/?utm_source=wordpress.org&utm_medium=referral&utm_campaign=WPMST&utm_content=plugin+repo+description)
 
-== Installation ==
-
-1. Upload the plugin files to the `/wp-content/plugins/wp-mailster` directory, or install the plugin through the WordPress plugins screen directly.
-2. Activate the plugin through the 'Plugins' screen in WordPress
-3. Use the WP Mailster screen to configure the plugin
+> <strong>Note</strong>: This version of WP Mailster is FREE and limited in terms of number of lists and subscribers per list. Additional features such as captcha protection, double opt-in, email filtering, configurable event notifications, and many others are available in the <Strong>[premium editions]https://wpmailster.com/pricing/?utm_source=wordpress.org&utm_medium=referral&utm_campaign=WPMST&utm_content=plugin+repo+description)</strong>.
+>
 
 == Frequently Asked Questions ==
 
@@ -55,7 +53,29 @@ The send errors are messages your email server is giving back to WP Mailster bas
 The cause can be a lot of things, e.g. hitting send limits (per hour/day) or sending email with content that the server does not like.
 You need to find out what your email servers are telling WP Mailster. Please follow our troubleshooting guide on our site.
 
+== Screenshots ==
+
+1. The dashboard provides an overview of the overall status (mailing list, #emails etc)
+2. All emails (that are forwarded to the subscribers) are also stored in an email archive in the admin section
+3. Mailing list settings, general settings
+4. Mailing list settings, mailbox (incoming email)
+5. Mailing list settings, mailbox: choose from some pre-configured servers or use your own (what most users do)
+6. Mailing list settings, sender settings (outgoing email)
+7. Mailing list settings, mail content
+8. Mailing list settings, list behaviour
+9. Manage your recipients (per list and/or via custom groups)
+10. Add members to your list (both WP users and users outside of WP are possible)
+
 == Changelog ==
+
+= 1.7.1 =
+*Release Date - February 1st, 2022*
+
+*   [Improvement] CSV export also puts out the user description / notes
+*   [Bug Fix] Increase plugin (lazy cronjob) stability to avoid edge cash crashes
+*   [Bug Fix] Fix issue in CSV import
+*   [Bug Fix] Show updated/created message when editing/saving/updating user
+*   [Bug Fix] Show name of list being added in header
 
 = 1.7.0 =
 *Release Date - December 12th, 2021*
@@ -451,6 +471,9 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 
 
 == Upgrade Notice ==
+= 1.7.1 =
+CSV export includes user notes, increase plugin stability, fix CSV import, user interface improvements
+
 = 1.7.0 =
 DMARC handling, user interface fixes, avoid warnings and notices
 
@@ -465,7 +488,3 @@ Catch digest sending problems, fix PHP warnings
 
 = 1.6.19 =
 Protection against CSRF attacks, fix for multiple identical named attachments, do not queue an email multiple times when approved multiple times, PHP8 compatibility improvements
-
-= 1.6.18 =
-Frontend email archive improvements, email charset problems resolved, PHP8 compatibility, fix PHP warnings
-

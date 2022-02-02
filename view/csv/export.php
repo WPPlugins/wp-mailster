@@ -38,6 +38,7 @@
 
 
 	$log = MstFactory::getLogger();
+	$userModel = MstFactory::getUserModel();
 	$downloadLink = "";
 	//do the actual export
 	if(isset($_POST['task'])) {
@@ -54,17 +55,25 @@
 			$recips = $recipUtils->getRecipients($sourcelist);
 		}
 
+		$log->debug('export recips: '.print_r($recips, true));
+
 		$orderedRecips = array();
 
 		foreach($recips AS $recip){
+		    if(!property_exists($recip, 'notes')){
+                $userObj = $userModel->getUserData($recip->user_id, $recip->is_core_user);
+                $recip->notes = property_exists($userObj, 'description') ? $userObj->description : '';
+            }
 			if(strtolower($dataorder) == 'name_del_email'){
 				$first = $recip->name;
 				$second = $recip->email;
+				$third = $recip->notes;
 			}else{
 				$first = $recip->email;
 				$second = $recip->name;
+                $third = $recip->notes;
 			}
-			$orderedRecips[] = array($first, $second);
+			$orderedRecips[] = array($first, $second, $third);
 		}
 
 		$downloadLink = outputCSVFileDownload($orderedRecips, $filename, $delimiter); //show it as a link!
@@ -76,15 +85,13 @@
 
 	function outputCSVFileDownload($arr, $filename='file.csv', $delimiter=','){
 		$url = plugin_dir_url( __FILE__);
-		$outstream = fopen(plugin_dir_path(__FILE__).$filename, "w");
+		$outStream = fopen(plugin_dir_path(__FILE__).$filename, "w");
 		$csvProps = new stdClass();
-		$csvProps->filehandler = $outstream;
+		$csvProps->filehandler = $outStream;
 		$csvProps->delimiter = $delimiter;
 		array_walk($arr, 'outputCSVLineToFile', $csvProps);
-		fclose($outstream);
-		//save to file
-		//return file url
-		return $url.$filename;
+		fclose($outStream); //save to file
+		return $url.$filename; //return file url
 	}
 ?>
 
@@ -110,6 +117,7 @@
 								</td>
 								<td>&nbsp;</td>
 							</tr>
+                            <!--
 							<tr>
 								<td width="100px" style="text-align:right;" colspan="2">
 									<label for="dataorder" title="<?php _e( 'Order of the columns (name, email) in the CSV file', 'wp-mailster' );?>">
@@ -130,6 +138,7 @@
 								</td>
 								<td>&nbsp;</td>
 							</tr>
+							-->
 							<tr><th colspan="2"><?php _e( 'Export source', 'wp-mailster' ); ?></th><th></th><th>&nbsp;</th></tr>
 							<tr>
 								<td width="100px" style="text-align:right;" colspan="2">
@@ -205,7 +214,7 @@
 						<input type="hidden" name="task" value="startexport" />
 					</form>
 					<?php if ($downloadLink != "" ) { ?>
-						<a href="<?php echo $downloadLink; ?>"><?php _e("Download exported file by clicking here", 'wp-mailster'); ?></a>
+						<a href="<?php echo $downloadLink; ?>" target="_blank"><?php _e("Download exported file by clicking here", 'wp-mailster'); ?></a>
 					<?php } ?>
 				</div>
 			</div>

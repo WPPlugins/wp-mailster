@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 "Project-Id-Version: WP Mailster Free\n"
-"POT-Creation-Date: 2021-11-15 20:52+0100\n"
+"POT-Creation-Date: 2022-01-10 15:03+0100\n"
 "PO-Revision-Date: 2021-11-06 15:57+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -178,7 +178,7 @@ msgstr ""
 msgid "Moderation: Rejected emails"
 msgstr ""
 
-#: classes/mst_group_members.php:15 view/users/mst_users_add.php:123
+#: classes/mst_group_members.php:15 view/users/mst_users_add.php:135
 msgid "Group Member"
 msgstr ""
 
@@ -206,21 +206,21 @@ msgstr ""
 #: classes/mst_group_members.php:159 classes/mst_groups.php:189
 #: classes/mst_mailing_lists.php:332 classes/mst_queued.php:185
 #: classes/mst_servers.php:231 classes/mst_users.php:264
-#: shortcodes/mst_view_mailing_list.php:87 view/csv/import.php:806
+#: shortcodes/mst_view_mailing_list.php:87 view/csv/import.php:814
 #: view/diagnosis/mst_diagnosis.php:242 view/list/mst_digest_management.php:124
 #: view/list/recipients-tab1.php:17 view/list/recipients-tab1.php:27
 #: view/list/recipients-tab2.php:15 view/list/recipients-tab2.php:23
 #: view/list/recipients-tab3.php:15 view/list/recipients-tab3.php:22
-#: view/users/mst_users_add.php:105 widget/subscribe-widget.php:524
+#: view/users/mst_users_add.php:117 widget/subscribe-widget.php:524
 #: widget/subscribe-widget.php:748
 msgid "Name"
 msgstr ""
 
 #: classes/mst_group_members.php:160 classes/mst_queued.php:186
-#: classes/mst_users.php:265 conncheck.php:146 view/csv/import.php:806
+#: classes/mst_users.php:265 conncheck.php:146 view/csv/import.php:814
 #: view/list/mst_digest_management.php:132 view/list/recipients-tab1.php:18
 #: view/list/recipients-tab1.php:28 view/list/recipients-tab2.php:16
-#: view/list/recipients-tab2.php:24 view/users/mst_users_add.php:106
+#: view/list/recipients-tab2.php:24 view/users/mst_users_add.php:118
 #: widget/subscribe-widget.php:537 widget/subscribe-widget.php:639
 #: widget/subscribe-widget.php:749 widget/subscribe-widget.php:758
 msgid "Email"
@@ -382,7 +382,7 @@ msgid "No users available."
 msgstr ""
 
 #: classes/mst_users.php:266 mailster/app/Events.php:49
-#: view/mail/mst_emaildetails.php:280 view/users/mst_users_add.php:107
+#: view/mail/mst_emaildetails.php:280 view/users/mst_users_add.php:119
 msgid "Description"
 msgstr ""
 
@@ -472,19 +472,19 @@ msgstr ""
 msgid "Use secure authentication"
 msgstr ""
 
-#: conncheck.php:100 view/csv/import.php:655
+#: conncheck.php:100 view/csv/import.php:663
 #: view/diagnosis/mst_diagnosis.php:190 view/diagnosis/mst_diagnosis.php:205
 #: view/mail/mst_emaildetails.php:135 view/mail/mst_emaildetails.php:181
-#: view/users/mst_users_add.php:139 view/users/mst_users_add.php:169
+#: view/users/mst_users_add.php:151 view/users/mst_users_add.php:181
 #: widget/subscribe-widget.php:377 widget/subscribe-widget.php:467
 #: widget/subscribe-widget.php:489 widget/subscribe-widget.php:511
 #: widget/subscribe-widget.php:613 wp-mailster.php:1087
 msgid "No"
 msgstr ""
 
-#: conncheck.php:100 view/csv/import.php:648 view/mail/mst_emaildetails.php:135
+#: conncheck.php:100 view/csv/import.php:656 view/mail/mst_emaildetails.php:135
 #: view/mail/mst_emaildetails.php:170 view/mail/mst_emaildetails.php:181
-#: view/users/mst_users_add.php:138 view/users/mst_users_add.php:168
+#: view/users/mst_users_add.php:150 view/users/mst_users_add.php:180
 #: widget/subscribe-widget.php:471 widget/subscribe-widget.php:493
 #: widget/subscribe-widget.php:515 widget/subscribe-widget.php:617
 #: wp-mailster.php:1077
@@ -726,35 +726,35 @@ msgid ""
 "reason: %s"
 msgstr ""
 
-#: mailster/app/Log.php:124
+#: mailster/app/Log.php:121
 msgid "Error"
 msgstr ""
 
-#: mailster/app/Log.php:126
+#: mailster/app/Log.php:123
 msgid "Warning"
 msgstr ""
 
-#: mailster/app/Log.php:128
+#: mailster/app/Log.php:125
 msgid "Info"
 msgstr ""
 
-#: mailster/app/Log.php:130
+#: mailster/app/Log.php:127
 msgid "Debug"
 msgstr ""
 
-#: mailster/app/Log.php:138
+#: mailster/app/Log.php:135
 msgid "Installer"
 msgstr ""
 
-#: mailster/app/Log.php:140
+#: mailster/app/Log.php:137
 msgid "Plugin"
 msgstr ""
 
-#: mailster/app/Log.php:142
+#: mailster/app/Log.php:139
 msgid "Mail Retrieving"
 msgstr ""
 
-#: mailster/app/Log.php:144
+#: mailster/app/Log.php:141
 msgid "Mail Sending"
 msgstr ""
 
@@ -1555,16 +1555,16 @@ msgstr ""
 msgid "Export Options"
 msgstr ""
 
-#: view/csv/export.php:104 view/csv/export.php:109 view/csv/import.php:662
-#: view/csv/import.php:667
+#: view/csv/export.php:104 view/csv/export.php:109 view/csv/import.php:670
+#: view/csv/import.php:675
 msgid "Character/letter separating name and email column"
 msgstr ""
 
-#: view/csv/export.php:105 view/csv/import.php:663
+#: view/csv/export.php:105 view/csv/import.php:671
 msgid "Delimiter"
 msgstr ""
 
-#: view/csv/export.php:115 view/csv/import.php:672
+#: view/csv/export.php:115 view/csv/import.php:680
 msgid "Order of the columns (name, email) in the CSV file"
 msgstr ""
 
@@ -1572,11 +1572,11 @@ msgstr ""
 msgid "Data order in CSV File"
 msgstr ""
 
-#: view/csv/export.php:121 view/csv/import.php:678
+#: view/csv/export.php:121 view/csv/import.php:686
 msgid "Name [delimiter] Email"
 msgstr ""
 
-#: view/csv/export.php:129 view/csv/import.php:685
+#: view/csv/export.php:129 view/csv/import.php:693
 msgid "Email [delimiter] Name"
 msgstr ""
 
@@ -1588,7 +1588,7 @@ msgstr ""
 msgid "Export users of"
 msgstr ""
 
-#: view/csv/export.php:149 view/csv/import.php:777
+#: view/csv/export.php:149 view/csv/import.php:785
 msgid "Choose a mailing list"
 msgstr ""
 
@@ -1634,119 +1634,119 @@ msgstr ""
 msgid "User with email %s, does not have a name."
 msgstr ""
 
-#: view/csv/import.php:560
+#: view/csv/import.php:568
 #, php-format
 msgid "Successfully imported %d users."
 msgstr ""
 
-#: view/csv/import.php:565
+#: view/csv/import.php:573
 msgid "New users were added to the list"
 msgstr ""
 
-#: view/csv/import.php:578
+#: view/csv/import.php:586
 msgid "New users were added to the group"
 msgstr ""
 
-#: view/csv/import.php:612
+#: view/csv/import.php:620
 msgid "Import Source"
 msgstr ""
 
-#: view/csv/import.php:619
+#: view/csv/import.php:627
 msgid "Upload file (local)"
 msgstr ""
 
-#: view/csv/import.php:631 view/csv/import.php:636
+#: view/csv/import.php:639 view/csv/import.php:644
 msgid ""
 "Path relative to WordPress's base directory (e.g. /wp-content/uploads/"
 "importme.csv means that the file importme.csv is in WordPress's uploads "
 "folder)"
 msgstr ""
 
-#: view/csv/import.php:632
+#: view/csv/import.php:640
 msgid "File Path (server)"
 msgstr ""
 
-#: view/csv/import.php:642 view/csv/import.php:643
+#: view/csv/import.php:650 view/csv/import.php:651
 msgid "Automatically detect CSV file format"
 msgstr ""
 
-#: view/csv/import.php:673
+#: view/csv/import.php:681
 msgid "Data order in CSV file"
 msgstr ""
 
-#: view/csv/import.php:691
+#: view/csv/import.php:699
 msgid "Import Result"
 msgstr ""
 
-#: view/csv/import.php:703
+#: view/csv/import.php:711
 #, php-format
 msgid "%d user data sets found"
 msgstr ""
 
-#: view/csv/import.php:711
+#: view/csv/import.php:719
 msgid "Import Options"
 msgstr ""
 
-#: view/csv/import.php:715
+#: view/csv/import.php:723
 msgid "Decide how duplicate user data records are treated if they occur"
 msgstr ""
 
-#: view/csv/import.php:716
+#: view/csv/import.php:724
 msgid "Options for duplicates"
 msgstr ""
 
-#: view/csv/import.php:721
+#: view/csv/import.php:729
 msgid "Merge user data (no duplicates)"
 msgstr ""
 
-#: view/csv/import.php:730
+#: view/csv/import.php:738
 msgid "Ignore (don't avoid duplicates)"
 msgstr ""
 
-#: view/csv/import.php:737
+#: view/csv/import.php:745
 msgid ""
 "Specify if the users should be directly added to a group or a mailing list "
 "(optional)"
 msgstr ""
 
-#: view/csv/import.php:738
+#: view/csv/import.php:746
 msgid "Import users and..."
 msgstr ""
 
-#: view/csv/import.php:743
+#: view/csv/import.php:751
 msgid " Nothing else (import only)"
 msgstr ""
 
-#: view/csv/import.php:752
+#: view/csv/import.php:760
 msgid "Add to group"
 msgstr ""
 
-#: view/csv/import.php:755
+#: view/csv/import.php:763
 msgid "Choose Group"
 msgstr ""
 
-#: view/csv/import.php:757 view/csv/import.php:768
+#: view/csv/import.php:765 view/csv/import.php:776
 #: view/groups/mst_groups_add.php:16
 msgid "New Group"
 msgstr ""
 
-#: view/csv/import.php:768
+#: view/csv/import.php:776
 msgid "New Group Name"
 msgstr ""
 
-#: view/csv/import.php:774
+#: view/csv/import.php:782
 msgid "Add as recipients"
 msgstr ""
 
-#: view/csv/import.php:798
+#: view/csv/import.php:806
 msgid "Import Now"
 msgstr ""
 
-#: view/csv/import.php:804
+#: view/csv/import.php:812
 msgid "Save New Users"
 msgstr ""
 
-#: view/csv/import.php:805
+#: view/csv/import.php:813
 msgid "Preview Users to Import"
 msgstr ""
 
@@ -1942,7 +1942,7 @@ msgstr ""
 msgid "Update Group"
 msgstr ""
 
-#: view/groups/mst_groups_add.php:128 view/users/mst_users_add.php:122
+#: view/groups/mst_groups_add.php:128 view/users/mst_users_add.php:134
 msgid "Group Name"
 msgstr ""
 
@@ -3077,7 +3077,7 @@ msgstr ""
 msgid "Number"
 msgstr ""
 
-#: view/servers/mst_servers_add.php:172 view/users/mst_users_add.php:152
+#: view/servers/mst_servers_add.php:172 view/users/mst_users_add.php:164
 msgid "List Name"
 msgstr ""
 
@@ -3689,27 +3689,39 @@ msgstr ""
 msgid "Add Mailster User"
 msgstr ""
 
-#: view/users/mst_users_add.php:80
+#: view/users/mst_users_add.php:82
+msgid "User successfully updated"
+msgstr ""
+
+#: view/users/mst_users_add.php:84
+msgid "User successfully created"
+msgstr ""
+
+#: view/users/mst_users_add.php:86
+msgid "User could not be saved"
+msgstr ""
+
+#: view/users/mst_users_add.php:92
 msgid "Edit Mailster User"
 msgstr ""
 
-#: view/users/mst_users_add.php:81
+#: view/users/mst_users_add.php:93
 msgid "Update Mailster User"
 msgstr ""
 
-#: view/users/mst_users_add.php:111
+#: view/users/mst_users_add.php:123
 msgid "Edit WordPress User"
 msgstr ""
 
-#: view/users/mst_users_add.php:119
+#: view/users/mst_users_add.php:131
 msgid "User member of Groups"
 msgstr ""
 
-#: view/users/mst_users_add.php:149
+#: view/users/mst_users_add.php:161
 msgid "User member of Lists"
 msgstr ""
 
-#: view/users/mst_users_add.php:153
+#: view/users/mst_users_add.php:165
 msgid "List Member"
 msgstr ""
 

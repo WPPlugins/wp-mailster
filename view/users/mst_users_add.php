@@ -23,16 +23,19 @@ if ( ! $is_core_user ) {
 $title  = __("New Mailster User", 'wp-mailster');
 $button = __('Add Mailster User', 'wp-mailster');
 $action = 'add';
-$message = "";
 $options = array();
 
 $log = MstFactory::getLogger();
 $User = null;
 if($sid) {
+    $userWasAlreadyExisting = true;
 	$User = new MailsterModelUser($sid, $is_core_user);
 } else {
+    $userWasAlreadyExisting = false;
 	$User = new MailsterModelUser();
 }
+
+$messages = array();
 
 $log->debug('mst_users_add POST: '.print_r($_POST, true));
 if( isset( $_POST['user_action'] ) ) { //if form is submitted	
@@ -46,6 +49,7 @@ if( isset( $_POST['user_action'] ) ) { //if form is submitted
 		if( $_POST['sid'] ) {
 			$user_options['id'] = intval($_POST['sid']);
 		}
+        $success = false;
 		if ( ! $is_core_user ) { //save user data only for Mailster users
             //$log->debug('mst_users_add Mailster user save: '.print_r($_POST, true));
 			$user_options['name'] = sanitize_text_field($_POST['user_name']);
@@ -73,6 +77,14 @@ if( isset( $_POST['user_action'] ) ) { //if form is submitted
 				}
 			}
 		}
+
+		if($success && $userWasAlreadyExisting){
+            $messages[] = $this->wpmst_view_message( "updated", __( "User successfully updated", 'wp-mailster' ) );
+        }else if($success && !$userWasAlreadyExisting){
+            $messages[] = $this->wpmst_view_message( "updated", __( "User successfully created", 'wp-mailster' ) );
+        }else if(!$success){
+            $messages[] = $this->wpmst_view_message( "error", __( "User could not be saved", 'wp-mailster' ) );
+        }
 	}
 }	
 $values = null;
@@ -92,7 +104,7 @@ $groups = $Group->getAll();
 <div class="mst_container">
 	<div class="wrap">
 		<h2><?php echo $title; ?></h2>
-		<?php echo (isset($message) && $message!=''?$message:'');?>
+        <?php $this->wpmst_print_messages($messages); ?>
 		<form action="" method="post">
 			<?php wp_nonce_field( 'mst_users_add' ); ?>
 			<table class="form-table">

@@ -538,7 +538,6 @@
 						$group_options[ 'name' ] = sanitize_text_field($newGroupName);
 						$model->saveData( $group_options );
 						$targetgroup = $model->getId();
-						//$fwdLink = $fwdLink . $targetgroup;
 					}
 					// Insert User in Group
 					$model = MstFactory::getGroupUsersModel();
@@ -547,12 +546,21 @@
 					$groupUser->group_id		= $targetgroup;
 					$groupUser->is_core_user	= $isCoreUser;
 					$success = $model->store($groupUser);
-					$addedToGroup = true;
+					if($success){
+                        $addedToGroup = true;
+                    }else{
+					    $log->error('saveimport Failed to add to group: '.print_r($groupUser, true).', POST was: '.print_r($_POST, true));
+                    }
+
 				}elseif($importtask == 'add2list'){
 					// Insert User in Mailing List
 					$list = new MailsterModelList($targetlist);
 					$success = $list->addUserById( intval($userId), intval($isCoreUser) );
-					$addedToList = true;
+                    if($success){
+                        $addedToList = true;
+                    }else{
+                        $log->error('saveimport Failed to add to list user: '.$userId.', isCoreUser: '.$isCoreUser.', POST was: '.print_r($_POST, true));
+                    }
 				}
 				$importedCr++;
 			}

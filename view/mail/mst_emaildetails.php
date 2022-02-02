@@ -132,7 +132,7 @@ if($data){
 		</tr>
 		<tr>
 			<td style="text-align:right;"><label><?php _e( 'Date', 'wp-mailster' ); ?>:</label></td>
-			<td style=""><?php echo  ($data->receive_timestamp ? ($dateUtils->formatDateAsConfigured($data->receive_timestamp) . ' (' . __( 'Forward completed', 'wp-mailster' ).': ' . ($data->fwd_completed == '1' ? __( 'Yes', 'wp-mailster' ) . ' - ' . $dateUtils->formatDateAsConfigured($data->fwd_completed_timestamp) : __( 'No', 'wp-mailster' )) . ')') : ''); ?></td>
+			<td style=""><?php echo ($data->receive_timestamp ? ($dateUtils->formatDateAsConfigured($data->receive_timestamp) . ' (' . __( 'Forward completed', 'wp-mailster' ).': ' . ($data->fwd_completed == '1' ? __( 'Yes', 'wp-mailster' ) . ' - ' . $dateUtils->formatDateAsConfigured($data->fwd_completed_timestamp) : __( 'No', 'wp-mailster' )) . ')') : ''); ?></td>
 			<td>&nbsp;</td>
         </tr><?php
         if($data->moderation_status != MstConsts::MAIL_FLAG_MODERATED_NOT_MODERATED){

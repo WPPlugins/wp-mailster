@@ -1,6 +1,6 @@
 <?php
 	/**
-	 * @copyright (C) 2016 - 2021 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2022 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -301,6 +301,7 @@ class MstSubscribeUtils
 				$success = $success || $this->unsubscribeUserId($user['user_id'], $user['is_core_user'], $listId);
 			}
 		}
+        $log->debug('unsubscribeUser result: '.($success ? 'success':'failed'));
 		return $success;
 	}
 	

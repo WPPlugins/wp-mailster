@@ -397,15 +397,12 @@ if( isset( $_POST['list_action'] ) ) { //if form is submitted
 	}
 }	
 $values = null;
-if($lid) {
-	$title = __("Edit Mailing List", 'wp-mailster');
-	$button = __('Update Mailing List', 'wp-mailster');
-	$action = 'edit'; 
-//preload values
-	//$List->setId($lid);	
-
-}
 $options = $List->getFormData();
+if($lid) {
+    $title = __("Edit Mailing List", 'wp-mailster') . ' &dash; ' . $options->name;
+    $button = __('Update Mailing List', 'wp-mailster');
+    $action = 'edit';
+}
 
 //load servers 
 if ( $lid ) {
@@ -736,7 +733,7 @@ jQuery(document).ready(function() {
         cols[0] = rowCounter + '*';
         cols[1] = '<select id="triggerType' + rowCounter +'" name="triggerType';
         cols[1] = cols[1] + rowCounter +'" class="triggerTypeClass" style="width:130px;">';
-        cols[1] = cols[1] + '<?php echo  $triggerTypesCleaned; ?>' + '</select>';
+        cols[1] = cols[1] + '<?php echo $triggerTypesCleaned; ?>' + '</select>';
         cols[2] = '<select id="targetType' + rowCounter +'" name="targetType';
         cols[2] = cols[2] + rowCounter +'" class="targetTypeClass" style="width:130px;">';
         cols[2] = cols[2] + '<?php echo $targetTypesCleaned; ?>' + '</select>';

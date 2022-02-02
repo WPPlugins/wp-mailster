@@ -1,6 +1,6 @@
 <?php
 	/** Plugin
-	 * @copyright (C) 2016 - 2021 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2022 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -52,10 +52,10 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 			}
 
 			$log = MstFactory::getLogger();
-			$senderObj 		= MstFactory::getMailSender();
-			$retrieverObj 	= MstFactory::getMailRetriever();
 			
 			if($this->isPluginRunAllowed()){
+				$senderObj 		= MstFactory::getMailSender();
+				$retrieverObj 	= MstFactory::getMailRetriever();
 				 if($this->isTriggerSourceOk()){
                     global $mailster_trigger_source;
                      $isAdmin = $this->inAdminOrOnWpLogin();

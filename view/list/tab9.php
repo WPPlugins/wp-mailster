@@ -53,7 +53,7 @@
                 }else{
                     $imgPath = $this->WPMST_PLUGIN_DIR_URL.'/asset/images/';
                     ?>
-                    <img src="<?php echo  $imgPath . 'notify_mockup.png'; ?>" style="vertical-align:middle;" title="<?php echo sprintf(__( "Available in %s", 'wp-mailster' ), MstFactory::getV()->getMinV4Ft(MstVersionMgmt::MST_FT_ID_NOTIFY)); ?>"/>
+                    <img src="<?php echo $imgPath . 'notify_mockup.png'; ?>" style="vertical-align:middle;" title="<?php echo sprintf(__( "Available in %s", 'wp-mailster' ), MstFactory::getV()->getMinV4Ft(MstVersionMgmt::MST_FT_ID_NOTIFY)); ?>"/>
                 <?php
                 }
                 ?>
