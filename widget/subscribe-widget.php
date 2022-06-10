@@ -214,28 +214,16 @@ class MstSubscribe_Widget extends WP_Widget {
         $formSessionInfo->id = $formIdentifier;
         $formSessionInfo->type = ($subscriberType == 1 ? 'subscribe' : 'unsubscribe');
         $formSessionInfo->origin = 'widget';
-
         $formSessionInfo->wp_widget_id = $args['widget_id'];
-        if($formSessionInfo->wp_widget_id && ( strlen('mstsubscribe_widget-') < strlen($formSessionInfo->wp_widget_id) ) ){
-            $formSessionInfo->wp_widget_id_key_only = substr($formSessionInfo->wp_widget_id, strlen('mstsubscribe_widget-'));
-        }else{
-            $formSessionInfo->wp_widget_id_key_only = -1; // not found
-        }
         $formSessionInfo->submitTxt = $submitTxt;
         $formSessionInfo->submitConfirmTxt = $submitConfirmTxt;
         $formSessionInfo->errorTxt = $errorTxt;
         $formSessionInfo->captcha = $settings['captcha'];
+        $formSessionInfo->subscribeAdd2Group = $subscribeAdd2Group;
 
-        if(version_compare(phpversion(), "5.4.0", ">=")){
-            if(session_status() == PHP_SESSION_NONE){
-                $log->debug('No session detected, start new session (PHP: '.phpversion().')');
-                session_start();
-            }
-        }else{
-            if(session_id() === ''){
-                $log->debug('No session detected, start new session (PHP: '.phpversion().')');
-                session_start();
-            }
+        if(session_status() == PHP_SESSION_NONE){
+            $log->debug('No session detected, start new session (PHP: '.phpversion().')');
+            session_start();
         }
 
         if(array_key_exists('wpmst_subscribe_forms', $_SESSION)){

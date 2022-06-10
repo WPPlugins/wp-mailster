@@ -5,7 +5,7 @@
  * Description: The Mailing List Plugin For WordPress
  * Author: brandtoss
  * Author URI: https://www.wpmailster.com
- * Version: 1.7.1.0
+ * Version: 1.8.0.0
  * License: GPL-2.0+
  * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
  * Requires at least: 4.3
@@ -184,7 +184,7 @@ class wpmst_mailster {
                 $log->info('mst_setup No wpmst_cfg_mailster_db_version');
                 mailster_install_or_update();
             }else{
-                $currentVersion = "1.7.1.0";
+                $currentVersion = "1.8.0.0";
                 $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
                 if(version_compare($dbVersion, $currentVersion, '<')){
                     $log->info('mst_setup DB version '.$dbVersion.' smaller than current version '.$currentVersion);
@@ -387,7 +387,7 @@ class wpmst_mailster {
 				</h2>
 
 				<div id="poststuff">
-					<div id="post-body" class="metabox-holder columns-2">
+					<div id="post-body" class="metabox-holder">
 						<div id="post-body-content">
 							<div class="meta-box-sortables ui-sortable">
 								<form method="get">
@@ -481,7 +481,7 @@ class wpmst_mailster {
 					<?php _e( "Queued Emails", 'wp-mailster' ); ?>
 				</h2>
 				<div id="poststuff">
-					<div id="post-body" class="metabox-holder columns-2">
+					<div id="post-body" class="metabox-holder">
 						<div id="post-body-content">
 							<div class="meta-box-sortables ui-sortable">
 								<form method="get" class="admin-table-with-custom-checks">
@@ -612,7 +612,7 @@ Archived Emails
 				</h2>
 
 				<div id="poststuff">
-					<div id="post-body" class="metabox-holder columns-2">
+					<div id="post-body" class="metabox-holder">
 						<div id="post-body-content">
 							<div class="meta-box-sortables ui-sortable">
 								<form method="get" id="archivedMailsForm">
@@ -703,7 +703,7 @@ Archived Emails
 				</h2>
 
 				<div id="poststuff">
-					<div id="post-body" class="metabox-holder columns-2">
+					<div id="post-body" class="metabox-holder">
 						<div id="post-body-content">
 							<div class="meta-box-sortables ui-sortable">
 								<form method="get">
@@ -765,7 +765,7 @@ Archived Emails
 				</h2>
 
 				<div id="poststuff">
-					<div id="post-body" class="metabox-holder columns-2">
+					<div id="post-body" class="metabox-holder">
 						<div id="post-body-content">
 							<div class="meta-box-sortables ui-sortable">
 								<form method="get">
@@ -829,7 +829,7 @@ Archived Emails
 				</h2>
 
 				<div id="poststuff">
-					<div id="post-body" class="metabox-holder columns-2">
+					<div id="post-body" class="metabox-holder">
 						<div id="post-body-content">
 							<div class="meta-box-sortables ui-sortable">
 								<form method="post">
@@ -1446,15 +1446,7 @@ Archived Emails
                     $submitTxt = property_exists($formInSession, 'submitTxt') ? $formInSession->submitTxt : 'SUBMITTED OKAY!!!111';
                     $submitConfirmTxt = property_exists($formInSession, 'submitConfirmTxt') ? $formInSession->submitConfirmTxt : 'SUBMITTED, NEED TO CONFIRM OKAY!!!111';
                     $errorTxt = property_exists($formInSession, 'errorTxt') ? $formInSession->errorTxt : 'PROBLEM SUBSCRIBING!!!111';
-                    if(property_exists($formInSession, 'origin') && $formInSession->origin == 'widget' && property_exists($formInSession, 'wp_widget_id_key_only')){
-                        $mstSubscribeWidgetsOptions = get_option('widget_' . 'mstsubscribe_widget');
-                        if($mstSubscribeWidgetsOptions && array_key_exists($formInSession->wp_widget_id_key_only, $mstSubscribeWidgetsOptions)){
-                            $thisWidgetsSettings = $mstSubscribeWidgetsOptions[$formInSession->wp_widget_id_key_only];
-                            $log->debug('wpmst_subscribe_plugin belongs to widget with settings: '.print_r($thisWidgetsSettings, true));
-                            $add2Group = property_exists($formInSession, 'subscribeAdd2Group') ? $formInSession->subscribeAdd2Group : $thisWidgetsSettings['subscription_group_choice'];
-                        }
-
-                    }
+                    $add2Group = property_exists($formInSession, 'subscribeAdd2Group') ? $formInSession->subscribeAdd2Group : 0;
                 }
             }
         }
@@ -1796,27 +1788,15 @@ function saveLicChkResult_callback() {
 
 add_action('init', 'wpmst_startSession', 1);
 function wpmst_startSession() {
-    if(version_compare(phpversion(), "5.4.0", ">=")){
-        if(session_status() == PHP_SESSION_NONE){
-            session_start();
-        }
-    }else{
-        if(session_id() === ''){
-            session_start();
-        }
+    if(session_status() == PHP_SESSION_NONE){
+        session_start();
     }
 }
 add_action('wp_logout', 'wpmst_endSession');
 add_action('wp_login', 'wpmst_endSession');
 function wpmst_endSession() {
-    if(version_compare(phpversion(), "5.4.0", ">=")){
-        if(session_status() == PHP_SESSION_NONE){
-            session_start();
-        }
-    }else{
-        if(session_id() === ''){
-            session_start();
-        }
+    if(session_status() == PHP_SESSION_NONE){
+        session_start();
     }
 	session_destroy();
 }
@@ -1920,475 +1900,482 @@ add_action( 'plugins_loaded', function() {
     }
 });
 
-    // profile short code [mst_profile] is always available
-    add_shortcode( 'mst_profile', array( 'mst_frontend_mailing_list', 'mst_profile' ) );
-    include_once( plugin_dir_path( __FILE__ ) . "shortcodes/mst_view_mailing_list.php");
 
-	//shortcodes in Society and Enterprise [mst_mailing_lists] and [mst_emails]
-    /*  */
+// profile short code [mst_profile] is always available
+include_once( plugin_dir_path( __FILE__ ) . "shortcodes/mst_view_mailing_list.php");
+add_shortcode( 'mst_profile', array( 'mst_frontend_mailing_list', 'mst_profile' ) );
 
 
-    /* @@REMOVE_START_MST_society@@ */
-    /* @@REMOVE_START_MST_enterprise@@ */
-   // add_shortcode( 'mst_mailing_lists', array( 'mst_frontend_mailing_list', 'mst_shortcode_not_available_mst_mailing_lists' ) );
-   // add_shortcode( 'mst_emails', array( 'mst_frontend_mailing_list', 'mst_shortcode_not_available_mst_emails' ) );
-    /* @@REMOVE_END_MST_enterprise@@ */
-    /* @@REMOVE_END_MST_society@@ */
+// subscribe/unsubscribe short codes [mst_subscribe] / [mst_unsubscribe] are always available
+include_once( plugin_dir_path( __FILE__ ) . "shortcodes/mst_view_subscribe.php");
+add_shortcode( 'mst_subscribe', array( 'mst_frontend_subscribe', 'mst_subscribe' ) );
+add_shortcode( 'mst_unsubscribe', array( 'mst_frontend_subscribe', 'mst_unsubscribe' ) );
+
+//shortcodes in Society and Enterprise [mst_mailing_lists] and [mst_emails]
+/*  */
+
+
+/* @@REMOVE_START_MST_society@@ */
+/* @@REMOVE_START_MST_enterprise@@ */
+// add_shortcode( 'mst_mailing_lists', array( 'mst_frontend_mailing_list', 'mst_shortcode_not_available_mst_mailing_lists' ) );
+// add_shortcode( 'mst_emails', array( 'mst_frontend_mailing_list', 'mst_shortcode_not_available_mst_emails' ) );
+/* @@REMOVE_END_MST_enterprise@@ */
+/* @@REMOVE_END_MST_society@@ */
 
 
 /*  */
 
 
-	//message for free version downgrade
-	function wpmst_admin_notice() {
-		if(get_option('wpmst_cfg_version_license') == 'free' && get_option('wpmst_cfg_current_version') != 'free') {
-			?>
-			<div class="notice notice-warning is-dismissible wpmst-license-msg-notice">
-				<p><?php _e( 'Your WP Mailster version will become the FREE edition the next time you update it. Go to <a href="admin.php?page=wpmst_settings">WPMailster settings</a> to add your license key', 'wp-mailster' ); ?></p>
-			</div>
-			<?php 
-				$mstversion = mst_get_version();
-				global $wp_version;
-			?>
-			<script type="text/javascript">
-				var callBackLicEval = function reEvaluationResult(response){
-					if(response) {
-						var resultObject = eval(response);
-						if(resultObject && resultObject.status == 0) {
-							jQuery('.wpmst-license-msg-notice').show(250);
-						} else {
-							jQuery('.wpmst-license-msg-notice').hide(250);
-							// update version_license in the background
-							var data = {
-								'action': 'wpmst_checkserial'
-							};
-							jQuery.post(ajaxurl, data, function(resp){
-                                console.log(resp);
-                                var resultData = JSON.parse(resp);
-                                if(resultData) {
-                                    console.log(resultData);
-                                    console.log("license updated in the background");
-                                }else {
-                                    console.log("Could not complete ajax request");
-                                }
-							});
-						}
-					}else{
-						console.log("Could not complete ajax request");
-						jQuery('.wpmst-license-msg-notice').show(250);
-					}
-				};
-				jQuery(document).ready(function() {
-					reEvaluateLic(<?php echo json_encode(trim(get_option('wpmst_cfg_license_key'))); ?>, <?php echo json_encode($mstversion); ?>, <?php echo json_encode($wp_version); ?>, callBackLicEval);
-				});
-			</script>
-			<?php
-		}
-	}
-/*  */
-
-
-/*  */
-
-
-	// [frontend endpoint] double opt in url
-	add_action( 'wp_loaded', 'wpmst_double_opt_check' );
-	function wpmst_double_opt_check() {
-        if(isset($_GET['confirm_subscribe']) || isset($_GET['confirm_unsubscribe'])){  // only load stuff when needed
-            $log = MstFactory::getLogger();
-            $recips = MstFactory::getRecipients();
-            $listUtils = MstFactory::getMailingListUtils();
-            $hashUtils = MstFactory::getHashUtils();
-            $subscribeUtils = MstFactory::getSubscribeUtils();
-        }else{
-            return; // nothing relevant follows below
-        }
-		if(isset($_GET['confirm_subscribe']) && $_GET['confirm_subscribe'] == "indeed") {
-            $log->debug('indeed - subscribe: '.print_r($_REQUEST, true));
-            $successful = 0;
-			if( isset($_REQUEST['sm']) ) {
-				$subscribeMode = intval($_REQUEST['sm']);
-			} else {
-				$subscribeMode = 0;
-			}
-			if( isset($_REQUEST['sa']) ) {
-				$salt = intval($_REQUEST['sa']);
-			} else {
-				$salt = rand();
-			}
-			if( isset($_REQUEST['h']) ) {
-				$hash = sanitize_text_field($_REQUEST['h']);
-			} else {
-				$hash = "";
-			}
-			if($subscribeMode == 0){
-				$log->debug('Default subscribe, not yet existing...');
-			} elseif($subscribeMode == MstConsts::SUBSCRIBE_MODE_DOUBLE_OPT_IN){
-				if( isset( $_REQUEST["si"])) {
-					$subscriptionId = intval($_REQUEST['si']);
-				} else {
-					$subscriptionId = 0;
-				}
-				$log->debug('Double Opt-In subscribe');
-				$subscribeInfo = $subscribeUtils->getSubscribeInfo($subscriptionId);
-				if(!is_null($subscribeInfo)){
-					$log->debug('Found subscribe info: '.print_r($subscribeInfo, true));
-					$saltedKeyHash = $hashUtils->getSubscribeKey($salt, $subscribeInfo->hashkey);
-					$hashOk = ($saltedKeyHash==$hash);
-				}else{
-					$hashOk = false;
-				}
-				if($hashOk){
-					$listId = $subscribeInfo->list_id;
-					$subscrUtils = MstFactory::getSubscribeUtils();
-					$success = $subscrUtils->subscribeUser($subscribeInfo->name, $subscribeInfo->email, $listId, $subscribeInfo->digest_freq);
-					$subscrUtils->sendWelcomeOrGoodbyeSubscriberMsg($subscribeInfo->name, $subscribeInfo->email, $listId, MstConsts::SUB_TYPE_SUBSCRIBE);
-					if($success){
-						$log->debug('Subscribing successful');
-						if($subscribeInfo->add2group){
-							$log->debug('User is added to group '.$subscribeInfo->add2group.' after subscribe');
-
-							$subscrUser = $subscrUtils->getUserByEmail($subscribeInfo->email, true);
-							$subscrUser->group_id = $subscribeInfo->add2group;
-							$log->debug('Subscr User:'.print_r($subscrUser, true));
-							$groupUserModel = MstFactory::getGroupUsersModel();
-							$add2GroupSuccess = $groupUserModel->store($subscrUser);
-                            $log->debug('User added to group '.$subscribeInfo->add2group.': '.($add2GroupSuccess ? 'Yes' : 'No'));
-						}
-						// ####### TRIGGER NEW EVENT #######
-						$mstEvents = MstFactory::getEvents();
-						$mstEvents->userSubscribedOnWebsite($subscribeInfo->name, $subscribeInfo->email, $listId);
-						// #################################
-						$subscrUtils->deleteSubscriptionInfo($subscribeInfo->id);
-                        $successful = 1;
-					}else{
-						$log->debug('Subscribing failed');
-                        $successful = 0;
-					}
-				}else{
-					$log->debug('Subscribing failed, hash was not correct');
-                    $successful = 0;
-				}
-			}
-			header("HTTP/1.1 301 Moved Permanently");
-			header("Status: 301 Moved Permanently");
-			header("Location: " . plugins_url() . "/wp-mailster/view/subscription/subscribe.php?success=" . $successful);
-			header("Connection: close");
-			exit(0);
-		}
-		if(isset($_GET['confirm_unsubscribe']) && $_GET['confirm_unsubscribe'] == "indeed") {
-            $log->debug('indeed - unsubscribe: '.print_r($_REQUEST, true));
-            if( isset($_REQUEST['sm']) ) {
-                $unsubscribeMode = intval($_REQUEST['sm']);
-            } else {
-                $unsubscribeMode = 0;
-            }
-            if( isset($_REQUEST['sa']) ) {
-                $salt = intval($_REQUEST['sa']);
-            } else {
-                $salt = rand();
-            }
-            if( isset($_REQUEST['h']) ) {
-                $hash = sanitize_text_field($_REQUEST['h']);
-            } else {
-                $hash = "";
-            }
-
-            $defaultErrorMsg = "";
-            $notSubscribed = false;
-            $unsubscribeCompletedOk = false;
-            $unsubscribeFailed = false;
-            $unsubscribeFormNeeded = false;
-            $nonce = false;
-
-            if($unsubscribeMode == 0){
-                $log->debug('Default unsubscribe');
-                if( isset($_REQUEST['m']) ) {
-                    $mailId = intval($_REQUEST['m']);
-                } else {
-                    $mailId = 0;
-                }
-                if( isset($_REQUEST['ea']) ) {
-                    $email = sanitize_text_field($_REQUEST['ea']);
-                } else {
-                    $email = null;
-                }
-                $listId = $listUtils->getMailingListIdByMailId($mailId);
-                $hashOk = $hashUtils->checkUnsubscribeKeyOfMail($mailId, $salt, $hash);
-                if($listId){
-                    $list = $listUtils->getMailingList($listId);
-                    $listName = $list->name;
-                }else{
-                    $listName = null;
-                }
-                if($hashOk){
-                    $unsubscribeFormNeeded = true;
-                }else{
-                    $unsubscribeFailed = true;
-                }
-
-                $_SESSION['nonce_mst_frontend_unsub_confirm'] =  wp_create_nonce( 'mst_frontend_unsub_confirm' );
-                $_SESSION['hashOk'] = $hashOk;
-                $_SESSION['listId'] = $listId;
-                $_SESSION['listName'] = $listName;
-                $_SESSION['email'] = $email;
-                $_SESSION['mailId'] = $mailId;
-                $_SESSION['salt'] = $salt;
-                $_SESSION['hash'] = $hash;
-                $_SESSION['query'] = get_site_url().'?confirm_unsubscribe=indeed2';
-
-            } elseif($unsubscribeMode == MstConsts::UNSUBSCRIBE_MODE_DOUBLE_OPT_IN) {
-                if( isset($_REQUEST['si']) ) {
-                    $subscriptionId = intval($_REQUEST['si']);
-                } else {
-                    $subscriptionId = 0;
-                }
-                $log->debug('Double Opt-In unsubscribe with subscriptionId: '.$subscriptionId);
-                $subscribeInfo = $subscribeUtils->getSubscribeInfo($subscriptionId);
-                if(!is_null($subscribeInfo)){
-                    $log->debug('Found subscribe info: '.print_r($subscribeInfo, true));
-                    $saltedKeyHash = $hashUtils->getUnsubscribeKey($salt, $subscribeInfo->hashkey);
-                    $hashOk = ($saltedKeyHash==$hash);
-                }else{
-                    $hashOk = false;
-                    $notSubscribed = true;
-                    $log->debug('Did NOT find subscribe info');
-                }
-
-                if($hashOk){
-                    $log->debug('Hash OK');
-                    $listId = $subscribeInfo->list_id;
-                    $subscrUtils = MstFactory::getSubscribeUtils();
-                    $isRecipient = $recips->isRecipient($listId, $subscribeInfo->email);
-                    if($isRecipient){
-                        $log->debug($subscribeInfo->email.' is a recipient of list '.$listId);
-                        $success = $subscrUtils->unsubscribeUser($subscribeInfo->email, $listId);
-                        $tmpUser = $subscrUtils->getUserByEmail($subscribeInfo->email);
-                        $subscrUtils->sendWelcomeOrGoodbyeSubscriberMsg($tmpUser['name'], $subscribeInfo->email, $listId, MstConsts::SUB_TYPE_UNSUBSCRIBE);
-                        if($success){
-                            $log->debug('Unsubscribing successful');
-                            // ####### TRIGGER NEW EVENT #######
-                            $mstEvents = MstFactory::getEvents();
-                            $mstEvents->userUnsubscribedOnWebsite($subscribeInfo->email, $listId);
-                            // #################################
-                            $subscrUtils->deleteSubscriptionInfo($subscribeInfo->id);
-                            $unsubscribeCompletedOk = true;
-                        } else {
-                            $log->debug('Unsubscribing failed');
-                            $unsubscribeFailed = true;
-                        }
+//message for free version downgrade
+function wpmst_admin_notice() {
+    if(get_option('wpmst_cfg_version_license') == 'free' && get_option('wpmst_cfg_current_version') != 'free') {
+        ?>
+        <div class="notice notice-warning is-dismissible wpmst-license-msg-notice">
+            <p><?php _e( 'Your WP Mailster version will become the FREE edition the next time you update it. Go to <a href="admin.php?page=wpmst_settings">WPMailster settings</a> to add your license key', 'wp-mailster' ); ?></p>
+        </div>
+        <?php
+            $mstversion = mst_get_version();
+            global $wp_version;
+        ?>
+        <script type="text/javascript">
+            var callBackLicEval = function reEvaluationResult(response){
+                if(response) {
+                    var resultObject = eval(response);
+                    if(resultObject && resultObject.status == 0) {
+                        jQuery('.wpmst-license-msg-notice').show(250);
                     } else {
-                        $log->debug($subscribeInfo->email.' is NOT a recipient of list '.$listId);
-                        $notSubscribed = true;
-                    }
-                } else {
-                    $log->debug('Hash not ok');
-                    $unsubscribeFailed = true;
-                }
-            }
-
-
-            $query = array();
-            if($notSubscribed){
-                $query[] = 'ns=1';
-            }
-            if($unsubscribeCompletedOk){
-                $query[] = 'sc=1';
-            }
-            if($unsubscribeFailed){
-                $query[] = 'sf=1';
-            }
-            if($unsubscribeFormNeeded){
-                $query[] = 'uf=1';
-                if($email){
-                    $query[] = 'ea='.$email;
-                }
-                $query[] = 'ln='.urlencode($listName);
-            }
-            $queryStr = implode('&', $query);
-
-			header("HTTP/1.1 301 Moved Permanently");
-			header("Status: 301 Moved Permanently");
-			header("Location: " . plugins_url() . "/wp-mailster/view/subscription/unsubscribe.php?" . $queryStr);
-			header("Connection: close");
-			exit(0);
-		}
-        if(isset($_GET['confirm_unsubscribe']) && $_GET['confirm_unsubscribe'] == "indeed2") {
-            $log->debug('indeed2 - unsubscribe');
-            $listId = intval($_SESSION['listId']);
-            $mailId = intval($_SESSION['mailId']);
-            $salt = intval($_SESSION['salt']);
-            $hashOk = (boolean)($_SESSION['hashOk']);
-            $nonceFromSession = $_SESSION['nonce_mst_frontend_unsub_confirm'];
-            $hash = sanitize_text_field($_SESSION['hash']);
-            $email = sanitize_text_field($_REQUEST['email']);
-            $log->debug('listId: '.$listId.', '.'mailId: '.$mailId.', '.'salt: '.$salt.', '.'hashOk: '.$hashOk.', '.'nonceFromSession: '.$nonceFromSession.', '.'hash: '.$hash.', '.'email: '.$email);
-
-            $hashOk = ($hashOk && $hashUtils->checkUnsubscribeKeyOfMail($mailId, $salt, $hash) && wp_verify_nonce($nonceFromSession, 'mst_frontend_unsub_confirm'));
-            $log->debug('hashOk after all checks: '.($hashOk ? 'yes':'no'));
-            $mList = $listUtils->getMailingList($listId);
-            $isRecipient = $recips->isRecipient($listId, $email);
-            $unsubscribeFailed = false;
-            $unsubscribeCompletedOk = false;
-            $doubleOptInConfirmSent = false;
-            $notSubscribed = false;
-            $message = null;
-
-            if($hashOk){
-                if($isRecipient){
-                    if($mList->unsubscribe_mode != MstConsts::UNSUBSCRIBE_MODE_DOUBLE_OPT_IN){
-                        $log->debug('Double Opt-in unsubscribe mode not activated (frontend)');
-                        $success = $subscribeUtils->unsubscribeUser($email, $listId);
-                        $tmpUser = $subscribeUtils->getUserByEmail($email);
-                        $subscribeUtils->sendWelcomeOrGoodbyeSubscriberMsg($tmpUser['name'], $email, $listId, MstConsts::SUB_TYPE_UNSUBSCRIBE);
-                        if($success){
-                            $unsubscribeCompletedOk = true;
-                            $message = __('Successfully unsubscribed','wp-mailster');
-                        }else{
-                            $unsubscribeFailed = true;
-                            $message = __('Unsubscription failed','wp-mailster');
-                        }
-                    }else{
-                        $log->debug('Double Opt-in unsubscribe mode (frontend)');
-                        $subscribeUtils->unsubscribeUserWithDoubleOptIn($email, $listId);
-                        $doubleOptInConfirmSent = true;
-                        $message = __('An email was sent to you in order to confirm that you wanted to unsubscribe. Please follow the instructions in the email.','wp-mailster');
+                        jQuery('.wpmst-license-msg-notice').hide(250);
+                        // update version_license in the background
+                        var data = {
+                            'action': 'wpmst_checkserial'
+                        };
+                        jQuery.post(ajaxurl, data, function(resp){
+                            console.log(resp);
+                            var resultData = JSON.parse(resp);
+                            if(resultData) {
+                                console.log(resultData);
+                                console.log("license updated in the background");
+                            }else {
+                                console.log("Could not complete ajax request");
+                            }
+                        });
                     }
                 }else{
-                    $message = __('Email not subscribed','wp-mailster');
-                    $unsubscribeFailed = true;
+                    console.log("Could not complete ajax request");
+                    jQuery('.wpmst-license-msg-notice').show(250);
                 }
-            }else{
-                $message = __('Unsubscription failed','wp-mailster').' (Reason: invalid hash)';
-                $unsubscribeFailed = true;
-            }
+            };
+            jQuery(document).ready(function() {
+                reEvaluateLic(<?php echo json_encode(trim(get_option('wpmst_cfg_license_key'))); ?>, <?php echo json_encode($mstversion); ?>, <?php echo json_encode($wp_version); ?>, callBackLicEval);
+            });
+        </script>
+        <?php
+    }
+}
+/*  */
 
-            $query = array();
-            if($unsubscribeCompletedOk){
-                $query[] = 'success=1';
-            }
-            if($unsubscribeFailed){
-                $query[] = 'success=0';
-            }
-            if($doubleOptInConfirmSent){
-                $query[] = 'success=1';
-                $query[] = 'dos=1';
-            }
-            $query[] = 'mes='.urlencode($message);
 
-            $queryStr = implode('&', $query);
+/*  */
 
-            header("HTTP/1.1 301 Moved Permanently");
-            header("Status: 301 Moved Permanently");
-            header("Location: " . plugins_url() . "/wp-mailster/view/subscription/unsubscribe2.php?" . $queryStr);
-            header("Connection: close");
-            exit(0);
 
-        }
-	}
-
-    // [frontend endpoint] moderation decision
-    add_action( 'wp_loaded', 'wpmst_moderation_decision' );
-    function wpmst_moderation_decision() {
-        if(isset($_GET['wpmst-moderate'])){  // only load stuff when needed
-            $log = MstFactory::getLogger();
-            $mailUtils = MstFactory::getMailUtils();
-            $listUtils = MstFactory::getMailingListUtils();
-            $hashUtils = MstFactory::getHashUtils();
-            $moderationUtils = MstFactory::getModerationUtils();
-        }else{
-            return; // nothing relevant follows below
-        }
-        if( isset($_REQUEST['m']) ) {
-            $mailId = intval($_REQUEST['m']);
+// [frontend endpoint] double opt in url
+add_action( 'wp_loaded', 'wpmst_double_opt_check' );
+function wpmst_double_opt_check() {
+    if(isset($_GET['confirm_subscribe']) || isset($_GET['confirm_unsubscribe'])){  // only load stuff when needed
+        $log = MstFactory::getLogger();
+        $recips = MstFactory::getRecipients();
+        $listUtils = MstFactory::getMailingListUtils();
+        $hashUtils = MstFactory::getHashUtils();
+        $subscribeUtils = MstFactory::getSubscribeUtils();
+    }else{
+        return; // nothing relevant follows below
+    }
+    if(isset($_GET['confirm_subscribe']) && $_GET['confirm_subscribe'] == "indeed") {
+        $log->debug('indeed - subscribe: '.print_r($_REQUEST, true));
+        $successful = 0;
+        if( isset($_REQUEST['sm']) ) {
+            $subscribeMode = intval($_REQUEST['sm']);
         } else {
-            $mailId = 0;
+            $subscribeMode = 0;
+        }
+        if( isset($_REQUEST['sa']) ) {
+            $salt = intval($_REQUEST['sa']);
+        } else {
+            $salt = rand();
         }
         if( isset($_REQUEST['h']) ) {
             $hash = sanitize_text_field($_REQUEST['h']);
         } else {
-            $hash = null;
+            $hash = "";
         }
-        if( isset($_REQUEST['s']) ) {
-            $salt = intval($_REQUEST['s']);
-        } else {
-            $salt = null;
-        }
-        if($mailId <= 0 || is_null($hash) || is_null($salt)){
-            $log->info('wpmst_moderation_decision Invalid parameter: mailId: '.$mailId.', hash: '.$hash.', salt: '.$salt);
-            return; // nothing can be done
-        }
-        $mail = $mailUtils->getMail($mailId);
-
-        $res = null;
-        $doForward = false;
-        $successful = false;
-        $targetPage = 'approve'; // default
-
-        if($mail){
-            $doForward = true;
-            $listId = $mail->list_id;
-            $mList = $listUtils->getMailingList($listId);
-            $saltedKeyHash = $hashUtils->getModerationKey($salt, $mail->hashkey);
-            $hashOk = ($saltedKeyHash==$hash);
-            $_SESSION['wpmst_mod_decision_mail_id'] = $mailId;
-            $_SESSION['wpmst_mod_decision_hash'] = $hash;
-            $_SESSION['wpmst_mod_decision_salt'] = $salt;
-            $_SESSION['wpmst_mod_decision_list_id'] = $listId;
+        if($subscribeMode == 0){
+            $log->debug('Default subscribe, not yet existing...');
+        } elseif($subscribeMode == MstConsts::SUBSCRIBE_MODE_DOUBLE_OPT_IN){
+            if( isset( $_REQUEST["si"])) {
+                $subscriptionId = intval($_REQUEST['si']);
+            } else {
+                $subscriptionId = 0;
+            }
+            $log->debug('Double Opt-In subscribe');
+            $subscribeInfo = $subscribeUtils->getSubscribeInfo($subscriptionId);
+            if(!is_null($subscribeInfo)){
+                $log->debug('Found subscribe info: '.print_r($subscribeInfo, true));
+                $saltedKeyHash = $hashUtils->getSubscribeKey($salt, $subscribeInfo->hashkey);
+                $hashOk = ($saltedKeyHash==$hash);
+            }else{
+                $hashOk = false;
+            }
             if($hashOk){
-                if(isset($_GET['wpmst-moderate']) && $_GET['wpmst-moderate'] == "approve"){
-                    $targetPage = 'approve';
-                    $log->debug('wpmst_moderation_decision - process approval for mail ID: '.$mailId);
-                    $res = $moderationUtils->approveMail($mailId, true, $mail, $mList);
-                    if($mList->mod_info_sender_approval && !$res->already_approved){
-                        $moderationUtils->notifySenderOfApprovedMail($mailId, $mail);
+                $listId = $subscribeInfo->list_id;
+                $subscrUtils = MstFactory::getSubscribeUtils();
+                $success = $subscrUtils->subscribeUser($subscribeInfo->name, $subscribeInfo->email, $listId, $subscribeInfo->digest_freq);
+                $subscrUtils->sendWelcomeOrGoodbyeSubscriberMsg($subscribeInfo->name, $subscribeInfo->email, $listId, MstConsts::SUB_TYPE_SUBSCRIBE);
+                if($success){
+                    $log->debug('Subscribing successful');
+                    if($subscribeInfo->add2group){
+                        $log->debug('User is added to group '.$subscribeInfo->add2group.' after subscribe');
+
+                        $subscrUser = $subscrUtils->getUserByEmail($subscribeInfo->email, true);
+                        $subscrUser->group_id = $subscribeInfo->add2group;
+                        $log->debug('Subscr User:'.print_r($subscrUser, true));
+                        $groupUserModel = MstFactory::getGroupUsersModel();
+                        $add2GroupSuccess = $groupUserModel->store($subscrUser);
+                        $log->debug('User added to group '.$subscribeInfo->add2group.': '.($add2GroupSuccess ? 'Yes' : 'No'));
                     }
-                    if($res->success){
-                        $log->debug('wpmst_moderation_decision Approval successful');
-                        $successful = true;
-                    }else{
-                        $log->warning('wpmst_moderation_decision Approving failed for mail ID '.$mailId);
-                    }
-                }elseif(isset($_GET['wpmst-moderate']) && $_GET['wpmst-moderate'] == "reject"){
-                    $targetPage = 'reject';
-                    $log->debug('wpmst_moderation_decision - process rejection for mail ID: '.$mailId);
-                    $res = $moderationUtils->rejectMail($mailId, $mail);
-                    if($res->success){
-                        $log->debug('wpmst_moderation_decision Rejection successful');
-                        $successful = true;
-                        if($mList->mod_info_sender_rejection && !$res->already_declined){
-                            $moderationUtils->notifySenderOfRejectedMail($mailId, $mail);
-                        }
-                    }else{
-                        $log->warning('wpmst_moderation_decision Rejection failed for mail ID '.$mailId);
-                    }
+                    // ####### TRIGGER NEW EVENT #######
+                    $mstEvents = MstFactory::getEvents();
+                    $mstEvents->userSubscribedOnWebsite($subscribeInfo->name, $subscribeInfo->email, $listId);
+                    // #################################
+                    $subscrUtils->deleteSubscriptionInfo($subscribeInfo->id);
+                    $successful = 1;
+                }else{
+                    $log->debug('Subscribing failed');
+                    $successful = 0;
                 }
             }else{
-                $log->warning('wpmst_moderation_decision Moderation failed, hash was not correct');
+                $log->debug('Subscribing failed, hash was not correct');
+                $successful = 0;
             }
-            $_SESSION['wpmst_mod_decision_result_obj'] = $res;
-        }else{
-            $log->warning('wpmst_moderation_decision Moderation failed, mail ID not found');
+        }
+        header("HTTP/1.1 301 Moved Permanently");
+        header("Status: 301 Moved Permanently");
+        header("Location: " . plugins_url() . "/wp-mailster/view/subscription/subscribe.php?success=" . $successful);
+        header("Connection: close");
+        exit(0);
+    }
+    if(isset($_GET['confirm_unsubscribe']) && $_GET['confirm_unsubscribe'] == "indeed") {
+        $log->debug('indeed - unsubscribe: '.print_r($_REQUEST, true));
+        if( isset($_REQUEST['sm']) ) {
+            $unsubscribeMode = intval($_REQUEST['sm']);
+        } else {
+            $unsubscribeMode = 0;
+        }
+        if( isset($_REQUEST['sa']) ) {
+            $salt = intval($_REQUEST['sa']);
+        } else {
+            $salt = rand();
+        }
+        if( isset($_REQUEST['h']) ) {
+            $hash = sanitize_text_field($_REQUEST['h']);
+        } else {
+            $hash = "";
         }
 
-        if($doForward){
-            header("HTTP/1.1 301 Moved Permanently");
-            header("Status: 301 Moved Permanently");
-            header("Location: " . plugins_url() . "/wp-mailster/view/moderation/".$targetPage.".php?success=" . $successful);
-            header("Connection: close");
-            exit(0);
+        $defaultErrorMsg = "";
+        $notSubscribed = false;
+        $unsubscribeCompletedOk = false;
+        $unsubscribeFailed = false;
+        $unsubscribeFormNeeded = false;
+        $nonce = false;
+
+        if($unsubscribeMode == 0){
+            $log->debug('Default unsubscribe');
+            if( isset($_REQUEST['m']) ) {
+                $mailId = intval($_REQUEST['m']);
+            } else {
+                $mailId = 0;
+            }
+            if( isset($_REQUEST['ea']) ) {
+                $email = sanitize_text_field($_REQUEST['ea']);
+            } else {
+                $email = null;
+            }
+            $listId = $listUtils->getMailingListIdByMailId($mailId);
+            $hashOk = $hashUtils->checkUnsubscribeKeyOfMail($mailId, $salt, $hash);
+            if($listId){
+                $list = $listUtils->getMailingList($listId);
+                $listName = $list->name;
+            }else{
+                $listName = null;
+            }
+            if($hashOk){
+                $unsubscribeFormNeeded = true;
+            }else{
+                $unsubscribeFailed = true;
+            }
+
+            $_SESSION['nonce_mst_frontend_unsub_confirm'] =  wp_create_nonce( 'mst_frontend_unsub_confirm' );
+            $_SESSION['hashOk'] = $hashOk;
+            $_SESSION['listId'] = $listId;
+            $_SESSION['listName'] = $listName;
+            $_SESSION['email'] = $email;
+            $_SESSION['mailId'] = $mailId;
+            $_SESSION['salt'] = $salt;
+            $_SESSION['hash'] = $hash;
+            $_SESSION['query'] = get_site_url().'?confirm_unsubscribe=indeed2';
+
+        } elseif($unsubscribeMode == MstConsts::UNSUBSCRIBE_MODE_DOUBLE_OPT_IN) {
+            if( isset($_REQUEST['si']) ) {
+                $subscriptionId = intval($_REQUEST['si']);
+            } else {
+                $subscriptionId = 0;
+            }
+            $log->debug('Double Opt-In unsubscribe with subscriptionId: '.$subscriptionId);
+            $subscribeInfo = $subscribeUtils->getSubscribeInfo($subscriptionId);
+            if(!is_null($subscribeInfo)){
+                $log->debug('Found subscribe info: '.print_r($subscribeInfo, true));
+                $saltedKeyHash = $hashUtils->getUnsubscribeKey($salt, $subscribeInfo->hashkey);
+                $hashOk = ($saltedKeyHash==$hash);
+            }else{
+                $hashOk = false;
+                $notSubscribed = true;
+                $log->debug('Did NOT find subscribe info');
+            }
+
+            if($hashOk){
+                $log->debug('Hash OK');
+                $listId = $subscribeInfo->list_id;
+                $subscrUtils = MstFactory::getSubscribeUtils();
+                $isRecipient = $recips->isRecipient($listId, $subscribeInfo->email);
+                if($isRecipient){
+                    $log->debug($subscribeInfo->email.' is a recipient of list '.$listId);
+                    $success = $subscrUtils->unsubscribeUser($subscribeInfo->email, $listId);
+                    $tmpUser = $subscrUtils->getUserByEmail($subscribeInfo->email);
+                    $subscrUtils->sendWelcomeOrGoodbyeSubscriberMsg($tmpUser['name'], $subscribeInfo->email, $listId, MstConsts::SUB_TYPE_UNSUBSCRIBE);
+                    if($success){
+                        $log->debug('Unsubscribing successful');
+                        // ####### TRIGGER NEW EVENT #######
+                        $mstEvents = MstFactory::getEvents();
+                        $mstEvents->userUnsubscribedOnWebsite($subscribeInfo->email, $listId);
+                        // #################################
+                        $subscrUtils->deleteSubscriptionInfo($subscribeInfo->id);
+                        $unsubscribeCompletedOk = true;
+                    } else {
+                        $log->debug('Unsubscribing failed');
+                        $unsubscribeFailed = true;
+                    }
+                } else {
+                    $log->debug($subscribeInfo->email.' is NOT a recipient of list '.$listId);
+                    $notSubscribed = true;
+                }
+            } else {
+                $log->debug('Hash not ok');
+                $unsubscribeFailed = true;
+            }
         }
+
+
+        $query = array();
+        if($notSubscribed){
+            $query[] = 'ns=1';
+        }
+        if($unsubscribeCompletedOk){
+            $query[] = 'sc=1';
+        }
+        if($unsubscribeFailed){
+            $query[] = 'sf=1';
+        }
+        if($unsubscribeFormNeeded){
+            $query[] = 'uf=1';
+            if($email){
+                $query[] = 'ea='.$email;
+            }
+            $query[] = 'ln='.urlencode($listName);
+        }
+        $queryStr = implode('&', $query);
+
+        header("HTTP/1.1 301 Moved Permanently");
+        header("Status: 301 Moved Permanently");
+        header("Location: " . plugins_url() . "/wp-mailster/view/subscription/unsubscribe.php?" . $queryStr);
+        header("Connection: close");
+        exit(0);
+    }
+    if(isset($_GET['confirm_unsubscribe']) && $_GET['confirm_unsubscribe'] == "indeed2") {
+        $log->debug('indeed2 - unsubscribe');
+        $listId = intval($_SESSION['listId']);
+        $mailId = intval($_SESSION['mailId']);
+        $salt = intval($_SESSION['salt']);
+        $hashOk = (boolean)($_SESSION['hashOk']);
+        $nonceFromSession = $_SESSION['nonce_mst_frontend_unsub_confirm'];
+        $hash = sanitize_text_field($_SESSION['hash']);
+        $email = sanitize_text_field($_REQUEST['email']);
+        $log->debug('listId: '.$listId.', '.'mailId: '.$mailId.', '.'salt: '.$salt.', '.'hashOk: '.$hashOk.', '.'nonceFromSession: '.$nonceFromSession.', '.'hash: '.$hash.', '.'email: '.$email);
+
+        $hashOk = ($hashOk && $hashUtils->checkUnsubscribeKeyOfMail($mailId, $salt, $hash) && wp_verify_nonce($nonceFromSession, 'mst_frontend_unsub_confirm'));
+        $log->debug('hashOk after all checks: '.($hashOk ? 'yes':'no'));
+        $mList = $listUtils->getMailingList($listId);
+        $isRecipient = $recips->isRecipient($listId, $email);
+        $unsubscribeFailed = false;
+        $unsubscribeCompletedOk = false;
+        $doubleOptInConfirmSent = false;
+        $notSubscribed = false;
+        $message = null;
+
+        if($hashOk){
+            if($isRecipient){
+                if($mList->unsubscribe_mode != MstConsts::UNSUBSCRIBE_MODE_DOUBLE_OPT_IN){
+                    $log->debug('Double Opt-in unsubscribe mode not activated (frontend)');
+                    $success = $subscribeUtils->unsubscribeUser($email, $listId);
+                    $tmpUser = $subscribeUtils->getUserByEmail($email);
+                    $subscribeUtils->sendWelcomeOrGoodbyeSubscriberMsg($tmpUser['name'], $email, $listId, MstConsts::SUB_TYPE_UNSUBSCRIBE);
+                    if($success){
+                        $unsubscribeCompletedOk = true;
+                        $message = __('Successfully unsubscribed','wp-mailster');
+                    }else{
+                        $unsubscribeFailed = true;
+                        $message = __('Unsubscription failed','wp-mailster');
+                    }
+                }else{
+                    $log->debug('Double Opt-in unsubscribe mode (frontend)');
+                    $subscribeUtils->unsubscribeUserWithDoubleOptIn($email, $listId);
+                    $doubleOptInConfirmSent = true;
+                    $message = __('An email was sent to you in order to confirm that you wanted to unsubscribe. Please follow the instructions in the email.','wp-mailster');
+                }
+            }else{
+                $message = __('Email not subscribed','wp-mailster');
+                $unsubscribeFailed = true;
+            }
+        }else{
+            $message = __('Unsubscription failed','wp-mailster').' (Reason: invalid hash)';
+            $unsubscribeFailed = true;
+        }
+
+        $query = array();
+        if($unsubscribeCompletedOk){
+            $query[] = 'success=1';
+        }
+        if($unsubscribeFailed){
+            $query[] = 'success=0';
+        }
+        if($doubleOptInConfirmSent){
+            $query[] = 'success=1';
+            $query[] = 'dos=1';
+        }
+        $query[] = 'mes='.urlencode($message);
+
+        $queryStr = implode('&', $query);
+
+        header("HTTP/1.1 301 Moved Permanently");
+        header("Status: 301 Moved Permanently");
+        header("Location: " . plugins_url() . "/wp-mailster/view/subscription/unsubscribe2.php?" . $queryStr);
+        header("Connection: close");
+        exit(0);
+
+    }
+}
+
+// [frontend endpoint] moderation decision
+add_action( 'wp_loaded', 'wpmst_moderation_decision' );
+function wpmst_moderation_decision() {
+    if(isset($_GET['wpmst-moderate'])){  // only load stuff when needed
+        $log = MstFactory::getLogger();
+        $mailUtils = MstFactory::getMailUtils();
+        $listUtils = MstFactory::getMailingListUtils();
+        $hashUtils = MstFactory::getHashUtils();
+        $moderationUtils = MstFactory::getModerationUtils();
+    }else{
+        return; // nothing relevant follows below
+    }
+    if( isset($_REQUEST['m']) ) {
+        $mailId = intval($_REQUEST['m']);
+    } else {
+        $mailId = 0;
+    }
+    if( isset($_REQUEST['h']) ) {
+        $hash = sanitize_text_field($_REQUEST['h']);
+    } else {
+        $hash = null;
+    }
+    if( isset($_REQUEST['s']) ) {
+        $salt = intval($_REQUEST['s']);
+    } else {
+        $salt = null;
+    }
+    if($mailId <= 0 || is_null($hash) || is_null($salt)){
+        $log->info('wpmst_moderation_decision Invalid parameter: mailId: '.$mailId.', hash: '.$hash.', salt: '.$salt);
+        return; // nothing can be done
+    }
+    $mail = $mailUtils->getMail($mailId);
+
+    $res = null;
+    $doForward = false;
+    $successful = false;
+    $targetPage = 'approve'; // default
+
+    if($mail){
+        $doForward = true;
+        $listId = $mail->list_id;
+        $mList = $listUtils->getMailingList($listId);
+        $saltedKeyHash = $hashUtils->getModerationKey($salt, $mail->hashkey);
+        $hashOk = ($saltedKeyHash==$hash);
+        $_SESSION['wpmst_mod_decision_mail_id'] = $mailId;
+        $_SESSION['wpmst_mod_decision_hash'] = $hash;
+        $_SESSION['wpmst_mod_decision_salt'] = $salt;
+        $_SESSION['wpmst_mod_decision_list_id'] = $listId;
+        if($hashOk){
+            if(isset($_GET['wpmst-moderate']) && $_GET['wpmst-moderate'] == "approve"){
+                $targetPage = 'approve';
+                $log->debug('wpmst_moderation_decision - process approval for mail ID: '.$mailId);
+                $res = $moderationUtils->approveMail($mailId, true, $mail, $mList);
+                if($mList->mod_info_sender_approval && !$res->already_approved){
+                    $moderationUtils->notifySenderOfApprovedMail($mailId, $mail);
+                }
+                if($res->success){
+                    $log->debug('wpmst_moderation_decision Approval successful');
+                    $successful = true;
+                }else{
+                    $log->warning('wpmst_moderation_decision Approving failed for mail ID '.$mailId);
+                }
+            }elseif(isset($_GET['wpmst-moderate']) && $_GET['wpmst-moderate'] == "reject"){
+                $targetPage = 'reject';
+                $log->debug('wpmst_moderation_decision - process rejection for mail ID: '.$mailId);
+                $res = $moderationUtils->rejectMail($mailId, $mail);
+                if($res->success){
+                    $log->debug('wpmst_moderation_decision Rejection successful');
+                    $successful = true;
+                    if($mList->mod_info_sender_rejection && !$res->already_declined){
+                        $moderationUtils->notifySenderOfRejectedMail($mailId, $mail);
+                    }
+                }else{
+                    $log->warning('wpmst_moderation_decision Rejection failed for mail ID '.$mailId);
+                }
+            }
+        }else{
+            $log->warning('wpmst_moderation_decision Moderation failed, hash was not correct');
+        }
+        $_SESSION['wpmst_mod_decision_result_obj'] = $res;
+    }else{
+        $log->warning('wpmst_moderation_decision Moderation failed, mail ID not found');
     }
 
-	//ajax unsubscribe
-	add_action( 'wp_ajax_wpmst_unsubscribe', 'wpmst_unsubscribe_callback' );
-	add_action( 'wp_ajax_nopriv_wpmst_unsubscribe', 'wpmst_unsubscribe_callback' );
-	function wpmst_unsubscribe_callback() {
-		include_once(plugin_dir_path( __FILE__ ) . "view/unsubscribe.php");
-	}
-	//ajax subscribe
-	add_action( 'wp_ajax_wpmst_subscribe', 'wpmst_subscribe_callback' );
-	add_action( 'wp_ajax_nopriv_wpmst_subscribe', 'wpmst_subscribe_callback' );
-	function wpmst_subscribe_callback() {
-		include_once(plugin_dir_path( __FILE__ ) . "view/subscribe.php");
-	}
+    if($doForward){
+        header("HTTP/1.1 301 Moved Permanently");
+        header("Status: 301 Moved Permanently");
+        header("Location: " . plugins_url() . "/wp-mailster/view/moderation/".$targetPage.".php?success=" . $successful);
+        header("Connection: close");
+        exit(0);
+    }
+}
+
+//ajax unsubscribe
+add_action( 'wp_ajax_wpmst_unsubscribe', 'wpmst_unsubscribe_callback' );
+add_action( 'wp_ajax_nopriv_wpmst_unsubscribe', 'wpmst_unsubscribe_callback' );
+function wpmst_unsubscribe_callback() {
+    include_once(plugin_dir_path( __FILE__ ) . "view/unsubscribe.php");
+}
+//ajax subscribe
+add_action( 'wp_ajax_wpmst_subscribe', 'wpmst_subscribe_callback' );
+add_action( 'wp_ajax_nopriv_wpmst_subscribe', 'wpmst_subscribe_callback' );
+function wpmst_subscribe_callback() {
+    include_once(plugin_dir_path( __FILE__ ) . "view/subscribe.php");
+}

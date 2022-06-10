@@ -483,7 +483,7 @@ class MstDBUtils
 		}
 
 		if($cEmailCollation !== $mEmailCollation){
-			$log->error('checkAndFixDBCollations() Collation not okay: '.$wpdb->prefix.'users->email('.$cEmailCollation.') VS '.$wpdb->prefix.'mailster_users->email('.$mEmailCollation.')', $logTypeNr);
+			$log->error('checkAndFixDBCollations() Collation not okay: '.$wpdb->base_prefix.'users->email('.$cEmailCollation.') VS '.$wpdb->prefix.'mailster_users->email('.$mEmailCollation.')', $logTypeNr);
 			$chgCollationRes = $dbUtils->alterCollation($wpdb->prefix . 'mailster_users', 'email', $cEmailCollation);
 			if($chgCollationRes >= 0){
 				$log->info('checkAndFixDBCollations() Changed '.$wpdb->prefix.'mailster_users->email collation to WP core collation: '.$cEmailCollation, $logTypeNr);
@@ -498,7 +498,7 @@ class MstDBUtils
 			$res[] = 0;
 		}
 		if($cNameCollation !== $mNameCollation){
-			$log->error('checkAndFixDBCollations() Collation not okay: '.$wpdb->prefix.'users->name('.$cNameCollation.') VS '.$wpdb->prefix.'mailster_users->name('.$mNameCollation.')', $logTypeNr);
+			$log->error('checkAndFixDBCollations() Collation not okay: '.$wpdb->base_prefix.'users->name('.$cNameCollation.') VS '.$wpdb->prefix.'mailster_users->name('.$mNameCollation.')', $logTypeNr);
 			$chgCollationRes = $dbUtils->alterCollation($wpdb->prefix . 'mailster_users', 'name', $cNameCollation);
 			if($chgCollationRes >= 0){
 				$log->info('checkAndFixDBCollations() Changed '.$wpdb->prefix.'mailster_users->name collation to WP core collation: '.$cNameCollation, $logTypeNr);
@@ -513,7 +513,7 @@ class MstDBUtils
 			$res[] = 0;
 		}
         if($cUserNameCollation !== $mNotesCollation){
-            $log->error('checkAndFixDBCollations() Collation not okay: '.$wpdb->prefix.'users->display_name('.$cUserNameCollation.') VS '.$wpdb->prefix.'mailster_users->notes('.$mNotesCollation.')', $logTypeNr);
+            $log->error('checkAndFixDBCollations() Collation not okay: '.$wpdb->base_prefix.'users->display_name('.$cUserNameCollation.') VS '.$wpdb->prefix.'mailster_users->notes('.$mNotesCollation.')', $logTypeNr);
             $chgCollationRes = $dbUtils->alterCollation($wpdb->prefix . 'mailster_users', 'notes', $cUserNameCollation);
             if($chgCollationRes >= 0){
                 $log->info('checkAndFixDBCollations() Changed '.$wpdb->prefix.'mailster_users->notes collation to WP core collation: '.$cUserNameCollation, $logTypeNr);

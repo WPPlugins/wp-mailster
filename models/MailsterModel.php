@@ -123,11 +123,15 @@ class MailsterModel
 				$this->setId($wpdb->insert_id);
 			} else {
 				$result = false;
+                MstFactory::getLogger()->error('MailsterModel->saveData, action: '.$action.', options: '.print_r($options, true));
+                MstFactory::getLogger()->error('MailsterModel->saveData wpdb last error: '.$wpdb->last_error.', last query: '.print_r($wpdb->last_query, true));
 			}
 		} else if ( $action == 'edit' ) { //editing an existing item
 			$result = $wpdb->update( $this->getTable(), $options, array( 'id' => $this->_id ) ); 
 			if( false === $result ) {
-				// do nothing, this is surely an error
+                // do nothing, this is surely an error
+                MstFactory::getLogger()->error('MailsterModel->saveData, action: '.$action.', options: '.print_r($options, true));
+                MstFactory::getLogger()->error('MailsterModel->saveData wpdb last error: '.$wpdb->last_error.', last query: '.print_r($wpdb->last_query, true));
 			} else { //even if result = 0
 				$result = true;
 			}

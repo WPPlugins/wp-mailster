@@ -402,7 +402,12 @@ class MstMailQueue
 		$blockedMail = $blocked ? MstConsts::MAIL_FLAG_BLOCKED_BLOCKED : MstConsts::MAIL_FLAG_BLOCKED_NOT_BLOCKED;
 		$blockedMail = $filtered ? MstConsts::MAIL_FLAG_BLOCKED_FILTERED : $blockedMail;
 		$bouncedMail = $bounced ? MstConsts::MAIL_FLAG_BOUNCED_BOUNCED : MstConsts::MAIL_FLAG_BOUNCED_NOT_BOUNCED;
-        $moderatedMail = $moderated ? MstConsts::MAIL_FLAG_MODERATED_IN_MODERATION : MstConsts::MAIL_FLAG_MODERATED_NOT_MODERATED;
+		if($blocked || $filtered || $bounced){
+		    // blocked/filtered/bounced emails will not be moderated
+		    $moderatedMail = MstConsts::MAIL_FLAG_MODERATED_NOT_MODERATED;
+        }else{
+            $moderatedMail = $moderated ? MstConsts::MAIL_FLAG_MODERATED_IN_MODERATION : MstConsts::MAIL_FLAG_MODERATED_NOT_MODERATED;
+        }
 
 		global $wpdb;
 		$query = ' INSERT'

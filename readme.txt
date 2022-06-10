@@ -1,8 +1,8 @@
 === WP Mailster ===
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, group communication, mailman alternative, group email
-Tested up to: 5.9
-Stable tag: 1.7.1.0
+Tested up to: 6.0
+Stable tag: 1.8.0.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,7 +35,7 @@ Features include:
 * subject prefixes
 * many [more features](https://wpmailster.com/feature-comparison/?utm_source=wordpress.org&utm_medium=referral&utm_campaign=WPMST&utm_content=plugin+repo+description)
 
-> <strong>Note</strong>: This version of WP Mailster is FREE and limited in terms of number of lists and subscribers per list. Additional features such as captcha protection, double opt-in, email filtering, configurable event notifications, and many others are available in the <Strong>[premium editions]https://wpmailster.com/pricing/?utm_source=wordpress.org&utm_medium=referral&utm_campaign=WPMST&utm_content=plugin+repo+description)</strong>.
+> <strong>Note</strong>: This version of WP Mailster is FREE and limited in terms of number of lists and subscribers per list. Additional features such as captcha protection, double opt-in, email filtering, configurable event notifications, and many others are available in the <strong>[premium editions](https://wpmailster.com/pricing/?utm_source=wordpress.org&utm_medium=referral&utm_campaign=WPMST&utm_content=plugin+repo+description)</strong>.
 >
 
 == Frequently Asked Questions ==
@@ -67,6 +67,15 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 10. Add members to your list (both WP users and users outside of WP are possible)
 
 == Changelog ==
+
+= 1.8.0 =
+*Release Date - June 10th, 2022*
+
+*   [Feature] Introduce subscribe and unsubscribe shortcodes ([mst_subscribe] and [mst_unsubscribe])
+*   [Improvement] UI optimization: full width for emails/lists/users/groups/servers/... table views
+*   [Bug Fix] Fix for moderation mode: bounced/blocked/filtered emails will not produce a moderation request
+*   [Bug Fix] Fix handling of certain binary attachments
+*   [Bug Fix] Fix database issues (db maintenance) on WP multisite installations
 
 = 1.7.1 =
 *Release Date - February 1st, 2022*
@@ -471,6 +480,9 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 
 
 == Upgrade Notice ==
+= 1.8.0 =
+Subscribe/unsubscribe shortcodes, UI optimizations, bug fixes (moderation mode, binary attachments, WP multisite installs)
+
 = 1.7.1 =
 CSV export includes user notes, increase plugin stability, fix CSV import, user interface improvements
 
@@ -485,6 +497,3 @@ Fix spelling mistakes, fix PHP warnings, turn off opportunistic STARTTLS for ima
 
 = 1.6.20 =
 Catch digest sending problems, fix PHP warnings
-
-= 1.6.19 =
-Protection against CSRF attacks, fix for multiple identical named attachments, do not queue an email multiple times when approved multiple times, PHP8 compatibility improvements

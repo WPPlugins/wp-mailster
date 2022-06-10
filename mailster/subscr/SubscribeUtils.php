@@ -719,14 +719,14 @@ class MstSubscribeUtils
     {
         $listCount = count($lists);
         if($listCount > 0){
-            $html = '<select name="' . MstConsts::SUBSCR_ID_FIELD . '">';
+            $html = '<select name="' . MstConsts::SUBSCR_ID_FIELD . '" class="wpmst-list-select">';
             for($i=0; $i < $listCount; $i++)
             {
                 $html = $html . '<option value="' . $lists[$i]->id . '">' . $lists[$i]->name . '</option>';
             }
             $html = $html . '</select>';
         }else{
-            $html = '<select name="' . MstConsts::SUBSCR_ID_FIELD . '">';
+            $html = '<select name="' . MstConsts::SUBSCR_ID_FIELD . '" class="wpmst-list-select">';
             $html = $html . '<option value="0">' . __( ' - No mailing list - ', 'wp-mailster' )  . '</option>';
             $html = $html . '</select>';
         }

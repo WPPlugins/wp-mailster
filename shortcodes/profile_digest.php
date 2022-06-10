@@ -1,5 +1,24 @@
 <?php
-	if(isset($_GET['listID'])) {
+/**
+ * @copyright (C) 2016 - 2022 Holger Brandt IT Solutions
+ * @license GNU/GPL, see license.txt
+ * WP Mailster is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License 2
+ * as published by the Free Software Foundation.
+ *
+ * WP Mailster is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with WP Mailster; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA
+ * or see http://www.gnu.org/licenses/.
+ */
+
+
+if(isset($_GET['listID'])) {
 		$listId = intval($_GET['listID']);
 	} else {
 		$listId = 0;

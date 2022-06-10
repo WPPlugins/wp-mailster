@@ -1,17 +1,36 @@
 <?php
-	if ( preg_match( '#' . basename( __FILE__ ) . '#', $_SERVER['PHP_SELF'] ) ) {
+/**
+ * @copyright (C) 2016 - 2022 Holger Brandt IT Solutions
+ * @license GNU/GPL, see license.txt
+ * WP Mailster is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License 2
+ * as published by the Free Software Foundation.
+ *
+ * WP Mailster is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with WP Mailster; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA
+ * or see http://www.gnu.org/licenses/.
+ */
+
+
+if ( preg_match( '#' . basename( __FILE__ ) . '#', $_SERVER['PHP_SELF'] ) ) {
 		die( 'These are not the droids you are looking for.' );
 	}
 
 	class mst_frontend_mailing_list extends wpmst_mailster {
-        public static function mst_shortcode_not_available_mst_mailing_lists( $atts, $content = "" ) {
+        public static function mst_shortcode_not_available_mst_mailing_lists($atts = array(), $content = null) {
             return sprintf(__( "Shortcode %s not available in product edition %s", 'wp-mailster' ), '[mst_mailing_lists]', MstFactory::getV()->getProductName());
         }
-        public static function mst_shortcode_not_available_mst_emails( $atts, $content = "" ) {
+        public static function mst_shortcode_not_available_mst_emails($atts = array(), $content = null) {
             return sprintf(__( "Shortcode %s not available in product edition %s", 'wp-mailster' ), '[mst_emails]', MstFactory::getV()->getProductName());
         }
 
-		public static function mst_mailing_lists_frontend( $atts, $content = "" ) {
+		public static function mst_mailing_lists_frontend($atts = array(), $content = null) {
             if ( is_admin()){
                 return;
             }
@@ -168,7 +187,7 @@
 			return ob_get_clean();
 		}
 
-		public static function mst_emails_frontend( $atts, $content = "" ) {
+		public static function mst_emails_frontend($atts = array(), $content = null) {
             if ( is_admin()){
                 return;
             }
@@ -211,7 +230,7 @@
 			}
 		}
 
-		public static function mst_profile() {
+		public static function mst_profile($atts = array(), $content = null) {
             if ( is_admin()){
                 return;
             }

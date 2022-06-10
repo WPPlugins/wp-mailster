@@ -532,9 +532,14 @@ class MstMailingListMailbox
 			$threadUtils->updateThreadId($mail->id, $threadId);
 		}
 
-		if($mail->needsModeration){
-			$moderationUtils = MstFactory::getModerationUtils();
-			$moderationUtils->sendRequestForModeration($mail->id);
+		if($mail->needsModeration) {
+			if (($mail->isBouncedMail == false) && ($mail->hasUnauthSender == false) && ($mail->isFilteredMail == false)) {
+				$log->debug('Email ID '.$mail->id.' requires moderation, send request for moderation');
+				$moderationUtils = MstFactory::getModerationUtils();
+				$moderationUtils->sendRequestForModeration($mail->id);
+			}else{
+				$log->debug('Email ID '.$mail->id.': skip moderation, because is a bounced/blocked/filtered email');
+			}
 		}
 
 		if ($insertId > 0) {
@@ -780,7 +785,16 @@ class MstMailingListMailbox
 						$attachPart = imap_fetchbody($this->mBox, $nr, $partstring);
 						if(($subtype != "PLAIN") && ($subtype != "CALENDAR") && ($encoding != 0) && ($encoding != 1)){	// encoding 0 und 1 hier? Oder lieber mit subtypes arbeiten?
 							$log->debug('Binary attachment, encoding: ' . $encoding, MstConsts::LOGENTRY_MAIL_RETRIEVE);
-							$attachPart = base64_decode($attachPart);
+							if($encoding == 3){ // BASE64 encoding
+								$log->debug('Do base64 decoding', MstConsts::LOGENTRY_MAIL_RETRIEVE);
+								$attachPart = base64_decode($attachPart);
+							}elseif($encoding == 4){ // QUOTED-PRINTABLE encoding
+								$log->debug('Do quoted-printable decoding', MstConsts::LOGENTRY_MAIL_RETRIEVE);
+								$attachPart = quoted_printable_decode($attachPart);
+							}else{
+								$log->warning('Binary attachment with unknown encoding: ' . $encoding, MstConsts::LOGENTRY_MAIL_RETRIEVE);
+							}
+							$log->debug('Attachment after binary decoding: '.$attachPart);
 							
 							$doPdfWorkaround = true;
 							if($doPdfWorkaround){
