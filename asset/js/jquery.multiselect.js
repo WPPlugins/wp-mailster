@@ -38,7 +38,7 @@ if (typeof jQuery === 'undefined') {
          *
          *  @class Multiselect
          *  @constructor
-        **/
+         **/
         function Multiselect( $select, settings ) {
             var id = $select.prop('id');
             this.$left = $select;
@@ -159,9 +159,9 @@ if (typeof jQuery === 'undefined') {
                 // Attach event to left filter
                 if (self.options.search && self.options.search.$left) {
                     self.options.search.$left.on('keyup', function(e) {
-                        if (self.callbacks.fireSearch(e.target.value)) {
-                            var $toShow = self.$left.find('option:search("' + e.target.value + '")').mShow();
-                            var $toHide = self.$left.find('option:not(:search("' + e.target.value + '"))').mHide();
+                        if (self.callbacks.fireSearch(this.value)) {
+                            var $toShow = self.$left.find('option:search("' + this.value + '")').mShow();
+                            var $toHide = self.$left.find('option:not(:search("' + this.value + '"))').mHide();
                             var $grpHide = self.$left.find('option').closest('optgroup').mHide();
                             var $grpShow = self.$left.find('option:not(.hidden)').parent('optgroup').mShow();
                         } else {
@@ -173,9 +173,9 @@ if (typeof jQuery === 'undefined') {
                 // Attach event to right filter
                 if (self.options.search && self.options.search.$right) {
                     self.options.search.$right.on('keyup', function(e) {
-                        if (self.callbacks.fireSearch(e.target.value)) {
-                            var $toShow = self.$right.find('option:search("' + e.target.value + '")').mShow();
-                            var $toHide = self.$right.find('option:not(:search("' + e.target.value + '"))').mHide();
+                        if (self.callbacks.fireSearch(this.value)) {
+                            var $toShow = self.$right.find('option:search("' + this.value + '")').mShow();
+                            var $toHide = self.$right.find('option:not(:search("' + this.value + '"))').mHide();
                             var $grpHide = self.$right.find('option').closest('optgroup').mHide();
                             var $grpShow = self.$right.find('option:not(.hidden)').parent('optgroup').mShow();
                         } else {
@@ -367,14 +367,14 @@ if (typeof jQuery === 'undefined') {
             moveToRight: function( $options, event, silent, skipStack ) {
                 var self = this;
 
-                if ( typeof self.callbacks.moveToRight == 'function' ) {
-                    return self.callbacks.moveToRight( self, $options, event, silent, skipStack );
-                }
-
                 if ( typeof self.callbacks.beforeMoveToRight == 'function' && !silent ) {
                     if ( !self.callbacks.beforeMoveToRight( self.$left, self.$right, $options ) ) {
                         return false;
                     }
+                }
+
+                if ( typeof self.callbacks.moveToRight == 'function' ) {
+                    self.callbacks.moveToRight( self, $options, event, silent, skipStack );
                 }
 
                 self.moveFromAtoB(self.$left, self.$right, $options, event, silent, skipStack);
@@ -458,7 +458,7 @@ if (typeof jQuery === 'undefined') {
                             if (self.options.ignoreDisabled) {
                                 disabledSelector = ':not(:disabled)';
                             }
-                            
+
                             $destinationGroup.move($option.find('option' + disabledSelector));
                         } else {
                             $destinationGroup.move($option);
@@ -552,7 +552,7 @@ if (typeof jQuery === 'undefined') {
              *  @method startUp
              *  @attribute $left jQuery object
              *  @attribute $right jQuery object
-            **/
+             **/
             startUp: function( $left, $right ) {
                 $right.find('option').each(function(index, rightOption) {
                     if ($(rightOption).parent().prop('tagName') == 'OPTGROUP') {
@@ -590,7 +590,7 @@ if (typeof jQuery === 'undefined') {
              *
              *  @default true
              *  @return {boolean}
-            **/
+             **/
             beforeMoveToRight: function($left, $right, $options) { return true; },
 
             /*  will be executed each time after moving option[s] to right
@@ -615,7 +615,7 @@ if (typeof jQuery === 'undefined') {
              *
              *  @default true
              *  @return {boolean}
-            **/
+             **/
             beforeMoveToLeft: function($left, $right, $options) { return true; },
 
             /*  will be executed each time after moving option[s] to left
@@ -638,7 +638,7 @@ if (typeof jQuery === 'undefined') {
              *
              *  @default true
              *  @return {boolean}
-            **/
+             **/
             beforeMoveUp: function($options) { return true; },
 
             /*  will be executed each time after moving option[s] up
@@ -661,7 +661,7 @@ if (typeof jQuery === 'undefined') {
              *
              *  @default true
              *  @return {boolean}
-            **/
+             **/
             beforeMoveDown: function($options) { return true; },
 
             /*  will be executed each time after moving option[s] down
@@ -680,7 +680,7 @@ if (typeof jQuery === 'undefined') {
              *  @attribute b HTML option
              *
              *  @return 1/-1
-            **/
+             **/
             sort: function(a, b) {
                 if (a.innerHTML == 'NA') {
                     return 1;
@@ -706,7 +706,7 @@ if (typeof jQuery === 'undefined') {
 
     var ua = window.navigator.userAgent;
     var isIE = (ua.indexOf("MSIE ") + ua.indexOf("Trident/") + ua.indexOf("Edge/")) > -3;
-    var isSafari = ua.toLowerCase().indexOf("safari") > -1;
+    var isSafari = ua.toLowerCase().indexOf("safari") > -1 && ua.toLowerCase().indexOf("chrome") == -1;
     var isFirefox = ua.toLowerCase().indexOf("firefox") > -1;
 
     $.fn.multiselect = function( options ) {

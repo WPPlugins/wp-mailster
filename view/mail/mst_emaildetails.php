@@ -19,12 +19,9 @@ if ( ! $sid ) {
 		$sid = intval($_POST['sid']);
 	}
 }
-$Email = null;
+$Email = MstFactory::getMailModel();
 if($sid) {
-	$Email = MstFactory::getMailModel();
 	$Email->setId($sid);
-} else {
-	$Email = MstFactory::getMailModel();
 }
 $data = $Email->getFormData();
 
@@ -285,7 +282,7 @@ if($data){
 								foreach($sendreport AS $event){
 									?>
 									<tr>
-										<td width="130px"><?php echo $dateUtils->formatDate($event->event_time); ?></td>
+										<td width="130px" title="<?php esc_attr_e($event->event_time); ?>"><?php esc_html_e($dateUtils->formatDateAsConfigured($event->event_time)); ?></td>
 										<td width="20px"><img src="<?php echo $event->imgPath; ?>" /></td>
 										<td width="200px"><?php echo $event->name; ?></td>
 										<td width="450px"><?php echo $event->desc; ?></td>

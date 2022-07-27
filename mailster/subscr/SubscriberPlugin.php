@@ -111,6 +111,7 @@ class MstSubscriberPlugin
 			$name = "";
 		}
 
+        $list = null;
         if($allLists){
             $log->debug('getSubscriberHtml: All lists');
             $lists = $subscrUtils->getMailingLists2RegisterAt(!$subscrUtils->isUserLoggedIn(), true);
@@ -121,7 +122,6 @@ class MstSubscriberPlugin
             $log->debug('getSubscriberHtml: Dropdown: '.$dropDown);
         }else{
             $log->debug('getSubscriberHtml: Single list');
-            $list = null;
             if($listIdSpecified){
                 $list = $listUtils->getMailingList($listId);
             }else if($listNameSpecified){

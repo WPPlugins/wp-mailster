@@ -5,12 +5,12 @@
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
 	 * as published by the Free Software Foundation.
-	 * 
+	 *
 	 * WP Mailster is distributed in the hope that it will be useful,
 	 * but WITHOUT ANY WARRANTY; without even the implied warranty of
 	 * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 	 * GNU General Public License for more details.
-	 * 
+	 *
 	 * You should have received a copy of the GNU General Public License
 	 * along with WP Mailster; if not, write to the Free Software
 	 * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA
@@ -22,8 +22,8 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 }
 
 class MstSendEvent
-{		
-	
+{
+
 	public static function newQueueMail($mailId, $recipCount, $emailSize){
 		self::storeEvent($mailId, MstConsts::SEND_EVENT_NEW_QUEUE_MAIL, null, $recipCount, $emailSize, null, null, null);
 	}
@@ -66,7 +66,7 @@ class MstSendEvent
     public static function newModeratedMail($mailId){
         self::storeEvent($mailId, MstConsts::SEND_EVENT_MODERATION_STARTED, null, null, null, null, null, null);
     }
-	
+
 	private static function storeEvent($mailId, $eventId, $recips, $int1, $int2, $int3, $int4, $msg){
 		$log = MstFactory::getLogger();
         $eventStr = self::getEventName($eventId);
@@ -79,25 +79,25 @@ class MstSendEvent
         $log->debug('storeEvent: Got mail info for mail '.$mailId);
 		$mList	= $listUtils->getMailingList($mail->list_id);
         $log->debug('storeEvent: Got list info for list '.$mail->list_id);
-		
+
 		if($mList->save_send_reports <= 0){
 			$log->debug('storeEvent: Do not need to store send report event, is turned off for list');
 			return false; // do not save send report
 		}
-		
+
 		if($mail->has_send_report <= 0){
 			$log->debug('storeEvent: Updating has send report flag of email ' . $mailId);
 			self::setHasSendReportFlag($mailId, true); // set flag that we have a send report for this email
 		}
-		
+
 		global $wpdb;
-				
+
 		if(!is_null($recips) && is_array($recips)){
 			$recips = $mstUtils->jsonEncode($recips);
 		}
         $log->debug('storeEvent: Encoded recipients');
 
-		$recips = is_null($recips) ? 'NULL' : '\'' . $recips . '\'';
+        $recips = is_null($recips) ? 'NULL' : '\'' . str_replace("'", "\'", $recips) . '\'';
 		$msg 	= is_null($msg) ? 'NULL' : '\'' . $msg . '\'';
 		$int1 	= is_null($int1) ? -1 : $int1;
 		$int2 	= is_null($int2) ? -1 : $int2;
@@ -140,10 +140,10 @@ class MstSendEvent
 		}else{
 			$log->debug('storeEvent: Successfully stored send event: ' . $eventStr);
 		}
-				
+
 		return $result;
 	}
-	
+
 	public static function getEventName($eventId){
 		$eventStr = '';
 		switch($eventId){
@@ -195,7 +195,7 @@ class MstSendEvent
 		}
 		return $eventStr;
 	}
-	
+
 	public static function getEventExtraInformation(&$entry){
 		$log = MstFactory::getLogger();
 		$eventImg = '/../asset/images/';
@@ -215,7 +215,7 @@ class MstSendEvent
 			$entry->recips->bccStr = $mailUtils->getRecipInfoStr($entry->recips->bcc, false, false, "\r\n");
 		}
 	}
-	
+
 	public static function getEventDescription($event){
 		$mstApp = MstFactory::getApplication();
 		$eventDesc = '';
@@ -229,12 +229,11 @@ class MstSendEvent
 				$eventDesc = sprintf(__( 'New mailing list email to %d recipients (size: %d kByte)' , 'wp-mailster'), $int1, $int2 );
 				break;
 			case MstConsts::SEND_EVENT_SENDING_RUN_STARTED:
+            case MstConsts::SEND_EVENT_SENDING_RUN_STOPPED:
 				$triggerType = $mstApp->getTriggerSourceName($int1);
 				$eventDesc = sprintf(__( 'Sending run triggered by %s (Session ID: %d)' , 'wp-mailster'), $triggerType, $int2 );
 				break;
 			case MstConsts::SEND_EVENT_MAIL_PREPARED:
-				$eventDesc = sprintf(__( 'Email has %d remaining recipients and %d send errors yet.' , 'wp-mailster'), $int1, $int2 );
-				break;
 			case MstConsts::SEND_EVENT_MAIL_PREPARED_FOR_RECIPS:
 				$eventDesc = sprintf(__( 'Email has %d remaining recipients and %d send errors yet.' , 'wp-mailster'), $int1, $int2 );
 				break;
@@ -252,10 +251,6 @@ class MstSendEvent
 				break;
 			case MstConsts::SEND_EVENT_SENDING_FINISHED:
 				$eventDesc = sprintf(__( 'Successfully completed sending/forwarding process (%d send errors while sending)' , 'wp-mailster'), $int1 );
-				break;
-			case MstConsts::SEND_EVENT_SENDING_RUN_STOPPED:
-				$triggerType = $mstApp->getTriggerSourceName($int1);
-				$eventDesc = sprintf(__( 'Sending run triggered by %s (Session ID: %d)' , 'wp-mailster'), $triggerType, $int2 );
 				break;
 			case MstConsts::SEND_EVENT_MAIL_RESEND:
 				$user = get_user_by( "ID", $int4 );
@@ -283,6 +278,7 @@ class MstSendEvent
 		$eventImg = '/../asset/images/';
 		switch($eventId){
 			case MstConsts::SEND_EVENT_NEW_QUEUE_MAIL:
+            case MstConsts::SEND_EVENT_MODERATION_STARTED:
 				$eventImg .= '16-send-event-new-queue-mail.png';
 				break;
 			case MstConsts::SEND_EVENT_SENDING_RUN_STARTED:
@@ -295,6 +291,7 @@ class MstSendEvent
 				$eventImg .= '16-send-event-recips-prepared.png';
 				break;
 			case MstConsts::SEND_EVENT_MAIL_SEND_OK:
+            case MstConsts::SEND_EVENT_MODERATION_APPROVAL:
 				$eventImg .= '16-send-event-send-ok.png';
 				break;
 			case MstConsts::SEND_EVENT_MAIL_SEND_ERROR:
@@ -304,6 +301,7 @@ class MstSendEvent
 				$eventImg .= '16-send-event-recip-queue-removal.png';
 				break;
 			case MstConsts::SEND_EVENT_SENDING_ABORTED:
+            case MstConsts::SEND_EVENT_MODERATION_REJECTION:
 				$eventImg .= '16-send-event-send-aborted.png';
 				break;
 			case MstConsts::SEND_EVENT_SENDING_FINISHED:
@@ -315,22 +313,13 @@ class MstSendEvent
 			case MstConsts::SEND_EVENT_MAIL_RESEND:
 				$eventImg .= '16-send-event-resend.png';
 				break;
-            case MstConsts::SEND_EVENT_MODERATION_APPROVAL:
-                $eventImg .= '16-send-event-send-ok.png';
-                break;
-            case MstConsts::SEND_EVENT_MODERATION_REJECTION:
-                $eventImg .= '16-send-event-send-aborted.png';
-                break;
-            case MstConsts::SEND_EVENT_MODERATION_STARTED:
-                $eventImg .= '16-send-event-new-queue-mail.png';
-                break;
 			default:
 				$eventImg .= '';
 			break;
 		}
 		return plugins_url( $eventImg, dirname(__FILE__) );
 	}
-	
+
 	public static function getSendEventsForMail($mailId, $limit=0){
 		global $wpdb;
 		$query = 	'SELECT * '
@@ -349,7 +338,7 @@ class MstSendEvent
 		}
 		return $sendEvents;
 	}
-	
+
 	public static function getMailsWithSendReportOlderThan($listId, $ageInDays){
 		global $wpdb;
 		$query = ' SELECT mail_id'
@@ -381,7 +370,7 @@ class MstSendEvent
         return true;
 
     }
-	
+
 	public static function deleteSendReportOfMail($mailId){
         $log = MstFactory::getLogger();
 		global $wpdb;
@@ -396,14 +385,14 @@ class MstSendEvent
         }
 		return $result;
 	}
-	
+
 	public static function setHasSendReportFlag($mailId, $hasSendReport){
 		$log = MstFactory::getLogger();
 		$has_send_report = $hasSendReport ? '1' : '0';
 		$log->debug('Updating mail ' . $mailId . ': ' . ($hasSendReport ? 'has send report' : 'does not have send report'));
-		
+
 		// Update Mail
-		//$query = 'UPDATE ' . $wpdb->prefix . 'mailster_mails SET has_send_report = \'' . $has_send_report . '\' WHERE id=\'' . $mailId . '\'';		
+		//$query = 'UPDATE ' . $wpdb->prefix . 'mailster_mails SET has_send_report = \'' . $has_send_report . '\' WHERE id=\'' . $mailId . '\'';
 		global $wpdb;
 		$errorMsg = '';
         try {
@@ -423,5 +412,5 @@ class MstSendEvent
             $log->error('Updating of send report flag failed, ' . $errorMsg);
         }
 	}
-		
+
 }

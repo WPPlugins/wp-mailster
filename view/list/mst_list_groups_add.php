@@ -131,7 +131,7 @@ $listData = $list->getData();
                                         ?><option value="<?php echo $listGroup->id; ?>"><?php echo $listGroup->name; ?></option><?php } ?>
                                     <?php
                                     } else { ?>
-                                        <option><?php echo _e("No groups found", 'wp-mailster'); ?></option><?php
+                                        <option><?php esc_html_e("No groups found", 'wp-mailster'); ?></option><?php
                                     } ?>
                                 </select>
                             </div>

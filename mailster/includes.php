@@ -33,4 +33,4 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
     // Version Management
     require_once($inclPath.'app/VersionMgmt.php');
 	
-?>
+

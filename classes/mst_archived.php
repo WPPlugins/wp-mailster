@@ -268,6 +268,18 @@ class Mst_archived extends WP_List_Table {
 		}
 	}
 
+	function column_receive_timestamp($item){
+	    /** MstDateUtils $dateUtils */
+	    $dateUtils = MstFactory::getDateUtils();
+        return $dateUtils->formatDateAsConfigured($item['receive_timestamp']);
+    }
+
+    function column_fwd_completed_timestamp($item){
+        /** MstDateUtils $dateUtils */
+        $dateUtils = MstFactory::getDateUtils();
+        return $dateUtils->formatDateAsConfigured($item['fwd_completed_timestamp']);
+    }
+
 	/**
 	 *  Associative array of columns
 	 *

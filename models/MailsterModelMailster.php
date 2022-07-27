@@ -217,4 +217,4 @@ require_once plugin_dir_path( __FILE__ )."../mailster/app/PluginUtils.php";
 
 		
 	}//Class end
-?>
+

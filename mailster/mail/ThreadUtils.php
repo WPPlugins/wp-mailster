@@ -30,6 +30,7 @@ class MstThreadUtils
 		$references = $mail->references_to;
 		$origReferences = $mail->references_to_orig;
 		$allReferences = '';
+        $threadId = false;
 		$foundThread = false;
 		
 		if(!is_null($origReferences) && (strlen(trim($origReferences))>0)){
@@ -124,6 +125,8 @@ class MstThreadUtils
         	);
         } catch (Exception $e) {
             $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $log->error('Updating of references failed, ' . $errorMsg);
+            return false;
         }
 		if(!$result){
 			$log->error('Updating of references failed, ' . $errorMsg);
@@ -207,10 +210,9 @@ class MstThreadUtils
         } catch (Exception $e) {
             $error = true;
             $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $log->error('Search for similar subject failed, '.$errorMsg);
+            return null;
         }
-		if($error){
-			$log->error('Search for similar subject failed, '.$errorMsg);
-		}
 		return $res;		
 	}
 	
@@ -272,11 +274,10 @@ class MstThreadUtils
         } catch (Exception $e) {
             $error = true;
             $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $log->error('Search for message id failed, '.$errorMsg);
+            return false;
         }
-		if($error){
-			$log->error('Search for message id failed, '.$errorMsg);
-		}
-		if($res && !is_null($res)){
+		if($res){
 			$log->debug('Found mail with message ID from in-reply-to, has mail id: ' . $res->id);
 			return $res;
 		}else{
@@ -303,11 +304,10 @@ class MstThreadUtils
         } catch (Exception $e) {
             $error = true;
             $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $log->error('Search for same in-reply-to failed, '.$errorMsg);
+            return false;
         }
-		if($error){
-			$log->error('Search for same in-reply-to failed, '.$errorMsg);
-		}
-		if($res && !is_null($res)){
+		if($res){
 			$log->debug('Found mail with same in-reply-to, has mail id: ' . $res->id);
 			return $res;
 		}else{
@@ -337,11 +337,10 @@ class MstThreadUtils
             } catch (Exception $e) {
                 $error = true;
                 $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                $log->error('Search for same in-reply-to failed, '.$errorMsg);
+                return false;
             }
-			if($error){
-				$log->error('Search for same in-reply-to failed, '.$errorMsg);
-			}
-			if($res && !is_null($res)){
+			if($res){
 				$log->debug('Found mail with reference to ' . $refs[$i] . ': mail id ' . $res->id);
 				return $res;
 			}
@@ -582,6 +581,7 @@ class MstThreadUtils
 		$log = MstFactory::getLogger();
 		$log->debug('Removing mailster message references...');
 		$foundMailsterThreadReference = false;
+        $mstRef = null;
 		
 		if(strlen($references) > 0){
 			$refArr = explode(' ', $references);

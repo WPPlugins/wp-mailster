@@ -30,31 +30,32 @@ $User = null;
 if($sid) {
     $userWasAlreadyExisting = true;
 	$User = new MailsterModelUser($sid, $is_core_user);
+    $log->debug('mst_users_add Already existing user (user_id: '.$sid.', core: '.$is_core_user.'): '.print_r($User, true));
 } else {
     $userWasAlreadyExisting = false;
 	$User = new MailsterModelUser();
+    $log->debug('mst_users_add New user');
 }
 
 $messages = array();
 
-$log->debug('mst_users_add POST: '.print_r($_POST, true));
-if( isset( $_POST['user_action'] ) ) { //if form is submitted	
+if( isset( $_POST['user_action'] ) ) { //if form is submitted
+    $log->debug('mst_users_add POST: '.print_r($_POST, true));
 	if ( isset( $_POST['add_user'] ) ) {
         $nonce = sanitize_text_field( $_REQUEST['_wpnonce'] );
         if ( ! wp_verify_nonce( $nonce, 'mst_users_add' ) ) {
             $log->warning('mst_users_add CSRF stop!');
             die( 'Stop CSRF!' );
         }
-	    //$log->debug('mst_users_add User (user_id: '.$sid.', core: '.$is_core_user.'): '.print_r($User, true));
 		if( $_POST['sid'] ) {
 			$user_options['id'] = intval($_POST['sid']);
 		}
         $success = false;
 		if ( ! $is_core_user ) { //save user data only for Mailster users
-            //$log->debug('mst_users_add Mailster user save: '.print_r($_POST, true));
-			$user_options['name'] = sanitize_text_field($_POST['user_name']);
+			$user_options['name'] = sanitize_text_field(stripslashes($_POST['user_name']));
 			$user_options['email'] = sanitize_email($_POST['email']);
-			$user_options['notes'] = sanitize_text_field($_POST['notes']);
+			$user_options['notes'] = sanitize_text_field(stripslashes($_POST['notes']));
+            $log->debug('mst_users_add Mailster user save sanitized: '.print_r($user_options, true));
 			$success = $User->saveData($user_options, sanitize_text_field($_POST['add_user']));
 			$sid = $User->getId();
 		}

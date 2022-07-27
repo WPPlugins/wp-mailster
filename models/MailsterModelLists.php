@@ -130,7 +130,7 @@ class MailsterModelLists extends MailsterModel
 	function publish($cid = array(), $publish = 1)
 	{
 
-		$userid = (int)get_current_user_id();
+		$userid = get_current_user_id();
 
 		if (count( $cid ))
 		{

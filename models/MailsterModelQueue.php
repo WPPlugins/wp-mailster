@@ -165,4 +165,3 @@ class MailsterModelQueue extends MailsterModel
 		return true;
 	}
 }//Class end
-?>

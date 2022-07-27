@@ -484,4 +484,4 @@ class MailsterModelMails extends MailsterModel
 		return true;
 	}
 }//Class end
-?>
+

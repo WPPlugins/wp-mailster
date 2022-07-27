@@ -140,4 +140,4 @@ class MailsterModelMail extends MailsterModel
 		return $wpdb->insert_id;
 	}
 }//Class end
-?>
+

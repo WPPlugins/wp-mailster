@@ -64,14 +64,13 @@
                 $userObj = $userModel->getUserData($recip->user_id, $recip->is_core_user);
                 $recip->notes = property_exists($userObj, 'description') ? $userObj->description : '';
             }
+            $third = $recip->notes;
 			if(strtolower($dataorder) == 'name_del_email'){
 				$first = $recip->name;
 				$second = $recip->email;
-				$third = $recip->notes;
 			}else{
 				$first = $recip->email;
 				$second = $recip->name;
-                $third = $recip->notes;
 			}
 			$orderedRecips[] = array($first, $second, $third);
 		}

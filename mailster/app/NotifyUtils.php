@@ -197,6 +197,8 @@
                     	);
                 } catch (Exception $e) {
                     $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                    $log->error('Updating of notification failed, errorMsg: ' . $errorMsg.', query was: '.$query);
+                    return false;
                 }
 				
 				if($result === false){

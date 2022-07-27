@@ -125,7 +125,6 @@ class MailsterModelGroupusers extends MailsterModel
 		$query = 'SELECT g.*'
 			. ' FROM ' . $wpdb->prefix . 'mailster_groups g '
 			. ' WHERE g.id=\'' . $this->_groupID . '\'';
-		;
 		return $query;
 	}
 

@@ -144,7 +144,8 @@ class MstMailSender
 		
 		$maxSendAttempts 	= $mList->max_send_attempts > 0 ? $mList->max_send_attempts : 3;
 		$nrBCC 				= $mList->bcc_count > 0 ? $mList->bcc_count : 10;
-				
+
+		$nrRecipients = 1;
 		if($mList->addressing_mode == MstConsts::ADDRESSING_MODE_TO){
 			$log->debug('Not using BCC or CC, send one mail to one recipient at a time', MstConsts::LOGENTRY_MAIL_SEND);
 			$nrRecipients = 1;
@@ -362,7 +363,7 @@ class MstMailSender
 			$log->debug('writeSendStatistics -> new Day ('.$lastDayMailSentIn.' VS '.$currDay.')');
 			$nrOfMailsSentInLastHour = 0;
 			$nrOfMailsSentInLastDay = 0;
-		}elseif($lastHourMailSentIn !== $currHour){
+		}elseif($lastHourMailSentIn !== intval($currHour)){
 			$log->debug('writeSendStatistics -> new Hour ('.$lastHourMailSentIn.' VS '.$currHour.')');
 			$nrOfMailsSentInLastHour = 0;
 		}
@@ -676,13 +677,13 @@ class MstMailSender
 					if($mailSizeInKBytes >= 1024){ // larger than 1 MB
 						$mailSizeInMegaBytes = floor($mailSizeInKBytes/1024);
 						$log->debug('Mail "'.$mail->subject.'" attachment '.$newFilename.' has a size of '.$mailSizeInMegaBytes.' MB!', MstConsts::LOGENTRY_MAIL_SEND);
-						if($mailSizeInKBytes >= 3){ // larger than 3 MB
+						if($mailSizeInMegaBytes >= 3){ // larger than 3 MB
 							$log->info('Mail " attachment '.$newFilename.' has a size of '.$mailSizeInMegaBytes.' MB!', MstConsts::LOGENTRY_MAIL_SEND);
 						}
-						if($mailSizeInKBytes >= 10){ // larger than 10 MB
+						if($mailSizeInMegaBytes >= 10){ // larger than 10 MB
 							$log->warning('Mail "'.$mail->subject.' attachment '.$newFilename.' has a size of '.$mailSizeInMegaBytes.' MB!', MstConsts::LOGENTRY_MAIL_SEND);
 						}
-						if($mailSizeInKBytes >= 20){ // larger than 20 MB
+						if($mailSizeInMegaBytes >= 20){ // larger than 20 MB
 							$log->error('Mail "'.$mail->subject.' attachment '.$newFilename.' has a size of '.$mailSizeInMegaBytes.' MB!', MstConsts::LOGENTRY_MAIL_SEND);
 						}
 					}else{
@@ -853,4 +854,4 @@ class MstMailSender
 	}
 	
 }
-?>
+

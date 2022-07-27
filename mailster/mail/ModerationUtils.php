@@ -245,17 +245,18 @@ class MstModerationUtils
                 ),
                 array("%d")
             );
+            if($result === false){
+                $log->error('updateModerationStatus: Updating of moderation status failed, last error: ' . $wpdb->last_error);
+                return false;
+            }else{
+                $log->debug('updateModerationStatus: Successfully updated moderation status of mail ID ' . $mailId);
+                return true;
+            }
         } catch (Exception $e) {
             $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $log->error('updateModerationStatus: exception: ' . $errorMsg);
         }
-
-        if($result === false){
-            $log->error('updateModerationStatus: Updating of moderation status failed, ' . $errorMsg);
-            return false;
-        }else{
-            $log->debug('updateModerationStatus: Successfully updated moderation status of mail ID ' . $mailId);
-            return true;
-        }
+        return false;
     }
 
     public static function notifySenderOfModerationOfMail($mailId, $mail = null, $mList = null){

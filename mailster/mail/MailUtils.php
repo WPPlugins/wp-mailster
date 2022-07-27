@@ -745,6 +745,8 @@ class MstMailUtils
 			}
         }
 	    $atDate = $dateUtils->formatDateAsConfigured($mail->receive_timestamp);
+        $log->debug('replaceWildcards receive_timestamp: '.$mail->receive_timestamp .' -> formatDateAsConfigured: '.$atDate);
+
 		$atList = $mList->name;
 		$atSite = get_bloginfo('name');
 		$atPostEmail = $mList->list_mail;
@@ -759,7 +761,7 @@ class MstMailUtils
             $atOrigCC = nl2br($atOrigCC);
         }
 
-        $log->debug('orig_to_recips: '.$mail->orig_to_recips.', orig_cc_recips: '.$mail->orig_cc_recips.', $atOrigTO: '.$atOrigTO.', atOrigCC: '.$atOrigCC);
+        $log->debug('replaceWildcards orig_to_recips: '.$mail->orig_to_recips.', orig_cc_recips: '.$mail->orig_cc_recips.', $atOrigTO: '.$atOrigTO.', atOrigCC: '.$atOrigCC);
 
         $txt_email = MstConsts::TEXT_VARIABLES_EMAIL;
 		$txt_name = MstConsts::TEXT_VARIABLES_NAME;

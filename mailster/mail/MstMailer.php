@@ -99,16 +99,20 @@ class MstMailer extends PHPMailer
 	 */
 	public function Send()
 	{
-		$result = parent::send();
-		if ($result == false)
-		{
-            $log = MstFactory::getLogger();
-            $errorInfo = $this->ErrorInfo;
-            if($log){
-                $log->error('MstMailer->send() '.$errorInfo);
+        $result = false;
+	    try {
+            $result = parent::send();
+            if ($result == false){
+                $log = MstFactory::getLogger();
+                $errorInfo = $this->ErrorInfo;
+                if($log){
+                    $log->error('MstMailer->send() '.$errorInfo);
+                }
+                throw new RuntimeException(sprintf('%s::Send failed: "%s".', get_class($this), $errorInfo));
             }
-			throw new RuntimeException(sprintf('%s::Send failed: "%s".', get_class($this), $errorInfo));
-		}
+        }catch(Exception $e){
+	        throw new RuntimeException(sprintf('%s::Send failed: "%s".', get_class($this), $e->getMessage()));
+        }
 
 		return $result;
 	}
@@ -252,34 +256,30 @@ class MstMailer extends PHPMailer
 	 */
 	public function setSender($from)
 	{
-		if (is_array($from))
-		{
-			// If $from is an array we assume it has an address and a name
-			if (isset($from[2]))
-			{
-				// If it is an array with entries, use them
-				$this->setFrom($this->cleanLine($from[0]), $this->cleanLine($from[1]), (bool) $from[2]);
-			}
-			else
-			{
-				$this->setFrom($this->cleanLine($from[0]), $this->cleanLine($from[1]));
-			}
-		}
-		elseif (is_string($from))
-		{
-			// If it is a string we assume it is just the address
-			$this->setFrom($this->cleanLine($from));
-		}
-		else
-		{
-			// If it is neither, we log a message and throw an exception
-            $exceptionMsg = sprintf('Invalid email Sender: %s, Sender(%s)', $from);
-            $log = MstFactory::getLogger();
-            if($log){
-                $log->error('MstMailer->setSender() '.$exceptionMsg);
+	    try {
+            if (is_array($from)) {
+                // If $from is an array we assume it has an address and a name
+                if (isset($from[2])) {
+                    // If it is an array with entries, use them
+                    $this->setFrom($this->cleanLine($from[0]), $this->cleanLine($from[1]), (bool)$from[2]);
+                } else {
+                    $this->setFrom($this->cleanLine($from[0]), $this->cleanLine($from[1]));
+                }
+            } elseif (is_string($from)) {
+                // If it is a string we assume it is just the address
+                $this->setFrom($this->cleanLine($from));
+            } else {
+                // If it is neither, we log a message and throw an exception
+                $exceptionMsg = sprintf('Invalid email Sender: %s, Sender(%s)', $from);
+                $log = MstFactory::getLogger();
+                if ($log) {
+                    $log->error('MstMailer->setSender() ' . $exceptionMsg);
+                }
+                throw new UnexpectedValueException($exceptionMsg);
             }
-			throw new UnexpectedValueException($exceptionMsg);
-		}
+        }catch(Exception $e){
+            throw new UnexpectedValueException($e->getMessage());
+        }
 
 		return $this;
 	}

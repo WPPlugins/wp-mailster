@@ -195,7 +195,6 @@ class Mst_users extends WP_List_Table {
 
 		if ( ! $item[ 'is_core_user' ] ) {
 			$title = sprintf( '<a href="?page=%s&amp;subpage=%s&amp;sid=%s&amp;_wpnonce=%s"><strong>' . $username . '</strong></a>', sanitize_text_field( $_REQUEST['page'] ), "edit", absint( $item['id'] ), $edit_nonce );
-
 			$actions = array(
 				'edit' => sprintf( 
 					'<a href="?page=%s&amp;subpage=%s&amp;sid=%s&amp;_wpnonce=%s">%s</a>',
@@ -214,7 +213,6 @@ class Mst_users extends WP_List_Table {
 					__("Delete", 'wp-mailster')
 				)
             );
-			return $title . $this->row_actions( $actions );
 		} else {
 			$title = sprintf( '<a href="?page=mst_users_add&amp;user_action=edit&amp;sid=%s&amp;core=%d&amp;_wpnonce=%s"><strong>' . $item["name"] . '</strong></a>', absint( $item['id'] ), 1, $edit_nonce );
 			$actions = array(
@@ -227,8 +225,8 @@ class Mst_users extends WP_List_Table {
 					__("Edit", 'wp-mailster')
 				)
             );
-			return $title . $this->row_actions( $actions );
 		}
+        return $title . $this->row_actions( $actions );
 	}
 
 	/**

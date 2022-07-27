@@ -381,12 +381,15 @@ class MstMailingListMailbox
 			if($mailSizeInKBytes >= 1024){ // larger than 1 MB
 				$mailSizeInMegaBytes = floor($mailSizeInKBytes/1024);
 				$log->debug('Mail "'.$mail->subject.'" has a size of '.$mailSizeInMegaBytes.' MB!');
-				if($mailSizeInKBytes >= 3){ // larger than 3 MB
+				if($mailSizeInMegaBytes >= 3){ // larger than 3 MB
 					$log->info('Mail "'.$mail->subject.'" has a size of '.$mailSizeInMegaBytes.' MB!');
 				}
-				if($mailSizeInKBytes >= 10){ // larger than 10 MB
+				if($mailSizeInMegaBytes >= 10){ // larger than 10 MB
 					$log->warning('Mail "'.$mail->subject.'" has a size of '.$mailSizeInMegaBytes.' MB!');
 				}
+                if($mailSizeInMegaBytes >= 20){ // larger than 20 MB
+                    $log->error('Mail "'.$mail->subject.'" has a size of '.$mailSizeInMegaBytes.' MB!');
+                }
 			}else{
 				$log->debug('Mail "'.$mail->subject.'" is small with a size of '.$mailSizeInKBytes.' kBytes');
 			}
@@ -737,6 +740,7 @@ class MstMailingListMailbox
 					$subtype = null;
 					$encoding = null;
 					$type = null;
+					$typeStr = null;
 				}
 
 				if (($subtype == "PLAIN") && ($disposition != "ATTACHMENT")) { // Part is Message
@@ -987,4 +991,4 @@ class MstMailingListMailbox
     }
 
 }
-?>
+

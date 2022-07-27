@@ -32,11 +32,18 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 	    public static function log($msg, $level='INFO', $typeNr=0)
 	    {
 
-            if((array_key_exists('action', $_POST) && $_POST['action'] == 'heartbeat') && $level == self::DEBUG){
-                return; // do not log anything DEBUG during heartbeat requests!
-            }
-			if(array_key_exists('REQUEST_URI', $_SERVER) && (strpos($_SERVER['REQUEST_URI'], 'wp-json/wp/v2') !== false) && $level == self::DEBUG){
-				return true; // do not log anything DEBUG during REST API requests!
+			$isHeartbeatRequest = false;
+			$isRestUrlPath = false;
+			if(array_key_exists('action', $_POST)){
+				$isHeartbeatRequest = ($_POST['action'] === 'heartbeat');
+			}
+			if(array_key_exists('REQUEST_URI', $_SERVER)) {
+				$restUrlPath = trim(parse_url(home_url('/wp-json/'), PHP_URL_PATH), '/');
+				$requestUrl = trim($_SERVER['REQUEST_URI'], '/');
+				$isRestUrlPath = (strpos($requestUrl, $restUrlPath) === 0);
+			}
+			if($isHeartbeatRequest && ($level == self::DEBUG)){
+				return true; // do not log anything DEBUG during heartbeat requests
 			}
 
 	    	$logFileName = WP_PLUGIN_DIR."/wp-mailster/log/mailster.log.php";
@@ -47,7 +54,7 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
                 return false;
             }
 
-	    	$isInstallEntry = ($typeNr == MstConsts::LOGENTRY_INSTALLER) ? true : false;
+	    	$isInstallEntry = ($typeNr == MstConsts::LOGENTRY_INSTALLER);
 	    	
 	    	global $mailster_install_running;
 			$isInstallEntry = ($isInstallEntry || ($mailster_install_running == 1));
@@ -68,37 +75,47 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 
                 if( self::loggingPossible() || self::isLoggingForced() ){
                     $logFile = fopen($logFileName, "a");
-                    $msg = date("Y-m-d H:i:s") . ' ' . $level . ' ' . $msg;
-                    fwrite($logFile, $msg . "\n"); //write to the file
+                	if($logFile) {
+						$msg = date("Y-m-d H:i:s") . ' ' . $level . ' ' . $msg;
+						if(fwrite($logFile, $msg . "\n") !== false){ //write to the file
+							return true;
+						}
+					}
                 }
 
 	    	}
+	    	return false;
 	    }
 	    
 	    public static function installLog($msg, $level='INFO'){
             $installLogFile = self::getInstallLogFile();
 	    	if( self::loggingPossible($installLogFile, false) ){
                 $logFile = fopen($installLogFile, "a");
-                $msg = date("Y-m-d H:i:s") . ' ' . $level . ' ' . $msg;
-                fwrite($logFile, $msg . "\n"); //write to the file
+				if($logFile) {
+					$msg = date("Y-m-d H:i:s") . ' ' . $level . ' ' . $msg;
+					if(fwrite($logFile, $msg . "\n") !== false){ //write to the file
+						return true;
+					}
+				}
 	    	}
+			return false;
 	    }
 	    
 	    public static function warning($msg, $typeNr=0)
 	    {
-	        self::log($msg, self::WARNING, $typeNr);
+	        return self::log($msg, self::WARNING, $typeNr);
 	    }
 	    public static function error($msg, $typeNr=0)
 	    {
-	        self::log($msg, self::ERROR, $typeNr);
+	        return self::log($msg, self::ERROR, $typeNr);
 	    }
 	    public static function debug($msg, $typeNr=0)
 	    {
-	        self::log($msg, self::DEBUG, $typeNr);
+	        return self::log($msg, self::DEBUG, $typeNr);
 	    }
 	    public static function info($msg, $typeNr=0)
 	    {
-	        self::log($msg, self::INFO, $typeNr);
+	        return self::log($msg, self::INFO, $typeNr);
 	    }
 	    
 	    public static function getLoggingLevel($entryType){
@@ -202,6 +219,11 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
             
 			return $fileUtils->fileWritable($logFileName, $logPath, $takeFileNameAsPath);
 		}
+
+		public static function testLoggingWorked(){
+			// do this with the highest level so that it goes through if logging is active and possible at all
+	    	return self::error(('testLoggingWorked -> '.rand(1, 100)));
+		}
 	    
 	    public static function isLoggingForced(){
 			$mstConf = MstFactory::getConfig();
@@ -254,20 +276,24 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 
             if (!file_exists($logFile)){
                 $logFileHandler = fopen($logFile, "w");
-                if ( !fwrite($logFileHandler, $head . "\n") ) {
-                    throw new RuntimeException('Cannot write to log file '.$logFile);
-                }
-                fclose($logFileHandler);
+                if($logFileHandler){
+					if (fwrite($logFileHandler, $head . "\n") === false) {
+						throw new RuntimeException('Cannot write to log file ' . $logFile);
+					}
+					fclose($logFileHandler);
+				}
             }
 
             if (!file_exists($installLogFile)){
                 $logFileHandler = fopen($installLogFile, "w");
-                if ( !fwrite($logFileHandler, $head . "\n") ) {
-                    throw new RuntimeException('Cannot write to log file '.$installLogFile);
-                }
-                fclose($logFileHandler);
+                if($logFileHandler){
+					if (fwrite($logFileHandler, $head . "\n") === false) {
+						throw new RuntimeException('Cannot write to log file ' . $installLogFile);
+					}
+					fclose($logFileHandler);
+				}
             }
 		}
 	    
 	}
-?>
+

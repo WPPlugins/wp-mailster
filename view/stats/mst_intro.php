@@ -31,12 +31,12 @@ global $wp_version;
                     <img src="<?php echo $mstImgPath.$imageName; ?>" alt="<?php _e( 'WP Mailster Logo', 'wp-mailster' ); ?>" id="mainLogo"/>
                     <br/>
                     <?php $documentationLink = 'https://wpmailster.com/documentation?utm_source=wpmst&utm_medium=doc&utm_campaign=wpmst-intro'; ?>
-                    <a href="<?php echo $documentationLink; ?>" target="_blank" /><?php _e("Show Documentation", 'wp-mailster'); ?></a>
+                    <a href="<?php echo $documentationLink; ?>" target="_blank" ><?php _e("Show Documentation", 'wp-mailster'); ?></a>
                     <br/><br/>
                     <?php
                     if(MstFactory::getV()->upgradePossible()){
                     $upgradeLink = MstFactory::getV()->getUpgradeLink(); ?>
-                    <a href="<?php echo $upgradeLink; ?>" target="_blank" /><?php echo sprintf(__("Upgrade to %s", 'wp-mailster'), MstFactory::getV()->getUpgradeOption()); ?></a>
+                    <a href="<?php echo $upgradeLink; ?>" target="_blank" ><?php echo sprintf(__("Upgrade to %s", 'wp-mailster'), MstFactory::getV()->getUpgradeOption()); ?></a>
                     <?php } ?>
                 </div>
                 <div class="statistic-left">
@@ -109,7 +109,7 @@ global $wp_version;
 						<div class="listTitle">
 
 							<h4>
-								<a href="#" class="activeToggler" id="activeToggler<?php echo $list->id; ?>" title="<?php echo ($list->active == '1' ? _e("Currently active, click to deactivate", 'wp-mailster') : _e("Curretnly inactive, click to activate", 'wp-mailster')); ?>">
+								<a href="#" class="activeToggler" id="activeToggler<?php echo $list->id; ?>" title="<?php echo ($list->active == '1' ? esc_attr__("Currently active, click to deactivate", 'wp-mailster') : esc_attr__("Curretnly inactive, click to activate", 'wp-mailster')); ?>">
 									<?php echo ($list->active == '1' ? $active : $inactive); ?>
 								</a>
 								<?php echo $list->name; ?>
@@ -156,7 +156,7 @@ global $wp_version;
                 <br/>
                 <?php $showSystemDiagnosis = '?page=wpmst_mailster_intro&subpage=diagnosis&nocochk=1'; ?>
                 <span><?php  echo MstFactory::getV()->getProductName(true); ?></span><br/>
-                <a href="<?php echo $showSystemDiagnosis; ?>" /><?php _e("Show System Diagnosis", 'wp-mailster'); ?></a>
+                <a href="<?php echo $showSystemDiagnosis; ?>" ><?php _e("Show System Diagnosis", 'wp-mailster'); ?></a>
                 </div>
             <div class="statistic-right">
                 <br/>

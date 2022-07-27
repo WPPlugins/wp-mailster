@@ -379,8 +379,8 @@ jQuery(document).ready(function() {
 	jQuery(document).ready(function($) {
 		$('#multiselect').multiselect({
 			search: {
-				left: '<div class="ms2side__header"><input type="text" name="q" class="form-control" placeholder="Search..." /></div>',
-				right: '<div class="ms2side__header"><input type="text" name="q" class="form-control" placeholder="Search..." /></div>'
+				left: '<input type="text" name="q" class="form-control mst-multiselect-search" placeholder="Search..." />',
+				right: '<input type="text" name="q" class="form-control mst-multiselect-search" placeholder="Search..." />',
 			},
 			fireSearch: function(value) {
 				return value.length > 1;

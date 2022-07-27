@@ -154,13 +154,13 @@ class MstMailQueue
 
         try {
             $result = $wpdb->query( $query );
+            if(!$result){
+                $log->error('Resetting of mail status failed');
+            }
         } catch (Exception $e) {
             $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $log->error('Resetting of mail status failed, exception: '.$e->getMessage());
         }
-
-		if(!$result){
-			$log->error('Resetting of mail status failed');
-		}
 	}
 	
 	public static function enqueueMail($mail, $mList){	
@@ -376,16 +376,18 @@ class MstMailQueue
 				. ' )';
         $log->debug('enqueueDigestMail() query: '.$query);
 		$errorMsg = '';
+        $result = false;
         try {
         	$result = $wpdb->query( $query );
         } catch (Exception $e) {
             $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $log->error('enqueueDigestMail exception: '.$errorMsg);
         }
 		$newId = $wpdb->insert_id;
 		if($newId < 1){
-			$log->error('enqueueDigestMail: Inserting of digest queue mail failed (db err: '.$wpdb->last_error .') ' . $errorMsg . ', query was: '.$query);
+			$log->error('enqueueDigestMail Inserting of digest queue mail failed (db err: '.$wpdb->last_error .') ' . $errorMsg . ', query was: '.$query);
 		}else{
-			$log->debug('enqueueDigestMail: Successfully saved digest queue entry');
+			$log->debug('enqueueDigestMail Successfully saved digest queue entry');
 		}
 		return $result;
 			
@@ -460,6 +462,7 @@ class MstMailQueue
 
         $mstDB = MstFactory::getDB();
 
+        $result = false;
         try {
         	$result = $mstDB->query($query, true);
             if( $result === false ) {
@@ -754,6 +757,7 @@ class MstMailQueue
 		$listUtils = MstFactory::getMailingListUtils();
 		$listId = $listUtils->getMailingListIdByMailId($mailId);
 		$mList = $listUtils->getMailingList($listId);
+        $query = null;
 		if($mList->archive_mode == MstConsts::ARCHIVE_MODE_ALL){
 			$log->debug('Set mail as sent, keep content for archive');
 			$query = 'UPDATE ' . $wpdb->prefix . 'mailster_mails'
@@ -772,9 +776,14 @@ class MstMailQueue
 					. ' no_content = \'1\''
 					. ' WHERE id = \'' . $mailId . '\'';	
 		}
-		
-		$affRows = $wpdb->get_results( $query );
-		return $affRows;	
+
+		if($query) {
+            $affRows = $wpdb->get_results($query);
+            $log->debug('sendingComplete affRows: '.$affRows);
+            return $affRows;
+        }
+        $log->debug('sendingComplete no query executed, archive mode: '.$mList->archive_mode);
+		return 0;
 	}
 	
 	public static function getPendingMails() {

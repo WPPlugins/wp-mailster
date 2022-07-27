@@ -198,4 +198,3 @@ class MailsterModelUserGroups extends MailsterModel
 		return true;
 	}
 }//Class end
-?>

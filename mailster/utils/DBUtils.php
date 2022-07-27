@@ -87,16 +87,15 @@ class MstDBUtils
 		global $wpdb;
 		$query = 'SHOW FULL COLUMNS FROM ' . $tableName . ' WHERE 1=1';
 
+        $array = $wpdb->get_results($query, ARRAY_A);
 		if(is_null($field)){
-			$array = $wpdb->get_results($query, ARRAY_A);
 			foreach($array as $key=>$column){
 				$collation = $column['Collation'];
 				if(!is_null($collation) && (strlen($collation) > 0) ){
 					return $collation;
 				}
 			}
-		}else{		
-			$array = $wpdb->get_results($query, ARRAY_A);
+		}else{
 			foreach($array as $resultfield) {
 				if( $resultfield['Field'] == $field) {
 					return $resultfield['Collation'];
@@ -110,6 +109,7 @@ class MstDBUtils
 		$log = MstFactory::getLogger();
 		global $wpdb;
 		$colExists = false;
+        $definition = null;
 		$colData = self::getTableColumns($tableName);
 		foreach ($colData as $valCol) {
 			if ($valCol->Field == $field) {
@@ -133,17 +133,21 @@ class MstDBUtils
 				break;
 			}
 		}		
-		if ($colExists) {			
+		if ($colExists && $definition) {
 			$query =  'ALTER TABLE ' . $tableName . ' CHANGE ' . $field . ' '. $field .' ' . $definition .' COLLATE ' .$newCollation;
 			$errorMsg = '';
+            $result = false;
             try {
                 $result = $wpdb->query( $query );
             } catch (Exception $e) {
                 $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                 $log->error('Error while changing collation from ' . $field . ' to ' . $newCollation . ' in ' . $tableName . ', Message: ' . $errorMsg);
+                $log->error('Query was: '.$query);
+                return -1;
             }
 			if (!$result){
 				$log->error('Could not change collation from ' . $field . ' to ' . $newCollation . ' in ' . $tableName . ', Message: ' . $errorMsg);
+                $log->error('Query was: '.$query);
 				return -1;
 			}	
 			$log->info('Changed collation of ' . $field . ' to ' . $newCollation . ' in ' . $tableName );
@@ -159,7 +163,7 @@ class MstDBUtils
 		$result = $wpdb->query(
 			$wpdb->prepare( "SELECT * FROM information_schema.COLUMNS WHERE TABLE_NAME = %s AND COLUMN_NAME = %s", $tblName, $col )
 		);
-		if($result !== false ) {
+		if($result !== false && $result !== 0) {
 			$colExists = true;
 		}
 		return $colExists;
@@ -170,7 +174,7 @@ class MstDBUtils
 		$tblName = $wpdb->prefix.$tblName;
 		$query = 'SHOW TABLES LIKE \''.$tblName.'\'';
 		$results = $wpdb->query( $query );
-		if( $results !== false ) {
+		if( $results !== false && $results !== 0) {
 			return true;
 		} else {
 			return false;
@@ -186,9 +190,14 @@ class MstDBUtils
             $result = $wpdb->query( $query );
         } catch (Exception $e) {
             $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
-            $log->error('deleteCol for table '.$tblName.' and col '.$col.': '.$errorMsg);
+            $log->error('failed: deleteCol for table '.$tblName.' and col '.$col.': '.$errorMsg);
+            $log->error('Query was: '.$query);
+            return false;
         }
 		if (!$result){
+		    $errorMsg = $wpdb->last_error;
+            $log->error('failed: deleteCol for table '.$tblName.' and col '.$col.': '.$errorMsg);
+            $log->error('Query was: '.$query);
 			return false;
 		}		
 		return true;
@@ -221,12 +230,17 @@ class MstDBUtils
             $result = $wpdb->get_var( $query );
         } catch (Exception $e) {
             $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
-            $log->error('getTableRowCount for table '.$tblName.': '.$errorMsg);
+            $log->error('failed: getTableRowCount for table '.$tblName.': '.$errorMsg);
+            $log->error('Query was: '.$query);
+            return -1;
         }
-		if (!$result){
+		if (is_null($result)){
+            $errorMsg = $wpdb->last_error;
+            $log->error('failed: getTableRowCount for table '.$tblName.': '.$errorMsg);
+            $log->error('Query was: '.$query);
 			return -1;
 		}
-		return $result;
+        return intval($result);
 	}
 	
 	public static function alterDefaultValue($table, $col, $newDefault){
@@ -248,7 +262,7 @@ class MstDBUtils
 			}
 		}
 				
-		if ($colExists && $defaultNeedsAltering) {	
+		if ($colExists && $defaultNeedsAltering) {
 			$query =  $wpdb->prepare( 
 				'ALTER TABLE %s ALTER %s SET DEFAULT %s',
 				$table,
@@ -261,9 +275,15 @@ class MstDBUtils
                 $result = $wpdb->query( $query );
             } catch (Exception $e) {
                 $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                $log->error('Error while altering default of ' . $col . ' of table ' . $table . ' to: ' . $newDefault);
+                $log->error('Exception: '.$e->getMessage());
+                $log->error('Query was: '.$query);
+                return -1;
             }
 			if (!$result){
-				$log->error('Error while altering default of ' . $col . ' of table ' . $table . ' to: ' . $newDefault);
+			    $errorMsg = $wpdb->last_error;
+				$log->error('Error while altering default of ' . $col . ' of table ' . $table . ' to: ' . $newDefault.', error: '.$errorMsg);
+                $log->error('Query was: '.$query);
 				return -1;
 			}	
 			$log->info('Cannot alter default value -> column'  .  $col . ' is not in ' . $table);
@@ -295,9 +315,13 @@ class MstDBUtils
             } catch (Exception $e) {
                 $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                 $log->error('Error while adding ' . $col . ' to ' . $table . ', Message: ' . $errorMsg);
+                $log->error('Query was: '.$query);
+                return -1;
             }
 			if(!$result){
+			    $errorMsg = $wpdb->last_error;
 				$log->error('Could not add column ' . $col . ' to ' . $table . ', Message: ' . $errorMsg.', query was: '.$query);
+                $log->error('Query was: '.$query);
 				return -1;
 			}	
 			$log->info('Added ' . $col . ' to ' . $table);
@@ -312,7 +336,8 @@ class MstDBUtils
 		global $wpdb;
 		$colExists 	= false;
 		$colTypeDifferent = false;
-		$colData = self::getTableColumns($table);		
+		$colData = self::getTableColumns($table);
+		$earlierDefinition = null;
 		foreach ($colData as $valCol) {
 			if ($valCol->Field == $col) {
 				$colExists = true;
@@ -330,6 +355,7 @@ class MstDBUtils
 						$defaultVal = ' ';
 					}
 				}
+                $earlierDefinition = trim(strtolower($valCol->Type));
                 if(trim(strtolower($valCol->Type)) !== (trim(strtolower($newDefinition)))){
                     $log->info('changeColType() Difference between ' . trim(strtolower($valCol->Type)) . ' and ' . trim(strtolower($newDefinition)) . ' in ' . $table .', recheck with null value' );
                     if(trim(strtolower($valCol->Type.' '.$nullVal)) !== (trim(strtolower($newDefinition)))){
@@ -355,7 +381,7 @@ class MstDBUtils
                     $log->error('changeColType() query was: '.$query);
 					return -1;
 				}	
-				$log->info('Modified ' . $col . ' to ' . $newDefinition . ' (previously: ' .  $valCol->Type . ') in ' . $table );
+				$log->info('Modified ' . $col . ' to ' . $newDefinition . ' (previously: ' .  $earlierDefinition . ') in ' . $table );
 				return 1;
 			}
 			$log->info('' . $col . ' type is already ' . $newDefinition  . ', no need to modify');
@@ -370,7 +396,8 @@ class MstDBUtils
 		$log = MstFactory::getLogger();
 		global $wpdb;
 		$colExists 	= false;
-		$colData = self::getTableColumns($table);		
+        $definition = false;
+		$colData = self::getTableColumns($table);
 		foreach ($colData as $valCol) {
 			if ($valCol->Field == $oldName) {
 				$colExists = true;
@@ -392,9 +419,9 @@ class MstDBUtils
 				break;
 			}
 		}		
-		if ($colExists) {
-			$query =  $wpdb->prepare( 
-				'ALTER TABLE %s CHANGE %s %s %s',
+		if ($colExists && $definition) {
+			$query =  $wpdb->prepare(
+                'ALTER TABLE %1s CHANGE %1s %1s %1s',
 				$table,
 				$oldName,
 				$newName,
@@ -405,9 +432,14 @@ class MstDBUtils
                 $result = $wpdb->query( $query );
             } catch (Exception $e) {
                 $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                $log->error('Error while renaming ' . $oldName . ' to ' . $newName . ' in ' . $table . ', Message: ' . $errorMsg);
+                $log->error('Query was: '.$query);
+                return -1;
             }
 			if(!$result){
+			    $errorMsg = $wpdb->last_error;
 				$log->error('Error while renaming ' . $oldName . ' to ' . $newName . ' in ' . $table . ', Message: ' . $errorMsg);
+                $log->error('Query was: '.$query);
 				return -1;
 			}	
 			$log->info('Renamed ' . $oldName . ' to ' . $newName . ' in ' . $table );
@@ -446,9 +478,14 @@ class MstDBUtils
                 $result = $wpdb->query( $query );
             } catch (Exception $e) {
                 $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                $log->error('Error while creating index ' . $indexName . ' in ' . $table . ', columns: ' . print_r($cols, true) . ', Message: ' . $errorMsg);
+                $log->error('Query was: '.$query);
+                return -1;
             }
 			if(false === $result){
+			    $errorMsg = $wpdb->last_error;
 				$log->error('Error while creating index ' . $indexName . ' in ' . $table . ', columns: ' . print_r($cols, true) . ', Message: ' . $errorMsg);
+                $log->error('Query was: '.$query);
 				return -1;
 			}	
 			$log->info('Created index ' . $indexName . ' in ' . $table );

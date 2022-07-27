@@ -35,7 +35,7 @@ class MstHtml2Text{
 	
 		$doc = new DOMDocument();
         try{
-            if (!$doc->loadHTML($html)){
+            if (!$doc->loadHTML($html, LIBXML_NOERROR)){
                 throw new Html2TextException("Could not load HTML - badly formed?", $html);
             }
         } catch (Html2TextException $e) {

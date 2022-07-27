@@ -126,7 +126,6 @@ class MailsterModelListGroups extends MailsterModel
 		$query = 'SELECT l.*'
 		         . ' FROM ' . $wpdb->prefix . 'mailster_lists l '
 		         . ' WHERE l.id=\'' . $this->_listID . '\'';
-		;
 		return $query;
 	}
 
@@ -211,4 +210,3 @@ class MailsterModelListGroups extends MailsterModel
 		return true;
 	}
 }//Class end
-?>

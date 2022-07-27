@@ -204,6 +204,12 @@ class MstSubscribe_Widget extends WP_Widget {
 		$settings['designChoice'] 		= $designChoice;
 		$settings['digestChoice'] 		= $digestChoice;
 
+        $settings['reqTosApproval']     = false; // we are not adding it to the legacy widget, use standard settings
+        $settings['tosLabelText'] 		= __('Yes, I have read and accept the terms of service', 'wp-mailster');
+        $settings['tosLinkLabel'] 		= __('Our Terms', 'wp-mailster');
+        $settings['tosLinkUrl'] 		= __('Our Terms', 'wp-mailster');
+        $settings['tosConfirmError']    = __('Please accept our terms of service first', 'wp-mailster');
+
 		if(!MstFactory::getV()->getFtSetting(MstVersionMgmt::MST_FT_ID_DIGEST)){
 			$settings['digestChoice'] = false;
 		}

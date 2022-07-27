@@ -29,15 +29,23 @@ class MstDateUtils
      * @return DateTimeZone
      */
     public static function getWpTimezone() {
+        if(function_exists('wp_timezone')){
+            return wp_timezone(); // since WP 5.3
+        }
+
         $timezone_string = get_option( 'timezone_string' );
         if (!empty( $timezone_string)){
             return new DateTimeZone($timezone_string);
         }
 
-        $offset  = get_option( 'gmt_offset' );
+        $offset  = (float) get_option( 'gmt_offset' );
         $hours   = (int) $offset;
-        $minutes = ( $offset - floor( $offset ) ) * 60;
-        $offset  = sprintf( '%+03d:%02d', $hours, $minutes );
+        $minutes = ( $offset - $hours );
+
+        $sign      = ( $offset < 0 ) ? '-' : '+';
+        $abs_hour  = abs( $hours );
+        $abs_mins  = abs( $minutes * 60 );
+        $offset = sprintf( '%s%02d:%02d', $sign, $abs_hour, $abs_mins );
         return new DateTimeZone($offset);
     }
 	
@@ -72,12 +80,25 @@ class MstDateUtils
 	}
 	
 	public static function formatDateAsConfigured($dbDate=null, $nullDateStr = '-'){
-		if(is_null($dbDate)){		
-			$dbDate = self::getCurrTimeDbFormat();
-		}
+        $log = MstFactory::getLogger();
+		if(is_null($dbDate)){
+            $dbDateConverted = self::getCurrTimeDbFormat();
+		}else {
+            $tz = self::getWpTimezone();
+            try {
+                $dateTimeObj = new DateTime($dbDate);
+                $dateTimeObj->setTimezone($tz);
+                $dbDateConverted = $dateTimeObj->format('Y-m-d H:i:s');
+                $log->debug('formatDateAsConfigured dbDate: ' . $dbDate . ' -> converted = ' . $dbDateConverted);
+            } catch (Exception $e) {
+                $log->error('formatDateAsConfigured exception converting dbDate: ' . $dbDate . ', error: '.$e->getMessage());
+                return $nullDateStr;
+            }
+        }
+
 		$mstConf = MstFactory::getConfig();
 		$formatStr = $mstConf->getDateFormat();
-		return self::formatDate($dbDate, $formatStr, $nullDateStr);
+		return self::formatDate($dbDateConverted, $formatStr, $nullDateStr);
 	}
 	
 	public static function formatDateWithoutTimeAsConfigured($dbDate=null, $nullDateStr = '-'){

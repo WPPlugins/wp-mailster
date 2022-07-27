@@ -88,8 +88,9 @@
 		
 		
 		protected static function safefilerewrite($fileName, $dataToSave)
-		{    
-			if ($fp = fopen($fileName, 'w')){
+		{
+			$fp = fopen($fileName, 'w');
+			if($fp){
 		        $startTime = microtime(true);
 		        do{    
 		        	$isLocked = flock($fp, LOCK_EX);
@@ -111,4 +112,4 @@
 		
 	}
 
-?>
+

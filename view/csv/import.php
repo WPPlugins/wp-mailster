@@ -138,9 +138,9 @@
 		if($autoFormat){
 			$maxLinesToCheck = 5;
 			$filePointer = @fopen($filePath, "r");
+            $lines = array();
 			if($filePointer){
 				$currLine = 0;
-				$lines = array();
 				while( ($line = fgets($filePointer, 500)) !== false && $currLine++ <= $maxLinesToCheck){
 					$lines[] = $line;
 				}
@@ -495,6 +495,9 @@
 
 		$importedCr = 0;
 		$messages = array();
+        $log->debug('saveimport userCr: '.$userCr);
+        $log->debug('saveimport duplicateopt: '.$duplicateopt);
+        $log->debug('saveimport importtask: '.$importtask);
 		for($i = 0; $i < $userCr; $i++){
 			$name 	= sanitize_text_field($_POST['name'. $i]);
 			$email	= sanitize_text_field($_POST['email'. $i]);
@@ -504,11 +507,14 @@
 					$messages[] = sprintf( __( "User with email %s, does not have a name.", 'wp-mailster' ), $email );
 				}
 
+                $userId = 0;
+                $isCoreUser = 0;
 				$duplicate = true;
 				$model	= MstFactory::getUserModel();
 				if($duplicateopt == 'merge'){
 					$user	= $model->isDuplicateEntry($email, true);
 					if(!$user){
+					    $log->debug('saveimport email '.$email. ' is no duplicate');
 						$duplicate = false;
 					}else{
 						// we have a duplicate and load the existent user identifiers
@@ -518,26 +524,25 @@
 					}
 				}
 				if(($duplicateopt == 'ignore') || ($duplicate == false)) {
-					// Create a new Mailster User
-					$user = new stdClass();
-					$user->id		= 0;
-					$user->name		= $name;
-					$user->email	= $email;
-
+                    $user_options = array();
 					$user_options['name'] = sanitize_text_field($name);
 					$user_options['email'] = sanitize_email($email);
 					$success = $model->saveData($user_options);
 					$userId = $model->getId();
-					$isCoreUser = 0;
+                    $isCoreUser = 0;
+                    $log->debug('saveimport create new user '.print_r($user_options, true).', new userId: '.$userId);
 				}
 
 				if($importtask == 'add2group'){
+                    $log->debug('saveimport add2group to group '.$targetgroup);
 					if($targetgroup == 0){
 						// Create a new Group
 						$model = MstFactory::getGroupModel();
+                        $group_options = array();
 						$group_options[ 'name' ] = sanitize_text_field($newGroupName);
 						$model->saveData( $group_options );
 						$targetgroup = $model->getId();
+                        $log->debug('saveimport create new group '.print_r($group_options, true).', new targetgroup: '.$targetgroup);
 					}
 					// Insert User in Group
 					$model = MstFactory::getGroupUsersModel();
@@ -548,18 +553,21 @@
 					$success = $model->store($groupUser);
 					if($success){
                         $addedToGroup = true;
+                        $log->debug('saveimport User added to group: '.print_r($groupUser, true));
                     }else{
 					    $log->error('saveimport Failed to add to group: '.print_r($groupUser, true).', POST was: '.print_r($_POST, true));
                     }
 
 				}elseif($importtask == 'add2list'){
+                    $log->debug('saveimport add2list to list '.$targetlist);
 					// Insert User in Mailing List
 					$list = new MailsterModelList($targetlist);
 					$success = $list->addUserById( intval($userId), intval($isCoreUser) );
                     if($success){
                         $addedToList = true;
+                        $log->debug('saveimport Added user: '.$userId.', isCoreUser: '.$isCoreUser.' to list: '.$targetlist);
                     }else{
-                        $log->error('saveimport Failed to add to list user: '.$userId.', isCoreUser: '.$isCoreUser.', POST was: '.print_r($_POST, true));
+                        $log->error('saveimport Failed to add user: '.$userId.', isCoreUser: '.$isCoreUser.' to list: '.$targetlist.', POST was: '.print_r($_POST, true));
                     }
 				}
 				$importedCr++;
@@ -647,8 +655,8 @@
 												
 								<tr>
 									<td width="100px" style="text-align:right;" colspan="2">
-										<label for="autoformat" title="<?php echo _e( 'Automatically detect CSV file format', 'wp-mailster' ); ?>">
-											<?php echo _e( 'Automatically detect CSV file format', 'wp-mailster' ); ?>
+										<label for="autoformat" title="<?php esc_attr_e( 'Automatically detect CSV file format', 'wp-mailster' ); ?>">
+											<?php esc_html_e( 'Automatically detect CSV file format', 'wp-mailster' ); ?>
 										</label>
 									</td>
 									<td width="200px">

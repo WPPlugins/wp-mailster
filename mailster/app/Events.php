@@ -256,6 +256,7 @@
 				for($i=0; $i<count($mailingListNotifies); $i++){
 					$notify = $mailingListNotifies[$i];
 					if($notifyUtils->notifyMatches($notify, MstNotify::NOTIFY_TYPE_LIST_BASED, $triggerType)){
+                        $mail = null;
                         try{
                             $log->debug('Notify will be sent out: ' . $notifyUtils->getTriggerTypeStr($triggerType));
                             $mail = $notifyUtils->getNotifyMailTmpl($notify, $subject, $body, $replyTo, $listId, $htmlMail);
@@ -317,17 +318,21 @@
 
 				$mail = $notifyUtils->getSenderNotifyMailTmpl($senderName, $senderEmail, $notificationSubject, $notificationBody, $replyTo, $listId);
 				$log->debug('Prepared notify mail: ' . print_r($mail, true));
-				$sendOk = $mail->Send(); // send notificaton
-				$error =  $mail->IsError();
-				if($error == true) { // send errors?
-					$log->error('Sending of notify failed! Last error: ' . $mail->ErrorInfo);
-                    $log->error('Email was: '.print_r($mail, true));
-				}else{
-					$log->debug('Sender was successfully notified');
+				try {
+					$sendOk = $mail->Send(); // send notificaton
+					$error = $mail->IsError();
+					if ($error == true) { // send errors?
+						$log->error('Sending of notify failed! Last error: ' . $mail->ErrorInfo);
+						$log->error('Email was: ' . print_r($mail, true));
+					} else {
+						$log->debug('Sender was successfully notified');
+					}
+				}catch(Exception $e){
+					$log->error('MstEvents::mailIsNotForwarded Sending of notify failed, caught exception: '.$e->getMessage());
+					$log->error('Email was: '.print_r($mail, true));
 				}
 			}
 		}		
 		
 	}
 
-?>

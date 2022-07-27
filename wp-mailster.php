@@ -5,11 +5,11 @@
  * Description: The Mailing List Plugin For WordPress
  * Author: brandtoss
  * Author URI: https://www.wpmailster.com
- * Version: 1.8.0.0
+ * Version: 1.8.1.0
  * License: GPL-2.0+
  * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
- * Requires at least: 4.3
- * Requires PHP: 5.5
+ * Requires at least: 5.3
+ * Requires PHP: 5.6
  *
  * Text Domain: wp-mailster
  * Domain Path: /languages
@@ -184,7 +184,7 @@ class wpmst_mailster {
                 $log->info('mst_setup No wpmst_cfg_mailster_db_version');
                 mailster_install_or_update();
             }else{
-                $currentVersion = "1.8.0.0";
+                $currentVersion = "1.8.1.0";
                 $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
                 if(version_compare($dbVersion, $currentVersion, '<')){
                     $log->info('mst_setup DB version '.$dbVersion.' smaller than current version '.$currentVersion);
@@ -1471,7 +1471,7 @@ Archived Emails
                 $errorMsgs[] =  $invalidEmail ;
                 $errors++;
             }
-            if (($listId === "") || ($listId <= 0)) {
+            if (($listId == "") || ($listId <= 0)) {
                 $errorMsgs[] =  $noListChosen;
                 $errors++;
             }
@@ -1635,7 +1635,7 @@ Archived Emails
                 $errorMsgs[] =  $invalidEmail ;
                 $errors++;
             }
-            if (($listId === "") || ($listId <= 0)) {
+            if (($listId == "") || ($listId <= 0)) {
                 $errorMsgs[] =  $noListChosen;
                 $errors++;
             }
@@ -1672,13 +1672,12 @@ Archived Emails
                         $mstEvents = MstFactory::getEvents();
                         $mstEvents->userUnsubscribedOnWebsite($email, $listId);
                         // #################################
-                        $res = true;
                     }else{
                         $log->debug('Double Opt-in unsubscribe mode');
                         $resultMsg = $submitConfirmTxt;
                         $subscrUtils->unsubscribeUserWithDoubleOptIn($email, $listId);
-                        $res = true;
                     }
+                    $res = true;
                 }else{
                     $log->error('wpmst_unsubscribe_plugin: Errors in Post detected: '.print_r($errorMsgs, true));
                 }

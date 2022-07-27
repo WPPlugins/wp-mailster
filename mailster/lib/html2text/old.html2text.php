@@ -319,8 +319,10 @@ class MstHtml2Text
 
         if ( $from_file && file_exists($source) ) {
             $fp = fopen($source, 'r');
-            $this->html = fread($fp, filesize($source));
-            fclose($fp);
+            if($fp){
+                $this->html = fread($fp, filesize($source));
+                fclose($fp);
+            }
         }
 
         $this->_converted = false;
@@ -488,4 +490,3 @@ class MstHtml2Text
 
 }
 
-?>

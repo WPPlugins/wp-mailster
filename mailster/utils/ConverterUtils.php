@@ -35,18 +35,15 @@ class MstConverterUtils{
 
 	public static function object2Array($obj2conv){
 		$array=array();
-		if(!is_scalar($obj2conv)) {
-			if($obj2conv){
-				foreach($obj2conv as $id => $object) {
-					if(is_scalar($object)) {
-						$array[$id]=$object;
-					} else {
-						$array[$id]=MstConverterUtils::object2Array($object);
-					}
-				}
-				return $array;
-			}
-			return $obj2conv;
+		if(!is_scalar($obj2conv) && $obj2conv) {
+            foreach($obj2conv as $id => $object) {
+                if(is_scalar($object)) {
+                    $array[$id]=$object;
+                } else {
+                    $array[$id]=MstConverterUtils::object2Array($object);
+                }
+            }
+            return $array;
 		} else {
 			return $obj2conv;
 		}

@@ -194,7 +194,7 @@ class MstSubscribeUtils
 		
 		// if not data source preference given, start with looking at WordPress users
 		// if data source preference is given, then go when it is 1 (= this means is_core_user = 1)
-		if(($enforceDataSource === false) || ($enforceDataSource !== false) && ($enforceDataSource == 1)){
+		if(($enforceDataSource === false) || (($enforceDataSource !== false) && ($enforceDataSource == 1))){
 			$query = ' SELECT *'
 					. ' FROM ' . $wpdb->base_prefix . 'users'
 					. ' WHERE user_email = "' . $wpdb->_real_escape( $email ) . '"';
@@ -650,7 +650,7 @@ class MstSubscribeUtils
                 }else if($settings['listNameSpecified']){
                     $mList = $listUtils->getMailingListByName($settings['listName']);
                 }
-                if(!is_null($mList) && $mList){
+                if(!is_null($mList)){
                     if($subscrUtils->isUserLoggedIn()){
                         $user =  wp_get_current_user();
                         $email = $user->user_email;
@@ -685,7 +685,7 @@ class MstSubscribeUtils
         }
 
         if($settings['smartHide'] == true){
-            if(!is_null($lists) && !empty($lists)){
+            if(!empty($lists)){
                 if($subscrUtils->isUserLoggedIn()){
                     $log->debug('Smart hide active, user logged in, we can filter mailing list choice, lists now: '.print_r($lists, true));
                     $user =  wp_get_current_user();
@@ -718,19 +718,15 @@ class MstSubscribeUtils
     public function getDropdownFromLists($lists)
     {
         $listCount = count($lists);
+        $html = '<select name="' . MstConsts::SUBSCR_ID_FIELD . '" class="wpmst-list-select">';
         if($listCount > 0){
-            $html = '<select name="' . MstConsts::SUBSCR_ID_FIELD . '" class="wpmst-list-select">';
-            for($i=0; $i < $listCount; $i++)
-            {
+            for($i=0; $i < $listCount; $i++){
                 $html = $html . '<option value="' . $lists[$i]->id . '">' . $lists[$i]->name . '</option>';
             }
-            $html = $html . '</select>';
         }else{
-            $html = '<select name="' . MstConsts::SUBSCR_ID_FIELD . '" class="wpmst-list-select">';
             $html = $html . '<option value="0">' . __( ' - No mailing list - ', 'wp-mailster' )  . '</option>';
-            $html = $html . '</select>';
         }
-        return $html;
+        return ($html . '</select>');
     }
 
     public function getCaptchaHtml($captchaType, $cssPrefix, $targetHtmlId = null){

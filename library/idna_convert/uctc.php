@@ -27,12 +27,13 @@ class uctc {
     /**
      * The actual conversion routine
      *
-     * @param mixed $data  The data to convert, usually a string, array when converting from UCS-4 array
-     * @param string $from  Original encoding of the data
-     * @param string $to  Target encoding of the data
-     * @param bool $safe_mode  SafeMode tries to correct invalid codepoints
+     * @param mixed $data The data to convert, usually a string, array when converting from UCS-4 array
+     * @param string $from Original encoding of the data
+     * @param string $to Target encoding of the data
+     * @param bool $safe_mode SafeMode tries to correct invalid codepoints
      * @return mixed  False on failure, String or array on success, depending on target encoding
      * @access public
+     * @throws Exception
      * @since 0.0.1
      */
     public static function convert($data, $from, $to, $safe_mode = false, $safe_char = 0xFFFC)
@@ -50,9 +51,10 @@ class uctc {
     /**
      * This converts an UTF-8 encoded string to its UCS-4 representation
      *
-     * @param string $input  The UTF-8 string to convert
+     * @param string $input The UTF-8 string to convert
      * @return array  Array of 32bit values representing each codepoint
      * @access private
+     * @throws Exception
      */
     private static function utf8_ucs4array($input)
     {
@@ -143,6 +145,7 @@ class uctc {
      * Convert UCS-4 string into UTF-8 string
      * See utf8_ucs4array() for details
      * @access   private
+     * @throws Exception
      */
     private static function ucs4array_utf8($input)
     {
@@ -277,6 +280,7 @@ class uctc {
     /**
      * Convert UCS-4 string (LE in the moment) into UCS-4 garray
      * @access   private
+     * @throws Exception
      */
     private static function ucs4_ucs4array($input)
     {
@@ -300,4 +304,3 @@ class uctc {
         return $output;
     }
 }
-?>

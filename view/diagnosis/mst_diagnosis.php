@@ -174,9 +174,14 @@
         <tr>
             <td width="150px" style="text-align:right;"><?php _e( 'Timezone' ); ?>:</td>
             <td width="450px"><?php
-                $nowTime = new DateTime('now');
-                $timezoneTime = new DateTime('now', $dateUtils->getWpTimezone());
-                echo $nowTime->format('Y-m-d H:i:s') . ' (UTC)<br/>' .$timezoneTime->format('Y-m-d H:i:s') . ' ('.$dateUtils->getWpTimezone()->getName().')<br/>'.$dateUtils->formatDateAsConfigured().' (Local, Formatted)';
+                try {
+                    $nowTime = new DateTime('now');
+                    $timezoneTime = new DateTime('now', $dateUtils->getWpTimezone());
+                    echo $nowTime->format('Y-m-d H:i:s') . ' (UTC)<br/>' . $timezoneTime->format('Y-m-d H:i:s') . ' (' . $dateUtils->getWpTimezone()->getName() . ')<br/>' . $dateUtils->formatDateAsConfigured() . ' (Local, Formatted)';
+                }catch(Exception $e){
+                    $log->error('Exception doing date stuff on diagnosis page: '.$e->getMessage());
+                    echo 'No date info available';
+                }
             ?></td>
             <td>&nbsp;</td>
         </tr>
@@ -264,21 +269,32 @@
 			</td>
 			<td>&nbsp;</td>
 		</tr>
+        <?php
+        $loggingEnabled = $log->isLoggingActive();
+        $loggingPossible = $log->loggingPossible();
+        $testLoggingOk = $log->testLoggingWorked();
+        $loggingForced = $log->isLoggingForced();
+        $redNoText = '<span style="color:red">'.__( 'no', 'wp-mailster' ).'</span>';
+        ?>
 		<tr>
 			<td width="150px" style="text-align:right;vertical-align:top;"><?php _e( 'Logging', 'wp-mailster' ); ?>:</td>
 			<td width="450px">
 				<table>
 					<tr>
 						<td><?php _e( 'Logging enabled', 'wp-mailster' ); ?>: </td>
-						<td><?php echo ($log->isLoggingActive() ? __( 'yes', 'wp-mailster' ) : __( 'no', 'wp-mailster' )); ?></td>
+						<td><?php echo ($loggingEnabled ? __( 'yes', 'wp-mailster' ) : $redNoText); ?></td>
 					</tr>
 					<tr>
 						<td><?php _e( 'Logging possible', 'wp-mailster' ); ?>: </td>
-						<td><?php echo ($log->loggingPossible() ? __( 'yes', 'wp-mailster' ) : __( 'no', 'wp-mailster' )); ?></td>
+						<td><?php echo ($loggingPossible ? __( 'yes', 'wp-mailster' ) : $redNoText); ?></td>
 					</tr>
+                    <tr>
+                        <td><?php _e( 'Logging Test', 'wp-mailster' ); ?>: </td>
+                        <td><?php echo ($testLoggingOk ? __( 'yes', 'wp-mailster' ) : $redNoText); ?></td>
+                    </tr>
 					<tr>
 						<td><?php _e( 'Force logging', 'wp-mailster' ); ?>: </td>
-						<td><?php echo ($log->isLoggingForced() ?  __( 'yes', 'wp-mailster' ) : __( 'no', 'wp-mailster' )); ?></td>
+						<td><?php echo ($loggingForced ?  __( 'yes', 'wp-mailster' ) : __( 'no', 'wp-mailster' )); ?></td>
 					</tr>
 					<tr>
 						<td><?php _e( 'Logging Level', 'wp-mailster' ); ?>: </td>

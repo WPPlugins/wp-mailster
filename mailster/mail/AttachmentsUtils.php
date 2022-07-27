@@ -184,10 +184,13 @@ class MstAttachmentsUtils
 				$result = $wpdb->query( $query ); // update cache version/state
 			} catch (Exception $e) {
 				$errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                $log->error('Inserting of attachment failed, error: ' . $errorMsg);
+                $log->error('Query was: ' . $query);
 			}
 			$attachId = $wpdb->insert_id;
 			if($attachId < 1){
-				$log->error('Inserting of attachment failed, ' . $errorMsg);
+                $log->error('Inserting of attachment failed, error: ' . $errorMsg.' '.$wpdb->last_error);
+                $log->error('Query was: ' . $query);
 			}else{
 				$log->info('Saved attachment ' . $attach->filename . ' of mail ' . $mailId . '  new id: ' . $attachId);
 			}

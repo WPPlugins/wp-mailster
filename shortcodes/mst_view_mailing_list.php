@@ -219,15 +219,14 @@ if ( preg_match( '#' . basename( __FILE__ ) . '#', $_SERVER['PHP_SELF'] ) ) {
             }else{
                 $msgOrder = 'rfirst';
             }
+
+            ob_start();
 			if ( isset( $_GET['subpage'] ) && $_GET['subpage'] == 'mailstermail' ) {
-                ob_start();
 				include "mail.php";
-                return ob_get_clean();
 			} else {
-                ob_start();
                 include "mails.php";
-                return ob_get_clean();
 			}
+            return ob_get_clean();
 		}
 
 		public static function mst_profile($atts = array(), $content = null) {
