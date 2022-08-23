@@ -304,7 +304,7 @@
 						<td style="vertical-align:top;"><?php _e( 'Log file size', 'wp-mailster' ); ?>: </td>
 						<td><?php echo $fileUtils->getFileSizeOfFile($log->getLogFile()) . ' ('.$log->getLogFile().')'; ?><br/><?php
                             $mstDwlLogNonce = wp_create_nonce('mst_dwl_log');
-                            ?><a href="<?php echo admin_url('admin.php?mst_download=mailster.log&_wpnonce='.$mstDwlLogNonce); ?>" target="_blank"><?php _e( 'Download', 'wp-mailster' );?></a><br/>
+                            ?><a href="<?php echo admin_url('admin.php?mst_download=wpmstlog&_wpnonce='.$mstDwlLogNonce); ?>" target="_blank"><?php _e( 'Download', 'wp-mailster' );?></a><br/>
 							<a href="#" id="deleteLog"><?php _e( 'Delete log file', 'wp-mailster' );?></a>
 						</td>
 					</tr>

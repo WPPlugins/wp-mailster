@@ -54,36 +54,42 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 		}
 
 		public static function userHasAccess($listId) {
+            $log = MstFactory::getLogger();
 			if($listId > 0) {
 				// specific mailing list
 				$mailingListUtils = MstFactory::getMailingListUtils();
 				$mList = $mailingListUtils->getMailingList( $listId );
-				// specific mailing list
-				$user = wp_get_current_user();
-				if ( $mList->front_archive_access == MstConsts::FRONT_ARCHIVE_ACCESS_ALL_USERS ) {
-					return true; // everyone can access
-				} elseif ( $mList->front_archive_access == MstConsts::FRONT_ARCHIVE_ACCESS_LOGGED_IN_USERS ) {
-					if ( $user ) {
-						return true; // user is logged in, everything good
-					} else {
-						//JFactory::getApplication()->enqueueMessage(JText::_('COM_MAILSTER_YOU_NEED_TO_LOGIN_TO_ACCESS_THIS_SECTION'), 'error');
-						return false;
-					}
-				} elseif ( $mList->front_archive_access == MstConsts::FRONT_ARCHIVE_ACCESS_LOGGED_IN_SUBSCRIBERS_OF_MAILING_LIST ) {
-					// specific list -> we can directly check whether user is subscriber...
-					$recip           = MstFactory::getRecipients();
-					$subscriberLists = $recip->getListsUserIsMemberOf( $user->ID, 1 );
-					foreach ( $subscriberLists AS $subscrListId ) {
-						if ( $subscrListId == $mList->id ) {
-							return true; // user is subscriber, everything good
-						}
-					}
+                if($mList) {
+                    // specific mailing list
+                    $user = wp_get_current_user();
+                    if ($mList->front_archive_access == MstConsts::FRONT_ARCHIVE_ACCESS_ALL_USERS) {
+                        return true; // everyone can access
+                    } elseif ($mList->front_archive_access == MstConsts::FRONT_ARCHIVE_ACCESS_LOGGED_IN_USERS) {
+                        if ($user) {
+                            return true; // user is logged in, everything good
+                        } else {
+                            //JFactory::getApplication()->enqueueMessage(JText::_('COM_MAILSTER_YOU_NEED_TO_LOGIN_TO_ACCESS_THIS_SECTION'), 'error');
+                            return false;
+                        }
+                    } elseif ($mList->front_archive_access == MstConsts::FRONT_ARCHIVE_ACCESS_LOGGED_IN_SUBSCRIBERS_OF_MAILING_LIST) {
+                        // specific list -> we can directly check whether user is subscriber...
+                        $recip = MstFactory::getRecipients();
+                        $subscriberLists = $recip->getListsUserIsMemberOf($user->ID, 1);
+                        foreach ($subscriberLists as $subscrListId) {
+                            if ($subscrListId == $mList->id) {
+                                return true; // user is subscriber, everything good
+                            }
+                        }
 
-					//JFactory::getApplication()->enqueueMessage(JText::_('COM_MAILSTER_YOU_NEED_TO_BE_A_SUBSCRIBER_OF_THIS_MAILING_LIST_TO_ACCESS_THIS_SECTION'), 'error');
-					return false;
-				} elseif ( $mList->front_archive_access == MstConsts::FRONT_ARCHIVE_ACCESS_NOBODY ) {
-					return false; // nobody is allowed to see this lists mails in the frontend
-				}
+                        //JFactory::getApplication()->enqueueMessage(JText::_('COM_MAILSTER_YOU_NEED_TO_BE_A_SUBSCRIBER_OF_THIS_MAILING_LIST_TO_ACCESS_THIS_SECTION'), 'error');
+                        return false;
+                    } elseif ($mList->front_archive_access == MstConsts::FRONT_ARCHIVE_ACCESS_NOBODY) {
+                        return false; // nobody is allowed to see this lists mails in the frontend
+                    }
+                }else{
+                    $log->warning('userHasAccess list ID '.$listId.' not (or no longer) existing');
+                    return false; // no access
+                }
 			}
 			return true;
 		}

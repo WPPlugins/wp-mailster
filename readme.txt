@@ -2,7 +2,7 @@
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, group communication, mailman alternative, group email
 Tested up to: 6.0
-Stable tag: 1.8.1.0
+Stable tag: 1.8.2.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,14 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 
 == Changelog ==
 
+= 1.8.2 =
+*Release Date - August 23rd, 2022*
+
+*   [Improvement] Store log file now in wp-content/uploads/wp-mailster directory to avoid problems on plugin updates/upgrades/downgrades
+*   [Bug Fix] mst_emails shortcode's list ID (lid) filter works again
+*   [Bug Fix] Goodbye/welcome messages were not sent in some situations where admin changed list memberships
+*   [Bug Fix] Support special characters in passwords (slash, "/", was missing)
+
 = 1.8.1 =
 *Release Date - July 27th, 2022*
 
@@ -108,6 +116,9 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 
 
 == Upgrade Notice ==
+= 1.8.2 =
+Emails shortcode list filter fixed, Goodbye/Welcome messages for admin changes working, support slashes in passwords
+
 = 1.8.1 =
 Fix for MS Office & other attachments, users with apostrophes will be ok, fix timezone issues, omit PHP warnings, avoid email loops
 
@@ -119,8 +130,4 @@ CSV export includes user notes, increase plugin stability, fix CSV import, user 
 
 = 1.7.0 =
 DMARC handling, user interface fixes, avoid warnings and notices
-
-= 1.6.22 =
-Fix mailbox connection problems, fix send report recipient display, fix JS errors, update German translation
-
 

@@ -543,7 +543,7 @@ function passwordFieldChanged(fieldAbbrev){
     if(pwFldId) {
         fieldContent = jQuery(pwFldId).val();
         if (fieldContent) {
-            var matches = fieldContent.match(/[^A-Za-z0-9@!?ยง$%&\\~\\:\\*\\-\\.\\#\\+,_ ]+/i);
+            var matches = fieldContent.match(/[^A-Za-z0-9@!?§$%&\\/\\~\\:\\*\\-\\.\\#\\+,_ ]+/i);
             if (matches && matches.length > 0) {
                 jQuery(pwFldId).removeClass('invalidChar').addClass('invalidChar');
             }else{

@@ -79,7 +79,7 @@ class MailsterModelUser extends MailsterModel
 		if ( $is_core_user === false || $is_core_user === 0 || $is_core_user === "0" ) {
 			$this->setId($userId, true);
 			$rows = $this->_data;
-			if(is_array($rows)){
+			if(is_array($rows) && count($rows) >= 1){
 			    //$log->debug('getUserData '.print_r($rows, true));
                 $row = $rows[0];
             } else {

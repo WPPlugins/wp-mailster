@@ -13,22 +13,38 @@ function mailster_install_or_update() {
 	$log = MstFactory::getLogger();
 	$dbUtils = MstFactory::getDBUtils();
 
-    setupInitialDatabaseIfNeeded();
+    mailster_createUploadsDirectory();
+    mailster_setupInitialDatabaseIfNeeded();
     wpmst_update_db_check();
     $dbUtils->checkAndFixDBCollations(true);
 
-    if(!get_option('wpmst_cfg_version_license')){
-        $log->info('mailster_install_or_update No license info found, init!', MstConsts::LOGENTRY_INSTALLER);
+    if(!get_option('wpmst_cfg_version_license') && !get_option('wpmst_cfg_license_key')){
+        $log->info('mailster_install_or_update No license info (wpmst_cfg_version_license) found, init!', MstConsts::LOGENTRY_INSTALLER);
         add_option('wpmst_cfg_allow_send', true);
         add_option('wpmst_cfg_version_license', 'free');
+    }
+    if(!get_option('wpmst_cfg_current_version')){
+        $log->info('mailster_install_or_update No version info (wpmst_cfg_current_version) found, init!', MstConsts::LOGENTRY_INSTALLER);
         add_option('wpmst_cfg_current_version', 'free');
     }
 
 }
 
-function setupInitialDatabaseIfNeeded(){
+
+function mailster_createUploadsDirectory(){
+    $uploadDir = wp_upload_dir();
+    $uploadDir = $uploadDir['basedir'];
+    $logsDirectory = $uploadDir.'/wp-mailster';
+
+    if (!is_dir($logsDirectory)){
+        return mkdir($logsDirectory, 0755, true);
+    }
+    return true;
+}
+
+function mailster_setupInitialDatabaseIfNeeded(){
     $log = MstFactory::getLogger();
-    $log->debug('setupInitialDatabaseIfNeeded');
+    $log->debug('mailster_setupInitialDatabaseIfNeeded');
     $dbUtils = MstFactory::getDBUtils();
 
 	global $wpdb;
@@ -408,17 +424,17 @@ function setupInitialDatabaseIfNeeded(){
 	/* ----- General Updates ----- */
 	$res = array();
 	// Create Indexes that are not existent
-	$res = array_merge($res, createIndexes() );
+	$res = array_merge($res, mailster_createIndexes() );
 	
 	$res[] = mailster_remove_cc_addressing();
-	//$ok = checkUpdateSuccess('General updates', $res);
+	//$ok = mailster_checkUpdateSuccess('General updates', $res);
 	
 	$dbUtils->checkAndFixDBCollations(true);
 
 	$log->info('mailster_install FINISHED INSTALL OPERATIONS', MstConsts::LOGENTRY_INSTALLER);
     // Create and update default email provider server settings
     $res = array_merge($res, createAndUpdateDefaultEmailProviderSettings() );
-    $ok = checkUpdateSuccess('General updates', $res);
+    $ok = mailster_checkUpdateSuccess('General updates', $res);
     $log->info('FINISHED POST INSTALL OPERATIONS', MstConsts::LOGENTRY_INSTALLER);
 
 }
@@ -458,7 +474,7 @@ function mailster_remove_cc_addressing(){
 function wpmst_update_db_check(){
     $log = MstFactory::getLogger();
     $dbUtils = MstFactory::getDBUtils();
-    $currentVersion = '1.8.1.0';
+    $currentVersion = '1.8.2.0';
     $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
     $legacyDbOption = get_option('mailster_db_version', '47.11');
     $dbVersion = get_option('wpmst_cfg_mailster_db_version');
@@ -484,7 +500,7 @@ function wpmst_update_db_check(){
         if($legacyDbOption !== '47.11'){
             $log->info('wpmst_update_db_check Run updates for 1.5.10 (DB version: '.$dbVersion.') -> legacy options to new options');
             $legacyOptions = array();
-            $legacyOptions[] = array('mailster_db_version', '1.8.1.0');
+            $legacyOptions[] = array('mailster_db_version', '1.8.2.0');
             $legacyOptions[] = array('license_key', '');
             $legacyOptions[] = array('current_version', 'free');
             $legacyOptions[] = array('version_license', 'free');
@@ -605,7 +621,7 @@ function wpmst_update_db_check(){
 }
 
 
-function createIndexes(){		
+function mailster_createIndexes(){		
 	global $wpdb;
 	include_once( plugin_dir_path( __FILE__ ) . "../mailster/utils/DBUtils.php" );
 	$dbUtils = new MstDBUtils();
@@ -845,7 +861,7 @@ function createUpdateEmailProviderSetting($providerType, $defaultSettings){
 	}
 }
 
-function checkUpdateSuccess($version, $res, $printErrorsOnly=false, $dbUpdate=true){
+function mailster_checkUpdateSuccess($version, $res, $printErrorsOnly=false, $dbUpdate=true){
 	$updError = false;
 	$updAction = false;
 
@@ -866,7 +882,7 @@ function checkUpdateSuccess($version, $res, $printErrorsOnly=false, $dbUpdate=tr
 			$updAction = true;
 		}
 		if(($res[$i] != 0 && !$printErrorsOnly) || ($res[$i]<0 && $printErrorsOnly)){
-			addMsgRow($msg, $msgcolor);
+			mailster_addMsgRow($msg, $msgcolor);
 		}	
 	}
 	
@@ -885,14 +901,14 @@ function checkUpdateSuccess($version, $res, $printErrorsOnly=false, $dbUpdate=tr
 		}
 
 		if($updError || $updAction){
-			addMsgRow($msg, $msgcolor);
+			mailster_addMsgRow($msg, $msgcolor);
 		}
 	}
 	
 	return !$updError;
 }
 
-function addMsgRow($msg, $msgcolor, $onlyHighlightMsg=false, $emptyColCount = 1){
+function mailster_addMsgRow($msg, $msgcolor, $onlyHighlightMsg=false, $emptyColCount = 1){
 	/*if($onlyHighlightMsg){
 		echo '<tr style="height:30px"><td>&nbsp;</td><td bgcolor="'. $msgcolor .'" >' . $msg . '</td><td colspan="'.$emptyColCount.'">&nbsp;</td>';
 	}else{

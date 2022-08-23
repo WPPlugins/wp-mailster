@@ -24,20 +24,25 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 class MstRecipients
 {		
 
-	public function updateRecipientInLists($userId, $isJUser){
+	public function updateRecipientInLists($userId, $isCoreUser){
         $log = MstFactory::getLogger();
-		$lists = $this->getListsUserIsMemberOf($userId, $isJUser);
+		$lists = $this->getListsUserIsMemberOf($userId, $isCoreUser);
         if(count($lists)>0){
 		    $this->recipientsUpdatedInLists($lists);
         }else{
-            $log->debug('updateRecipientInLists there are not lists to be updated for user ID '.$userId.', isJUser: '.$isJUser);
+            $log->debug('updateRecipientInLists there are not lists to be updated for user ID '.$userId.', isCoreUser: '.$isCoreUser);
         }
 	}
-	
-	public function getListsUserIsMemberOf($userId, $isJUser){
+
+    /**
+     * @param int $userId
+     * @param int $isCoreUser
+     * @return int[]
+     */
+	public function getListsUserIsMemberOf($userId, $isCoreUser){
         /** @var MailsterModelUser $model */
 		$model = MstFactory::getUserModel();
-		$memberInfo = $model->getMemberInfo($userId, $isJUser);
+		$memberInfo = $model->getMemberInfo($userId, $isCoreUser);
 		$usersLists = array();
 		$lists = $memberInfo['lists'];
 		for($i=0; $i<count($lists); $i++){

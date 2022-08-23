@@ -26,11 +26,14 @@ $action = 'add';
 $options = array();
 
 $log = MstFactory::getLogger();
+$recip = MstFactory::getRecipients();
 $User = null;
+$subscribedListIdsOfUserBefore = array();
 if($sid) {
     $userWasAlreadyExisting = true;
 	$User = new MailsterModelUser($sid, $is_core_user);
     $log->debug('mst_users_add Already existing user (user_id: '.$sid.', core: '.$is_core_user.'): '.print_r($User, true));
+    $subscribedListIdsOfUserBefore = $recip->getListsUserIsMemberOf($sid, $is_core_user);
 } else {
     $userWasAlreadyExisting = false;
 	$User = new MailsterModelUser();
@@ -85,6 +88,31 @@ if( isset( $_POST['user_action'] ) ) { //if form is submitted
             $messages[] = $this->wpmst_view_message( "updated", __( "User successfully created", 'wp-mailster' ) );
         }else if(!$success){
             $messages[] = $this->wpmst_view_message( "error", __( "User could not be saved", 'wp-mailster' ) );
+        }
+
+        $subscribedListIdsOfUserAfter = $recip->getListsUserIsMemberOf($sid, $is_core_user);
+        $allListIds = array_unique(array_merge($subscribedListIdsOfUserBefore, $subscribedListIdsOfUserAfter));
+
+        $userData = MstFactory::getUserModel()->getUserData($sid, $is_core_user);
+        $subscrUtils = MstFactory::getSubscribeUtils();
+        $mailingListUtils = MstFactory::getMailingListUtils();
+        foreach($allListIds AS $listId){
+            $mList = $mailingListUtils->getMailingList($listId);
+            if($mList->welcome_msg_admin > 0 || $mList->goodbye_msg_admin > 0) {
+                $wasSubscribedBefore = in_array($listId, $subscribedListIdsOfUserBefore);
+                $amSubscribedAfter = in_array($listId, $subscribedListIdsOfUserAfter);
+                if ($wasSubscribedBefore && !$amSubscribedAfter && $mList->goodbye_msg_admin > 0) {
+                    $log->debug('mst_users_add unsubscribed from list ID ' . $listId . ', send out goodbye message');
+                    $subscrUtils->sendWelcomeOrGoodbyeSubscriberMsg($userData->name, $userData->email, $listId, MstConsts::SUB_TYPE_UNSUBSCRIBE);
+                } elseif (!$wasSubscribedBefore && $amSubscribedAfter && $mList->welcome_msg_admin > 0) {
+                    $log->debug('mst_users_add subscribed to list ID ' . $listId . ', send out welcome message');
+                    $subscrUtils->sendWelcomeOrGoodbyeSubscriberMsg($userData->name, $userData->email, $listId, MstConsts::SUB_TYPE_SUBSCRIBE);
+                } else {
+                    $log->debug('mst_users_add no change on subscription for list ID ' . $listId);
+                }
+            }else{
+                $log->debug('mst_users_add no admin goodbye/welcome messages for list ID '.$listId);
+            }
         }
 	}
 }	

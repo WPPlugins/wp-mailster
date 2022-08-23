@@ -5,7 +5,7 @@
  * Description: The Mailing List Plugin For WordPress
  * Author: brandtoss
  * Author URI: https://www.wpmailster.com
- * Version: 1.8.1.0
+ * Version: 1.8.2.0
  * License: GPL-2.0+
  * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
  * Requires at least: 5.3
@@ -184,7 +184,7 @@ class wpmst_mailster {
                 $log->info('mst_setup No wpmst_cfg_mailster_db_version');
                 mailster_install_or_update();
             }else{
-                $currentVersion = "1.8.1.0";
+                $currentVersion = "1.8.2.0";
                 $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
                 if(version_compare($dbVersion, $currentVersion, '<')){
                     $log->info('mst_setup DB version '.$dbVersion.' smaller than current version '.$currentVersion);
@@ -1855,12 +1855,12 @@ add_action( 'plugins_loaded', function() {
         $filePath = null;
         $mstDownload = sanitize_text_field($_GET['mst_download']);
         $log->debug('mst_download: '.$mstDownload);
-        if($mstDownload === "mailster.log") {
+        if($mstDownload === "wpmstlog") {
             if(!check_admin_referer('mst_dwl_log')){
                 die('Not allowed to download attachment');
             }
             $filePath = $log->getLogFile();
-            $fileName = 'mailster.log';
+            $fileName = 'wpmst.log';
         }elseif($mstDownload === 'attachment'){
             $attachId = intval($_GET['id']);
             $backendFlag = intval($_GET['b']);

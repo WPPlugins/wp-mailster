@@ -31,74 +31,58 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 		
 	    public static function log($msg, $level='INFO', $typeNr=0)
 	    {
-
-			$isHeartbeatRequest = false;
-			$isRestUrlPath = false;
-			if(array_key_exists('action', $_POST)){
-				$isHeartbeatRequest = ($_POST['action'] === 'heartbeat');
-			}
-			if(array_key_exists('REQUEST_URI', $_SERVER)) {
-				$restUrlPath = trim(parse_url(home_url('/wp-json/'), PHP_URL_PATH), '/');
-				$requestUrl = trim($_SERVER['REQUEST_URI'], '/');
-				$isRestUrlPath = (strpos($requestUrl, $restUrlPath) === 0);
-			}
-			if($isHeartbeatRequest && ($level == self::DEBUG)){
-				return true; // do not log anything DEBUG during heartbeat requests
-			}
-
-	    	$logFileName = WP_PLUGIN_DIR."/wp-mailster/log/mailster.log.php";
-
-            try{
-                self::initFile();
-            }catch(RuntimeException $e){
-                return false;
+            $isHeartbeatRequest = false;
+            $isRestUrlPath = false;
+            if(array_key_exists('action', $_POST)){
+                $isHeartbeatRequest = ($_POST['action'] === 'heartbeat');
+            }
+            if(array_key_exists('REQUEST_URI', $_SERVER)) {
+                $restUrlPath = trim(parse_url(home_url('/wp-json/'), PHP_URL_PATH), '/');
+                $requestUrl = trim($_SERVER['REQUEST_URI'], '/');
+                $isRestUrlPath = (strpos($requestUrl, $restUrlPath) === 0);
+            }
+            if($isHeartbeatRequest && ($level == self::DEBUG)){
+                return true; // do not log anything DEBUG during heartbeat requests
             }
 
-	    	$isInstallEntry = ($typeNr == MstConsts::LOGENTRY_INSTALLER);
-	    	
-	    	global $mailster_install_running;
-			$isInstallEntry = ($isInstallEntry || ($mailster_install_running == 1));
-	    	
-	    	if( $isInstallEntry == true ) {
-	    		return self::installLog($msg, $level); // during install don't do other tests...
-	    	}
-	    	
-	    	if( self::loggingLevelSufficient( $level ) ) {	
+            $isInstallEntry = ($typeNr == MstConsts::LOGENTRY_INSTALLER);
+            if( self::loggingLevelSufficient( $level ) || $isInstallEntry ) { // during install don't do other tests...
 
-    			$level = strtoupper($level);
-		        if(is_array($msg)){
-		        	$msg = print_r($msg, true);
-		        }
-		        if(is_object($msg)){
-		        	$msg = serialize($msg);
-		        }
-
-                if( self::loggingPossible() || self::isLoggingForced() ){
-                    $logFile = fopen($logFileName, "a");
-                	if($logFile) {
-						$msg = date("Y-m-d H:i:s") . ' ' . $level . ' ' . $msg;
-						if(fwrite($logFile, $msg . "\n") !== false){ //write to the file
-							return true;
-						}
-					}
+                $level = strtoupper($level);
+                if(is_array($msg)){
+                    $msg = print_r($msg, true);
+                }
+                if(is_object($msg)){
+                    $msg = serialize($msg);
                 }
 
-	    	}
-	    	return false;
-	    }
-	    
-	    public static function installLog($msg, $level='INFO'){
-            $installLogFile = self::getInstallLogFile();
-	    	if( self::loggingPossible($installLogFile, false) ){
-                $logFile = fopen($installLogFile, "a");
-				if($logFile) {
-					$msg = date("Y-m-d H:i:s") . ' ' . $level . ' ' . $msg;
-					if(fwrite($logFile, $msg . "\n") !== false){ //write to the file
-						return true;
-					}
-				}
-	    	}
-			return false;
+                $requestId = sprintf("%08x", abs(crc32($_SERVER['REMOTE_ADDR'] . $_SERVER['REQUEST_TIME'] . $_SERVER['REMOTE_PORT'])));
+
+                $loggingPossible = self::loggingPossible();
+                $loggingForced = self::isLoggingForced();
+
+                if(!$loggingPossible) {
+                    try {
+                        self::initFile();
+                    } catch (RuntimeException $e) {
+                        return false;
+                    }
+                    $loggingPossible = self::loggingPossible();
+                }
+
+                if( $loggingPossible || $loggingForced ){
+                    $logFileName = self::getLogFile();
+                    $logFile = fopen($logFileName, "a");
+                    if($logFile){
+                        $msg = date("Y-m-d H:i:s") . ' ' . $requestId . ' ' . $level . ' ' . $msg;
+                        if(fwrite($logFile, $msg . "\n") !== false){ //write to the file
+                            return true;
+                        }
+                    }
+                }
+
+            }
+            return false;
 	    }
 	    
 	    public static function warning($msg, $typeNr=0)
@@ -186,23 +170,18 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 		}
 		
 		public static function getLogFileFolder(){
-			$logPath = WP_PLUGIN_DIR."/wp-mailster/log/";
-			return $logPath;
+            $uploadDir = wp_upload_dir();
+            $uploadDir = $uploadDir['basedir'];
+            return $uploadDir.'/wp-mailster/';
 		}
 		
-		public static function getLogFile($logFileName = 'mailster.log.php'){			
+		public static function getLogFile($logFileName = 'wpmst.log.php'){
 			$logPath = self::getLogFileFolder();
 			$logFile = $logPath . $logFileName;
 			return $logFile;
 		}
 
-        public static function getInstallLogFile($logFileName = 'mailster.install.log.php'){
-            $logPath = self::getLogFileFolder();
-            $logFile = $logPath . $logFileName;
-            return $logFile;
-        }
-	    
-	    public static function loggingPossible($logFileName = 'mailster.log.php', $addPath=true){
+	    public static function loggingPossible($logFileName = 'wpmst.log.php', $addPath=true){
 	    	$fileUtils = MstFactory::getFileUtils();
             if($addPath){
                 $logPath = self::getLogFileFolder();
@@ -230,7 +209,7 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 			return $mstConf->isLoggingForced();
 	    }
 	    
-	    public static function isLogFile2Big($fileLimitInByte, $logFileName = 'mailster.log.php'){
+	    public static function isLogFile2Big($fileLimitInByte, $logFileName = 'wpmst.log.php'){
 	    	if(self::loggingPossible($logFileName)){ // log writable?
 	    		$logFile = self::getLogFile($logFileName);
 	    		if(!is_file($logFile)){ // log file existing?
@@ -262,15 +241,17 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
         /**
          * @throws RuntimeException
          */
-        public static function initFile()
-		{
+        public static function initFile(){
+            $logsDirectory = rtrim(self::getLogFileFolder(),'/');
+            if (!is_dir($logsDirectory)){ // Make sure log directory exists
+                mkdir($logsDirectory, 0755, true);
+            }
+
 			$logFile = self::getLogFile();
-            $installLogFile = self::getInstallLogFile();
-			// We only need to make sure the file exists
-			if (file_exists($logFile) && file_exists($installLogFile))
-			{
+			if(file_exists($logFile)){ // We only need to make sure the file exists
 				return;
 			}
+
 			// Build the log file header.
 			$head = self::generateFileHeader();
 
@@ -279,16 +260,6 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
                 if($logFileHandler){
 					if (fwrite($logFileHandler, $head . "\n") === false) {
 						throw new RuntimeException('Cannot write to log file ' . $logFile);
-					}
-					fclose($logFileHandler);
-				}
-            }
-
-            if (!file_exists($installLogFile)){
-                $logFileHandler = fopen($installLogFile, "w");
-                if($logFileHandler){
-					if (fwrite($logFileHandler, $head . "\n") === false) {
-						throw new RuntimeException('Cannot write to log file ' . $installLogFile);
 					}
 					fclose($logFileHandler);
 				}

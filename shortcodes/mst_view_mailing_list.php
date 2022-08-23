@@ -195,8 +195,10 @@ if ( preg_match( '#' . basename( __FILE__ ) . '#', $_SERVER['PHP_SELF'] ) ) {
             $log->debug('Shortcode mst_emails_frontend atts: '.print_r($atts, true));
             if(is_array($atts) && array_key_exists('lid', $atts)){
 			    $listId = (int)$atts['lid'];
+                $log->debug('Shortcode mst_emails_frontend listId: '.$listId);
             }else{
                 $listId = 0;
+                $log->debug('Shortcode mst_emails_frontend for all lists (listId=0)');
             }
             if(is_array($atts) && array_key_exists('order', $atts)){
                 $orderParam = strtolower(trim($atts['order']));

@@ -48,8 +48,17 @@ if( isset($_POST['group_action']) && !is_null($_POST['group_action']) ) { //if f
 		$Group->saveData( $group_options, $addGroup );
 		$sid = $Group->getId();
 
+        // TODO FIXME CHECK BEFORE SAVE ACTIONS IN WHICH LIST SUBSCRIBED,
+        // TODO AFTERWARDS CHECK AGAIN, COMPARE BECAUSE OF ADMIN WELCOME-GOODBYE MESSAGE
+
 		//if we are editing an existing group, we can add members
 		if ( $addGroup == 'edit' ) {
+            $recip = MstFactory::getRecipients();
+            $groupUsersBefore = $Group->getAllUsers();
+            $userListsMembershipsBefore = array();
+            foreach($groupUsersBefore AS $groupUser){
+                $userListsMembershipsBefore[$groupUser->user_id.'-'.$groupUser->is_core_user] = $recip->getListsUserIsMemberOf($groupUser->user_id, $groupUser->is_core_user);
+            }
 		    $log->debug('add_group -> edit (now emptying all group users, then re-adding)');
 			//remove all members and then insert all new ones
 			$delRes = $Group->emtpyUsers();
@@ -73,6 +82,56 @@ if( isset($_POST['group_action']) && !is_null($_POST['group_action']) ) { //if f
 					}
 				}
                 $log->debug('add_group -> edit  #Added to group: '.$added2GroupCount);
+
+                $groupUsersAfter = $Group->getAllUsers();
+                $userListsMembershipsAfter = array();
+                foreach($groupUsersAfter AS $groupUser){
+                    $userListsMembershipsAfter[$groupUser->user_id.'-'.$groupUser->is_core_user] = $recip->getListsUserIsMemberOf($groupUser->user_id, $groupUser->is_core_user);
+                }
+
+                $subscrUtils = MstFactory::getSubscribeUtils();
+                $mailingListUtils = MstFactory::getMailingListUtils();
+                $allUsersInChangeScope = array_unique(array_merge(array_Keys($userListsMembershipsBefore), array_Keys($userListsMembershipsAfter)));
+                $log->debug('add_group userListsMembershipsBefore: '.print_r($userListsMembershipsBefore, true));
+                $log->debug('add_group userListsMembershipsAfter: '.print_r($userListsMembershipsAfter, true));
+                $log->debug('add_group allUsersInChangeScope: '.print_r($allUsersInChangeScope, true));
+                foreach($allUsersInChangeScope AS $userInChangeScope){
+                    $userInScopeArr = explode('-', $userInChangeScope);
+                    $userInScopeUserId = $userInScopeArr[0];
+                    $userInScopeIsCoreUser = $userInScopeArr[1];
+                    $userData = MstFactory::getUserModel()->getUserData($userInScopeUserId, $userInScopeIsCoreUser);
+                    $wasPriorGroupUser = array_key_exists($userInChangeScope, $userListsMembershipsBefore);
+                    $isNowGroupUser = array_key_exists($userInChangeScope, $userListsMembershipsAfter);
+                    $listsMembershipsBefore = $wasPriorGroupUser ? $userListsMembershipsBefore[$userInChangeScope] : array();
+                    $listsMembershipsAfter = $isNowGroupUser ? $userListsMembershipsAfter[$userInChangeScope] : array();
+                    $intersect = array_intersect($listsMembershipsBefore, $listsMembershipsAfter);
+                    $listsMembershipDifference = array_merge(array_diff($listsMembershipsBefore, $intersect), array_diff($listsMembershipsAfter, $intersect));
+                    $log->debug('add_group user ID '.$userInScopeUserId.' (core: '.intval($userInScopeIsCoreUser).'), editing group '.$sid.', listsMembershipDifference: '.print_r($listsMembershipDifference, true));
+                    foreach($listsMembershipDifference AS $listIdDiffering){
+                        $mList = $mailingListUtils->getMailingList($listIdDiffering);
+                        $log->debug('add_group user ID '.$userInScopeUserId.' (core: '.intval($userInScopeIsCoreUser).') differing for list ID '.$listIdDiffering);
+                        if($mList->welcome_msg_admin > 0 || $mList->goodbye_msg_admin > 0) {
+                            $log->debug('add_group list ID has admin welcome/goodbye messages active');
+                            $msgType = null;
+                            if ($wasPriorGroupUser && !$isNowGroupUser) {
+                                $msgType = MstConsts::SUB_TYPE_UNSUBSCRIBE;
+                                $log->debug('add_group user ID '.$userInScopeUserId.' (core: '.intval($userInScopeIsCoreUser).') was group user of group '.$sid.', not anymore -> send goodbye message');
+                            } elseif (!$wasPriorGroupUser && $isNowGroupUser) {
+                                $msgType = MstConsts::SUB_TYPE_SUBSCRIBE;
+                                $log->debug('add_group user ID '.$userInScopeUserId.' (core: '.intval($userInScopeIsCoreUser).') was not group user of group '.$sid.', now is -> send welcome message');
+                            } else {
+                                $log->debug('add_group user ID '.$userInScopeUserId.' (core: '.intval($userInScopeIsCoreUser).') no change in membership to group '.$sid);
+                            }
+                            if($msgType){
+                                $log->debug('add_group will send welcome/goodbye message');
+                                $subscrUtils->sendWelcomeOrGoodbyeSubscriberMsg($userData->name, $userData->email, $listIdDiffering, $msgType);
+                                $log->debug('add_group DONE SENDING welcome/goodbye message');
+                            }
+                        }else{
+                            $log->debug('add_group list ID does not have admin welcome/goodbye messages activated');
+                        }
+                    }
+                }
 			}
 		}
 	}

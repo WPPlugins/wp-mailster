@@ -28,7 +28,7 @@ class MstConverterUtils{
         $filtered = preg_replace('/[\r\n\t ]+/', ' ', $filtered); // remove new lines
         $filtered = trim($filtered); // trim leading/trailing whitespaces
         // remove everything besides alphanumerical and special characters @!§$%&/~*#.:,_ and spaces
-        $filtered = preg_replace("/[^A-Za-z0-9@!?§$%&\\~\\:\\*\\-\\.\\#\\+,_ ]+/i", '', $filtered);
+        $filtered = preg_replace("/[^A-Za-z0-9@!?§$%&\\/\\~\\:\\*\\-\\.\\#\\+,_ ]+/i", '', $filtered);
         MstFactory::getLogger()->debug('sanitizePasswordField From '.$str.' to: '.$filtered);
         return $filtered;
     }

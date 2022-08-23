@@ -107,7 +107,15 @@ if ( isset( $_POST[ "tab" ] ) && intval($_POST[ "tab" ]) == 2 ) {
             $log->debug('Remove existing #users: '.count($removedUsers));
             //remove existing users ...
             foreach($removedUsers AS $removedUser){
+                $subscrUtils = MstFactory::getSubscribeUtils();
                 $res = $list->removeUserById( intval($removedUser->user_id), intval($removedUser->is_core_user) );
+                $isStillSubscribedAfterRemoving = $subscrUtils->isUserSubscribedToMailingList(intval($removedUser->user_id), intval($removedUser->is_core_user), $lid);
+                if(!$isStillSubscribedAfterRemoving && $mList->goodbye_msg_admin > 0){
+                    $userDataOfRemovedUser = MstFactory::getUserModel()->getUserData(intval($removedUser->user_id), intval($removedUser->is_core_user));
+                    $log->debug( 'mst_list_members_add now send goodbye message to id: '.intval($removedUser->user_id).' (core: '.intval($removedUser->is_core_user).'): ' . $userDataOfRemovedUser->name . ', ' . $userDataOfRemovedUser->email );
+                    $subscrUtils->sendWelcomeOrGoodbyeSubscriberMsg($userDataOfRemovedUser->name, $userDataOfRemovedUser->email, intval( $lid ), MstConsts::SUB_TYPE_UNSUBSCRIBE );
+                    $log->debug( 'mst_list_members_add DONE SENDING goodbye message to id: '.intval($removedUser->user_id).' (core: '.intval($removedUser->is_core_user).'): ' . $userDataOfRemovedUser->name . ', ' . $userDataOfRemovedUser->email );
+                }
                 $log->debug('removeUserById for user_id: '.intval($removedUser->user_id) . ', is_core_user: '. intval($removedUser->is_core_user).', result: '.$res);
             }
             $log->debug('Add new #users: '.count($newUsers));
@@ -115,11 +123,12 @@ if ( isset( $_POST[ "tab" ] ) && intval($_POST[ "tab" ]) == 2 ) {
             foreach($newUsers AS $newUser){
                 $res = $list->addUserById( intval($newUser->id), intval($newUser->is_core_user) );
                 $log->debug('addUserById for id: '.intval($newUser->id) . ', is_core_user: '. intval($newUser->is_core_user).', result: '.$res);
-                if ( $res && !$newUser->isRecip && $mList && $mList->welcome_msg > 0 && $mList->welcome_msg_admin > 0 ) {
+                if ( $res && !$newUser->isRecip && $mList && $mList->welcome_msg_admin > 0 ) {
                     $subscrUtils = MstFactory::getSubscribeUtils();
                     //$log->debug('mst_list_members_add add user ' .print_r($newUser, true));
+                    $log->debug( 'mst_list_members_add now send welcome message to id: '.intval($newUser->id).' (core: '.intval($newUser->is_core_user).'): ' . $newUser->name . ', ' . $newUser->email );
                     $subscrUtils->sendWelcomeOrGoodbyeSubscriberMsg( $newUser->name, $newUser->email, intval( $lid ), MstConsts::SUB_TYPE_SUBSCRIBE );
-                    $log->debug( 'mst_list_members_add sent welcome message to id: '.intval($newUser->id).' (core: '.intval($newUser->is_core_user).'): ' . $newUser->name . ', ' . $newUser->email );
+                    $log->debug( 'mst_list_members_add DONE SENDING welcome message to id: '.intval($newUser->id).' (core: '.intval($newUser->is_core_user).'): ' . $newUser->name . ', ' . $newUser->email );
                 }
             }
 
