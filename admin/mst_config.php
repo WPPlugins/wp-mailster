@@ -23,11 +23,7 @@ function mailster_install_or_update() {
         add_option('wpmst_cfg_allow_send', true);
         add_option('wpmst_cfg_version_license', 'free');
     }
-    if(!get_option('wpmst_cfg_current_version')){
-        $log->info('mailster_install_or_update No version info (wpmst_cfg_current_version) found, init!', MstConsts::LOGENTRY_INSTALLER);
-        add_option('wpmst_cfg_current_version', 'free');
-    }
-
+    update_option('wpmst_cfg_current_version', 'free');
 }
 
 
@@ -474,7 +470,7 @@ function mailster_remove_cc_addressing(){
 function wpmst_update_db_check(){
     $log = MstFactory::getLogger();
     $dbUtils = MstFactory::getDBUtils();
-    $currentVersion = '1.8.2.0';
+    $currentVersion = '1.8.3.0';
     $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
     $legacyDbOption = get_option('mailster_db_version', '47.11');
     $dbVersion = get_option('wpmst_cfg_mailster_db_version');
@@ -500,7 +496,7 @@ function wpmst_update_db_check(){
         if($legacyDbOption !== '47.11'){
             $log->info('wpmst_update_db_check Run updates for 1.5.10 (DB version: '.$dbVersion.') -> legacy options to new options');
             $legacyOptions = array();
-            $legacyOptions[] = array('mailster_db_version', '1.8.2.0');
+            $legacyOptions[] = array('mailster_db_version', '1.8.3.0');
             $legacyOptions[] = array('license_key', '');
             $legacyOptions[] = array('current_version', 'free');
             $legacyOptions[] = array('version_license', 'free');
@@ -608,9 +604,9 @@ function wpmst_update_db_check(){
             $res[] = $dbUtils->changeColType($oa_attachsTbl,'subtype',  'VARCHAR(127) NULL');
         }
 
-        if(version_compare($dbVersion, "1.8.1", "<")){ // dummy DB update
-            $log->info('wpmst_update_db_check Update db version ('.$dbVersion.') to: 1.8.1', MstConsts::LOGENTRY_INSTALLER);
-            update_option('wpmst_cfg_mailster_db_version', '1.8.1');
+        if(version_compare($dbVersion, $currentVersion, "<")){ // dummy DB update
+            $log->info('wpmst_update_db_check Update db version ('.$dbVersion.') to: '.$currentVersion, MstConsts::LOGENTRY_INSTALLER);
+            update_option('wpmst_cfg_mailster_db_version', $currentVersion);
         }
 
         $checkLoadVersion = get_option('wpmst_cfg_mailster_db_version');

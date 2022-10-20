@@ -228,7 +228,16 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 		private function isInstallationRunning(){
             if(isset($_REQUEST[ 'action' ])){
                 if( ($_REQUEST[ 'action' ] == 'update-plugin')
+                    || ($_REQUEST[ 'action' ] == 'upgrade-plugin')
+                    || ($_REQUEST[ 'action' ] == 'update-theme')
+                    || ($_REQUEST[ 'action' ] == 'upgrade-theme')
+                    || ($_REQUEST[ 'action' ] == 'upload-plugin')
+                    || ($_REQUEST[ 'action' ] == 'upload-theme')
+                    || ($_REQUEST[ 'action' ] == 'install')
                     || ($_REQUEST[ 'action' ] == 'install-plugin')
+                    || ($_REQUEST[ 'action' ] == 'install-theme')
+                    || ($_REQUEST[ 'action' ] == 'do-plugin-upgrade')
+                    || ($_REQUEST[ 'action' ] == 'do-theme-upgrade')
                     || (($_REQUEST[ 'action' ] == 'activate') && isset($_REQUEST[ 'plugin' ]))
                     || (($_REQUEST[ 'action' ] == 'deactivate') && isset($_REQUEST[ 'plugin' ]))
                 ){

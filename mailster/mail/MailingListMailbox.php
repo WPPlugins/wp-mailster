@@ -763,7 +763,7 @@ class MstMailingListMailbox
 				} elseif ($type == MstConsts::MAIL_TYPE_MULTIPART && ($subtype == "MIXED")){
                     $log->debug('Part no ' . $i . ' (partstr: ' . $partstring . ') is multipart/mixed, thus there is nothing to do besides going to the sublevel', MstConsts::LOGENTRY_MAIL_RETRIEVE);
                 }else{
-					$contentId = $mailUtils->getContentId($parts[$i]);
+					$contentId = array_key_exists($i, $parts) ? $mailUtils->getContentId($parts[$i]) : null;
 					$log->debug('Part no ' . $i . ' is no message part, content id: ' . $contentId, MstConsts::LOGENTRY_MAIL_RETRIEVE);
 					$hasDisposition = (!is_null($disposition)) 	&& (strlen($disposition) > 0);
 					$hasSubtype 	= (!is_null($subtype)) 		&& (strlen($subtype) > 0);

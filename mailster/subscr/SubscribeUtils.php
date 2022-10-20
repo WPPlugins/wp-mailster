@@ -24,7 +24,7 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 class MstSubscribeUtils
 {
 	
-	public function getUnsubscribeURL($mail){
+	public function getUnsubscribeURL($mail, $includeEmailInUnsubscribeUrl=false, $emailForUnsubscribe=false){
 		$log		= MstFactory::getLogger();
 		$env 		= MstFactory::getEnvironment();
 		$hashUtils	= MstFactory::getHashUtils();
@@ -33,7 +33,12 @@ class MstSubscribeUtils
 			$salt = rand();
 			$saltedKeyHash = $hashUtils->getUnsubscribeKey($salt, $hKey);
 			$url = plugins_url();
-            $query = get_site_url().'?confirm_unsubscribe=indeed&m=' . ($mail->id) . '&h=' . $saltedKeyHash . '&sa=' . $salt;
+            $query = get_site_url();
+            $query .= '?confirm_unsubscribe=indeed&m=' . ($mail->id);
+            $query .= '&h=' . $saltedKeyHash . '&sa=' . $salt;
+            if($includeEmailInUnsubscribeUrl && $emailForUnsubscribe){
+                $query .= '&ea=' . urlencode($emailForUnsubscribe);
+            }
 			$log->debug('getUnsubscribeURL() query: ' . $query);		
 			return $query;
 		}
@@ -178,10 +183,12 @@ class MstSubscribeUtils
     /**
      * @param $email string Email to search the user with
      * @param bool $returnAsObj whether result should be returned as object instead of array
-     * @param bool $enforceDataSource if no data source preference given, start with looking at WordPress users. if data source preference is given, then go when it is 1 (= this means is_core_user = 1)
+     * @param bool|int $enforceDataSource if no data source preference given, start with looking at WordPress users. if data source preference is given, then go when it is 1 (= this means is_core_user = 1)
      * @return array|stdClass
      */
     public function getUserByEmail($email, $returnAsObj=false, $enforceDataSource=false){
+        global $wpdb;
+        $log = MstFactory::getLogger();
         $userModel = MstFactory::getUserModel();
 		
 		$email = trim($email);
@@ -190,28 +197,31 @@ class MstSubscribeUtils
 		$user['email'] = $email;
 		$user['name'] = '';
         $user['description'] = '';
-		global $wpdb;
+        $users = array();
 		
 		// if not data source preference given, start with looking at WordPress users
 		// if data source preference is given, then go when it is 1 (= this means is_core_user = 1)
-		if(($enforceDataSource === false) || (($enforceDataSource !== false) && ($enforceDataSource == 1))){
+		if(($enforceDataSource === false) || ($enforceDataSource === 1)){
+            $log->debug('getUserByEmail check core users for email: '.$email);
 			$query = ' SELECT *'
 					. ' FROM ' . $wpdb->base_prefix . 'users'
 					. ' WHERE user_email = "' . $wpdb->_real_escape( $email ) . '"';
 			$users = $wpdb->get_results( $query );
-		}else{
-			$users = array();
+            if(count($users) > 0){
+                $userData = $userModel->getUserData($users[0]->ID, true);
+                $user['user_found'] = true;
+                $user['user_id'] = $users[0]->ID;
+                $user['is_core_user'] = '1';
+                $user['name'] = $userData->name;
+                $user['description'] = $userData->description;
+                $log->debug('getUserByEmail found via core users: '.print_r($user, true));
+            }else{
+                $log->debug('getUserByEmail no core user with email: '.$email);
+            }
 		}
-		
-		if(count($users) > 0){
-            $userData = $userModel->getUserData($users[0]->ID, true);
 
-			$user['user_found'] = true;
-			$user['user_id'] = $users[0]->ID;
-			$user['is_core_user'] = '1';
-			$user['name'] = $userData->name;
-            $user['description'] = $userData->description;
-		}else{ // look at second data source (is_core_user = 0)
+        if(($user['user_found'] === false) && ($enforceDataSource !== 1)){  // if not searched yet (or nothing found yet), look at second data source (is_core_user = 0) if the data source allows to
+            $log->debug('getUserByEmail check Mst users for email: '.$email);
 			$query = ' SELECT *'
 					. ' FROM ' . $wpdb->prefix . 'mailster_users'
 					. ' WHERE email = "' . $wpdb->_real_escape( $email ) .'"';
@@ -223,8 +233,12 @@ class MstSubscribeUtils
 				$user['is_core_user'] = '0';
                 $user['name'] = $userData->name;
                 $user['description'] = $userData->description;
-			}
+                $log->debug('getUserByEmail found via Mst users: '.print_r($user, true));
+			}else{
+                $log->debug('getUserByEmail no Mst user with email: '.$email);
+            }
 		}
+
 		if($returnAsObj){
 			$convUtils = MstFactory::getConverterUtils();
 			$user = $convUtils->array2Object($user);
@@ -288,6 +302,7 @@ class MstSubscribeUtils
 		$log->debug('unsubscribeUser for email: ' . $email . ', list id: ' . $listId);
 		$email = trim($email);
 		$success = false;
+        $retUser = null;
 		
 		$dataSourcePreference = array();
 		$dataSourcePreference[] = 1; // go with WordPress users
@@ -296,13 +311,19 @@ class MstSubscribeUtils
 		for($i=0; $i < 2; $i++) // one iteration for WordPress Users and for Mailster Users
 		{
 			$user = $this->getUserByEmail($email, false, $dataSourcePreference[$i]);
-			$log->debug('unsubscribeUser - found user: '.print_r($user, true));
 			if($user['user_found']){
-				$success = $success || $this->unsubscribeUserId($user['user_id'], $user['is_core_user'], $listId);
-			}
+                if(is_null($retUser) || $success === false){
+                    $retUser = $user;
+                }
+                $log->debug('unsubscribeUser - found user with preference '.$dataSourcePreference[$i].': '.print_r($user, true));
+				$thisTry = $this->unsubscribeUserId($user['user_id'], $user['is_core_user'], $listId);
+                $success = $success || $thisTry;
+			}else{
+                $log->debug('unsubscribeUser - NO user found with preference '.$dataSourcePreference[$i]);
+            }
 		}
         $log->debug('unsubscribeUser result: '.($success ? 'success':'failed'));
-		return $success;
+		return array($success, $retUser);
 	}
 	
 	public function subscribeUserWithDoubleOptIn($email, $name, $listId, $add2GroupId=0, $digestChoice=false){	

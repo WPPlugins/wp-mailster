@@ -5,7 +5,7 @@
  * Description: The Mailing List Plugin For WordPress
  * Author: brandtoss
  * Author URI: https://www.wpmailster.com
- * Version: 1.8.2.0
+ * Version: 1.8.3.0
  * License: GPL-2.0+
  * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
  * Requires at least: 5.3
@@ -55,7 +55,6 @@ class wpmst_mailster {
     	require_once $this->WPMST_PLUGIN_DIR."/models/MailsterModelServer.php";
     	require_once $this->WPMST_PLUGIN_DIR."/models/plgSystemMailster.php";
     	require_once $this->WPMST_PLUGIN_DIR."/mailster/Factory.php";
-    	//require_once $this->WPMST_PLUGIN_DIR."/classes/mst_configuration.php";
 
 		/* Define plugin directory paths and urls.  */
 		load_plugin_textdomain( 'wp-mailster', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/' );
@@ -184,7 +183,7 @@ class wpmst_mailster {
                 $log->info('mst_setup No wpmst_cfg_mailster_db_version');
                 mailster_install_or_update();
             }else{
-                $currentVersion = "1.8.2.0";
+                $currentVersion = "1.8.3.0";
                 $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
                 if(version_compare($dbVersion, $currentVersion, '<')){
                     $log->info('mst_setup DB version '.$dbVersion.' smaller than current version '.$currentVersion);
@@ -276,7 +275,8 @@ class wpmst_mailster {
                 'status_expired' => __('Expired', 'wp-mailster'),
                 'expires_in_days_on_date' => __('expires in {days} days on {date}', 'wp-mailster'),
                 'expired_on_date' => __('expired on {date}', 'wp-mailster'),
-                'search_placeholder' => __('Search', 'wp-mailster')
+                'search_placeholder' => __('Search', 'wp-mailster'),
+                'make_sure_to_save' => __('Make sure to save the settings!', 'wp-mailster')
             ));
         }
 	}
@@ -1424,9 +1424,6 @@ Archived Emails
             $digest = MstConsts::DIGEST_NO_DIGEST;
         }
 
-        $log->debug('wpmst_subscribe_plugin Have '.count($_SESSION['wpmst_subscribe_forms']).' forms in session');
-        $subscribeFormsInSession = array_key_exists('wpmst_subscribe_forms', $_SESSION) ? $_SESSION['wpmst_subscribe_forms'] : array();
-        $log->debug('wpmst_subscribe_plugin subscribeFormsInSession: '.print_r($subscribeFormsInSession, true));
 
         $errors = 0;
         $resultMsg = '';
@@ -1434,21 +1431,20 @@ Archived Emails
         $res = false;
         $foundInSession = false;
         $captchaRes = '';
-        $foundSessionKeyIndex = -1;
         $add2Group = 0;
-        if($subscribeFormsInSession && is_array($subscribeFormsInSession)){
-            foreach($subscribeFormsInSession AS $sessionKeyIndex => $formInSession){
-                if(property_exists($formInSession, 'id') && $formInSession->id === $formId){
-                    $log->debug('Found in session: '.$formId);
-                    $foundInSession = true;
-                    $foundSessionKeyIndex = $sessionKeyIndex;
-                    $captchaRes = property_exists($formInSession, 'captcha') ? $formInSession->captcha : false;
-                    $submitTxt = property_exists($formInSession, 'submitTxt') ? $formInSession->submitTxt : 'SUBMITTED OKAY!!!111';
-                    $submitConfirmTxt = property_exists($formInSession, 'submitConfirmTxt') ? $formInSession->submitConfirmTxt : 'SUBMITTED, NEED TO CONFIRM OKAY!!!111';
-                    $errorTxt = property_exists($formInSession, 'errorTxt') ? $formInSession->errorTxt : 'PROBLEM SUBSCRIBING!!!111';
-                    $add2Group = property_exists($formInSession, 'subscribeAdd2Group') ? $formInSession->subscribeAdd2Group : 0;
-                }
-            }
+
+        $transientId = 'wpmst_subscribe_forms'.'_'.$formId;
+        $log->debug('wpmst_subscribe_plugin Getting info for transient ID '.$transientId.' from session...');
+        $formInSession = get_transient($transientId);
+
+        if($formInSession !== false){
+            $log->debug('wpmst_subscribe_plugin Found in session formId: '.$formId.', obj: '.print_r($formInSession, true));
+            $foundInSession = true;
+            $captchaRes = property_exists($formInSession, 'captcha') ? $formInSession->captcha : false;
+            $submitTxt = property_exists($formInSession, 'submitTxt') ? $formInSession->submitTxt : 'SUBMITTED OKAY!!!111';
+            $submitConfirmTxt = property_exists($formInSession, 'submitConfirmTxt') ? $formInSession->submitConfirmTxt : 'SUBMITTED, NEED TO CONFIRM OKAY!!!111';
+            $errorTxt = property_exists($formInSession, 'errorTxt') ? $formInSession->errorTxt : 'PROBLEM SUBSCRIBING!!!111';
+            $add2Group = property_exists($formInSession, 'subscribeAdd2Group') ? $formInSession->subscribeAdd2Group : 0;
         }
 
         $noName = array('id'=>'no_name', 'msg'=>__( 'Please provide a name', 'wp-mailster' ));
@@ -1461,7 +1457,6 @@ Archived Emails
         $captchaCodeWrong = array('id'=>'captcha_wrong', 'msg'=> __( 'The captcha code you entered was wrong, please try again', 'wp-mailster' ));
 
         if($foundInSession){
-
             $log->debug('wpmst_subscribe_plugin Post data: name='.$name.', email='.$email.', digest='.$digest.', listId='.$listId);
 
             if ($email === "") {
@@ -1549,12 +1544,9 @@ Archived Emails
                 $log->error('wpmst_subscribe_plugin: Errors in Post detected: '.print_r($errorMsgs, true));
             }
 
-            if($res && $foundSessionKeyIndex >= 0){
-                $log->debug('Removing index no '.$foundSessionKeyIndex.' from session...');
-                unset($subscribeFormsInSession[$foundSessionKeyIndex]);
-                $subscribeFormsInSession = array_values($subscribeFormsInSession); // re-index
-                $_SESSION['wpmst_subscribe_forms'] = $subscribeFormsInSession;
-                $log->debug('subscribe-widget Now '.count($_SESSION['wpmst_subscribe_forms']).' forms in session');
+            if($res && $transientId){
+                $log->debug('Removing info of transient ID '.$transientId.' from session...');
+                delete_transient($transientId);
             }
 
         }else{
@@ -1586,10 +1578,7 @@ Archived Emails
         $res = 'Ajax Unsubscribe Called';
 
         $log->debug('wpmst_unsubscribe_plugin POST: '.print_r($_POST, true));
-        $log->debug('wpmst_unsubscribe_plugin Have '.count($_SESSION['wpmst_subscribe_forms']).' forms in session');
 
-        $subscribeFormsInSession = array_key_exists('wpmst_subscribe_forms', $_SESSION) ? $_SESSION['wpmst_subscribe_forms'] : array();
-        $log->debug('wpmst_unsubscribe_plugin subscribeFormsInSession: '.print_r($subscribeFormsInSession, true));
         $formId = sanitize_text_field($_REQUEST[MstConsts::SUBSCR_POST_IDENTIFIER]);
         $email = sanitize_email($_REQUEST[MstConsts::SUBSCR_EMAIL_FIELD]);
         $listId = intval($_REQUEST[MstConsts::SUBSCR_ID_FIELD]);
@@ -1600,20 +1589,18 @@ Archived Emails
         $res = false;
         $foundInSession = false;
         $captchaRes = '';
-        $foundSessionKeyIndex = -1;
-        if($subscribeFormsInSession && is_array($subscribeFormsInSession)){
-            foreach($subscribeFormsInSession AS $sessionKeyIndex => $formInSession){
-                if(property_exists($formInSession, 'id') && $formInSession->id === $formId){
-                    $foundInSession = true;
-                    $foundSessionKeyIndex = $sessionKeyIndex;
-                    $captchaRes = property_exists($formInSession, 'captcha') ? $formInSession->captcha : false;
-                    $submitTxt = property_exists($formInSession, 'submitTxt') ? $formInSession->submitTxt : 'SUBMITTED OKAY!!!111';
-                    $submitConfirmTxt = property_exists($formInSession, 'submitConfirmTxt') ? $formInSession->submitConfirmTxt : 'SUBMITTED, NEED TO CONFIRM OKAY!!!111';
-                    $errorTxt = property_exists($formInSession, 'errorTxt') ? $formInSession->errorTxt : 'PROBLEM UNSUBSCRIBING!!!111';
-                }
-            }
-        }
 
+        $transientId = 'wpmst_subscribe_forms'.'_'.$formId;
+        $log->debug('wpmst_unsubscribe_plugin Getting info for transient ID '.$transientId.' from session...');
+        $formInSession = get_transient($transientId);
+
+        if($formInSession !== false){
+            $foundInSession = true;
+            $captchaRes = property_exists($formInSession, 'captcha') ? $formInSession->captcha : false;
+            $submitTxt = property_exists($formInSession, 'submitTxt') ? $formInSession->submitTxt : 'SUBMITTED OKAY!!!111';
+            $submitConfirmTxt = property_exists($formInSession, 'submitConfirmTxt') ? $formInSession->submitConfirmTxt : 'SUBMITTED, NEED TO CONFIRM OKAY!!!111';
+            $errorTxt = property_exists($formInSession, 'errorTxt') ? $formInSession->errorTxt : 'PROBLEM UNSUBSCRIBING!!!111';
+        }
 
         $noEmail = array('id'=>'no_email', 'msg'=> __( 'Please provide your email address', 'wp-mailster' ));
         $invalidEmail = array('id'=>'invalid_email', 'msg'=>__( 'Please provide a valid email address', 'wp-mailster' ));
@@ -1624,7 +1611,6 @@ Archived Emails
 
 
         if($foundInSession){
-
             $log->debug('wpmst_unsubscribe_plugin Post data: email='.$email.', listId='.$listId);
 
             if ($email === "") {
@@ -1665,13 +1651,16 @@ Archived Emails
                         $log->debug('Double Opt-in unsubscribe mode not activated');
                         $log->debug('All OK, we can delete from DB');
                         $resultMsg = $submitTxt;
-                        $success = $subscrUtils->unsubscribeUser($email, $listId); // unsubscribing user...
-                        $tmpUser = $subscrUtils->getUserByEmail($email);
-                        $subscrUtils->sendWelcomeOrGoodbyeSubscriberMsg($tmpUser['name'], $email, $listId, MstConsts::SUB_TYPE_UNSUBSCRIBE);
-                        // ####### TRIGGER NEW EVENT #######
-                        $mstEvents = MstFactory::getEvents();
-                        $mstEvents->userUnsubscribedOnWebsite($email, $listId);
-                        // #################################
+                        list($success, $tmpUser) = $subscrUtils->unsubscribeUser($email, $listId); // unsubscribing user...
+                        if($success){
+                            $subscrUtils->sendWelcomeOrGoodbyeSubscriberMsg($tmpUser['name'], $email, $listId, MstConsts::SUB_TYPE_UNSUBSCRIBE);
+                            // ####### TRIGGER NEW EVENT #######
+                            $mstEvents = MstFactory::getEvents();
+                            $mstEvents->userUnsubscribedOnWebsite($email, $listId);
+                            // #################################
+                        }else{
+                            $log->error('wpmst_unsubscribe_plugin Not possible to unsubscribe email '.$email.' from list '.$listId.', tmpUser: '.print_r($tmpUser, true));
+                        }
                     }else{
                         $log->debug('Double Opt-in unsubscribe mode');
                         $resultMsg = $submitConfirmTxt;
@@ -1687,12 +1676,9 @@ Archived Emails
                 $errorMsgs[] = $unsubscribeIncative;
             }
 
-            if($res && $foundSessionKeyIndex >= 0){
-                $log->debug('Removing index no '.$foundSessionKeyIndex.' from session...');
-                unset($subscribeFormsInSession[$foundSessionKeyIndex]);
-                $subscribeFormsInSession = array_values($subscribeFormsInSession); // re-index
-                $_SESSION['wpmst_subscribe_forms'] = $subscribeFormsInSession;
-                $log->debug('subscribe-widget Now '.count($_SESSION['wpmst_subscribe_forms']).' forms in session');
+            if($res && $transientId){
+                $log->debug('Removing info of transient ID '.$transientId.' from session...');
+                delete_transient($transientId);
             }
 
         }else{
@@ -1759,15 +1745,16 @@ function resetplgtimer_callback() {
 }
 
 
-add_action( 'wp_ajax_saveLicChkResult', 'saveLicChkResult_callback' );
-function saveLicChkResult_callback() {
+add_action( 'wp_ajax_saveLicChkResult', 'wpmst_ajax_callback_saveLicChkResult' );
+function wpmst_ajax_callback_saveLicChkResult() {
     $log = MstFactory::getLogger();
+    $log->debug('wpmst_ajax_callback_saveLicChkResult');
     $mstUtils = MstFactory::getUtils();
     $resultArray = array();
     $res = __( 'Reset timer called', 'wp-mailster' );
     $ajaxParams = sanitize_text_field($_POST['mtrAjaxData']);
     $ajaxParams = $mstUtils->jsonDecode(stripslashes($ajaxParams));
-    $log->debug('saveLicChkResult_callback params: '.print_r($ajaxParams, true));
+    $log->debug('wpmst_ajax_callback_saveLicChkResult params: '.print_r($ajaxParams, true));
     $daysLeft = intval($ajaxParams->{'daysLeft'});
     $expiryDate = intval($ajaxParams->{'expiryDate'});
     $expiryStatus = intval($ajaxParams->{'expiryStatus'});
@@ -1785,19 +1772,74 @@ function saveLicChkResult_callback() {
     exit();
 }
 
-add_action('init', 'wpmst_startSession', 1);
-function wpmst_startSession() {
-    if(session_status() == PHP_SESSION_NONE){
-        session_start();
+
+add_action( 'wp_ajax_wpmst_get_lic_subinfo', 'wpmst_ajax_callback_get_lic_subinfo' );
+function wpmst_ajax_callback_get_lic_subinfo(){
+    $log = MstFactory::getLogger();
+    $log->debug('wpmst_ajax_callback_get_lic_subinfo');
+    check_ajax_referer('wpmst_licsubinfo');
+    global $wp_version;
+    $key = sanitize_text_field($_REQUEST['key']);
+    $url = sanitize_text_field($_REQUEST['url']);
+    $mstVersion = mst_get_version();
+    $dateFormat = get_option('date_format');
+
+    $log->debug('wpmst_ajax_callback_get_lic_subinfo key: '.$key.', url: '.$url.', mstVersion: '.$mstVersion.', wpVersion: '.$wp_version.', dateFormat: '.$dateFormat);
+
+    $mstAjaxData = (object)array(
+        'key' => $key,
+        'url' => $url,
+        'wpversion' => $wp_version,
+        'mstversion' => $mstVersion,
+        'date_format' => $dateFormat
+    );
+    $mstAjaxDataStr = json_encode($mstAjaxData);
+    $requestUri = 'https://www.wpmailster.com/subinfo'. '?mstAjaxData=' . $mstAjaxDataStr;
+    $log->debug('wpmst_ajax_callback_get_lic_subinfo requestUri '.$requestUri);
+    $response = wp_remote_post( $requestUri );
+
+    if($response instanceof WP_Error){
+        $log->error('wpmst_ajax_callback_get_lic_subinfo error '.$response->get_error_message());
+        die( json_encode(array('error' => $response->get_error_message())) );
+    }else{
+        $log->debug('wpmst_ajax_callback_get_lic_subinfo resp: '.print_r($response['body'], true));
+        die( $response['body'] );
     }
 }
-add_action('wp_logout', 'wpmst_endSession');
-add_action('wp_login', 'wpmst_endSession');
-function wpmst_endSession() {
-    if(session_status() == PHP_SESSION_NONE){
-        session_start();
+
+
+add_action( 'wp_ajax_wpmst_do_lic_reavulation', 'wpmst_ajax_callback_do_lic_reavulation' );
+function wpmst_ajax_callback_do_lic_reavulation(){
+    $log = MstFactory::getLogger();
+    $log->debug('wpmst_ajax_callback_do_lic_reavulation');
+    check_ajax_referer('wpmst_licreavluate');
+    global $wp_version;
+    $key = sanitize_text_field($_REQUEST['key']);
+    $url = sanitize_text_field($_REQUEST['url']);
+    $mstVersion = mst_get_version();
+    $dateFormat = get_option('date_format');
+
+    $log->debug('wpmst_ajax_callback_do_lic_reavulation key: '.$key.', url: '.$url.', mstVersion: '.$mstVersion.', wpVersion: '.$wp_version.', dateFormat: '.$dateFormat);
+
+    $mstAjaxData = (object)array(
+        'key' => $key,
+        'url' => $url,
+        'wpversion' => $wp_version,
+        'mstversion' => $mstVersion,
+        'date_format' => $dateFormat
+    );
+    $mstAjaxDataStr = json_encode($mstAjaxData);
+    $requestUri = 'https://www.wpmailster.com/changeserial'. '?mstAjaxData=' . $mstAjaxDataStr;
+    $log->debug('wpmst_ajax_callback_do_lic_reavulation requestUri '.$requestUri);
+    $response = wp_remote_post( $requestUri );
+
+    if($response instanceof WP_Error){
+        $log->error('wpmst_ajax_callback_do_lic_reavulation error '.$response->get_error_message());
+        die( json_encode(array('error' => $response->get_error_message())) );
+    }else{
+        $log->debug('wpmst_ajax_callback_do_lic_reavulation resp: '.print_r($response['body'], true));
+        die( $response['body'] );
     }
-	session_destroy();
 }
 
 //ajax load of server details
@@ -1927,19 +1969,28 @@ add_shortcode( 'mst_unsubscribe', array( 'mst_frontend_subscribe', 'mst_unsubscr
 
 //message for free version downgrade
 function wpmst_admin_notice() {
-    if(get_option('wpmst_cfg_version_license') == 'free' && get_option('wpmst_cfg_current_version') != 'free') {
+    $cfgCurrentVersion = 'free';
+    $cfgVersionLicense = get_option('wpmst_cfg_version_license');
+    if(class_exists('MstFactory')){
+        $log = MstFactory::getLogger();
+        $log->log('wpmst_admin_notice wpmst_cfg_version_license = '.$cfgVersionLicense.', curr installed version = '.$cfgCurrentVersion);
+    }
+    if(($cfgVersionLicense == 'free' || $cfgVersionLicense == '') && $cfgCurrentVersion != 'free') {
+        if(class_exists('MstFactory')){
+            $log = MstFactory::getLogger();
+            $log->warning('Potential downgrade alarm! wpmst_cfg_version_license = '.$cfgVersionLicense.', curr installed version = '.$cfgCurrentVersion);
+        }
         ?>
         <div class="notice notice-warning is-dismissible wpmst-license-msg-notice">
-            <p><?php _e( 'Your WP Mailster version will become the FREE edition the next time you update it. Go to <a href="admin.php?page=wpmst_settings">WPMailster settings</a> to add your license key', 'wp-mailster' ); ?></p>
+            <p><?php _e( 'Your WP Mailster version will become the FREE edition the next time you update it. Go to <a href="admin.php?page=wpmst_settings">WPMailster settings</a> to add/update your license key', 'wp-mailster' ); ?></p>
         </div>
-        <?php
-            $mstversion = mst_get_version();
-            global $wp_version;
-        ?>
+        <input type="hidden" id="wpmst-licreavluate-nonce" value="<?php echo wp_create_nonce('wpmst_licreavluate'); ?>" />
         <script type="text/javascript">
             var callBackLicEval = function reEvaluationResult(response){
+                console.log(response);
                 if(response) {
-                    var resultObject = eval(response);
+                    var resultObject = jQuery.parseJSON(response);
+                    console.log(resultObject);
                     if(resultObject && resultObject.status == 0) {
                         jQuery('.wpmst-license-msg-notice').show(250);
                     } else {
@@ -1965,7 +2016,7 @@ function wpmst_admin_notice() {
                 }
             };
             jQuery(document).ready(function() {
-                reEvaluateLic(<?php echo json_encode(trim(get_option('wpmst_cfg_license_key'))); ?>, <?php echo json_encode($mstversion); ?>, <?php echo json_encode($wp_version); ?>, callBackLicEval);
+                reEvaluateLic(<?php echo json_encode(trim(get_option('wpmst_cfg_license_key'))); ?>, callBackLicEval);
             });
         </script>
         <?php
@@ -1978,7 +2029,7 @@ function wpmst_admin_notice() {
 
 
 // [frontend endpoint] double opt in url
-add_action( 'wp_loaded', 'wpmst_double_opt_check' );
+add_action( 'plugins_loaded', 'wpmst_double_opt_check', 1 );
 function wpmst_double_opt_check() {
     if(isset($_GET['confirm_subscribe']) || isset($_GET['confirm_unsubscribe'])){  // only load stuff when needed
         $log = MstFactory::getLogger();
@@ -1989,6 +2040,8 @@ function wpmst_double_opt_check() {
     }else{
         return; // nothing relevant follows below
     }
+
+    $redirectLocation = null;
     if(isset($_GET['confirm_subscribe']) && $_GET['confirm_subscribe'] == "indeed") {
         $log->debug('indeed - subscribe: '.print_r($_REQUEST, true));
         $successful = 0;
@@ -2056,13 +2109,9 @@ function wpmst_double_opt_check() {
                 $successful = 0;
             }
         }
-        header("HTTP/1.1 301 Moved Permanently");
-        header("Status: 301 Moved Permanently");
-        header("Location: " . plugins_url() . "/wp-mailster/view/subscription/subscribe.php?success=" . $successful);
-        header("Connection: close");
-        exit(0);
-    }
-    if(isset($_GET['confirm_unsubscribe']) && $_GET['confirm_unsubscribe'] == "indeed") {
+        $redirectLocation = plugins_url() . "/wp-mailster/view/subscription/subscribe.php?success=" . $successful;
+
+    }elseif(isset($_GET['confirm_unsubscribe']) && $_GET['confirm_unsubscribe'] == "indeed") {
         $log->debug('indeed - unsubscribe: '.print_r($_REQUEST, true));
         if( isset($_REQUEST['sm']) ) {
             $unsubscribeMode = intval($_REQUEST['sm']);
@@ -2113,15 +2162,21 @@ function wpmst_double_opt_check() {
                 $unsubscribeFailed = true;
             }
 
-            $_SESSION['nonce_mst_frontend_unsub_confirm'] =  wp_create_nonce( 'mst_frontend_unsub_confirm' );
-            $_SESSION['hashOk'] = $hashOk;
-            $_SESSION['listId'] = $listId;
-            $_SESSION['listName'] = $listName;
-            $_SESSION['email'] = $email;
-            $_SESSION['mailId'] = $mailId;
-            $_SESSION['salt'] = $salt;
-            $_SESSION['hash'] = $hash;
-            $_SESSION['query'] = get_site_url().'?confirm_unsubscribe=indeed2';
+            $requestId = sprintf("%08x", abs(crc32($_SERVER['REMOTE_ADDR'] . $_SERVER['REQUEST_TIME'] . $_SERVER['REMOTE_PORT'])));
+            $transientId = 'mst_frontend_unsub_confirm'.'_'.$requestId;
+
+            $unsubInfo = array();
+            $unsubInfo['nonce_mst_frontend_unsub_confirm'] =  wp_create_nonce( 'mst_frontend_unsub_confirm' );
+            $unsubInfo['hashOk'] = $hashOk;
+            $unsubInfo['listId'] = $listId;
+            $unsubInfo['listName'] = $listName;
+            $unsubInfo['email'] = $email;
+            $unsubInfo['mailId'] = $mailId;
+            $unsubInfo['salt'] = $salt;
+            $unsubInfo['hash'] = $hash;
+            $unsubInfo['query'] = get_site_url().'?confirm_unsubscribe=indeed2';
+
+            set_transient($transientId, $unsubInfo, HOUR_IN_SECONDS);
 
         } elseif($unsubscribeMode == MstConsts::UNSUBSCRIBE_MODE_DOUBLE_OPT_IN) {
             if( isset($_REQUEST['si']) ) {
@@ -2148,10 +2203,9 @@ function wpmst_double_opt_check() {
                 $isRecipient = $recips->isRecipient($listId, $subscribeInfo->email);
                 if($isRecipient){
                     $log->debug($subscribeInfo->email.' is a recipient of list '.$listId);
-                    $success = $subscrUtils->unsubscribeUser($subscribeInfo->email, $listId);
-                    $tmpUser = $subscrUtils->getUserByEmail($subscribeInfo->email);
-                    $subscrUtils->sendWelcomeOrGoodbyeSubscriberMsg($tmpUser['name'], $subscribeInfo->email, $listId, MstConsts::SUB_TYPE_UNSUBSCRIBE);
+                    list($success, $tmpUser) = $subscrUtils->unsubscribeUser($subscribeInfo->email, $listId);
                     if($success){
+                        $subscrUtils->sendWelcomeOrGoodbyeSubscriberMsg($tmpUser['name'], $subscribeInfo->email, $listId, MstConsts::SUB_TYPE_UNSUBSCRIBE);
                         $log->debug('Unsubscribing successful');
                         // ####### TRIGGER NEW EVENT #######
                         $mstEvents = MstFactory::getEvents();
@@ -2160,7 +2214,8 @@ function wpmst_double_opt_check() {
                         $subscrUtils->deleteSubscriptionInfo($subscribeInfo->id);
                         $unsubscribeCompletedOk = true;
                     } else {
-                        $log->debug('Unsubscribing failed');
+                        $log->error('Unsubscribing failed');
+                        $log->error('wpmst_double_opt_check - double-opt-in - Not possible to unsubscribe email '.$subscribeInfo->email.' from list '.$listId.', tmpUser: '.print_r($tmpUser, true));
                         $unsubscribeFailed = true;
                     }
                 } else {
@@ -2186,27 +2241,29 @@ function wpmst_double_opt_check() {
         }
         if($unsubscribeFormNeeded){
             $query[] = 'uf=1';
-            if($email){
-                $query[] = 'ea='.$email;
+            if(isset($requestId)) {
+                $query[] = 'rid=' . urlencode($requestId);
             }
-            $query[] = 'ln='.urlencode($listName);
         }
         $queryStr = implode('&', $query);
 
-        header("HTTP/1.1 301 Moved Permanently");
-        header("Status: 301 Moved Permanently");
-        header("Location: " . plugins_url() . "/wp-mailster/view/subscription/unsubscribe.php?" . $queryStr);
-        header("Connection: close");
-        exit(0);
-    }
-    if(isset($_GET['confirm_unsubscribe']) && $_GET['confirm_unsubscribe'] == "indeed2") {
+        $redirectLocation = plugins_url() . "/wp-mailster/view/subscription/unsubscribe.php?" . $queryStr;
+
+    }elseif(isset($_GET['confirm_unsubscribe']) && $_GET['confirm_unsubscribe'] == "indeed2") {
         $log->debug('indeed2 - unsubscribe');
-        $listId = intval($_SESSION['listId']);
-        $mailId = intval($_SESSION['mailId']);
-        $salt = intval($_SESSION['salt']);
-        $hashOk = (boolean)($_SESSION['hashOk']);
-        $nonceFromSession = $_SESSION['nonce_mst_frontend_unsub_confirm'];
-        $hash = sanitize_text_field($_SESSION['hash']);
+
+        $requestId = sanitize_text_field($_REQUEST['rid']);
+        $transientId = 'mst_frontend_unsub_confirm'.'_'.$requestId;
+        $unsubInfo = get_transient($transientId);
+        $log->debug('indeed2 - unsubscribe transientId: '.$transientId.', unsubInfo: '.print_r($unsubInfo, true));
+
+        $listId = array_key_exists('listId', $unsubInfo) ? $unsubInfo['listId'] : 0;
+        $mailId = array_key_exists('mailId', $unsubInfo) ? $unsubInfo['mailId'] : 0;
+        $salt = array_key_exists('salt', $unsubInfo) ? $unsubInfo['salt'] : '';
+        $hashOk = (boolean)(array_key_exists('hashOk', $unsubInfo) ? $unsubInfo['hashOk'] : false);
+        $nonceFromSession = array_key_exists('nonce_mst_frontend_unsub_confirm', $unsubInfo) ? $unsubInfo['nonce_mst_frontend_unsub_confirm'] : '';
+
+        $hash = array_key_exists('hash', $unsubInfo) ? $unsubInfo['hash'] : '';
         $email = sanitize_text_field($_REQUEST['email']);
         $log->debug('listId: '.$listId.', '.'mailId: '.$mailId.', '.'salt: '.$salt.', '.'hashOk: '.$hashOk.', '.'nonceFromSession: '.$nonceFromSession.', '.'hash: '.$hash.', '.'email: '.$email);
 
@@ -2224,13 +2281,13 @@ function wpmst_double_opt_check() {
             if($isRecipient){
                 if($mList->unsubscribe_mode != MstConsts::UNSUBSCRIBE_MODE_DOUBLE_OPT_IN){
                     $log->debug('Double Opt-in unsubscribe mode not activated (frontend)');
-                    $success = $subscribeUtils->unsubscribeUser($email, $listId);
-                    $tmpUser = $subscribeUtils->getUserByEmail($email);
-                    $subscribeUtils->sendWelcomeOrGoodbyeSubscriberMsg($tmpUser['name'], $email, $listId, MstConsts::SUB_TYPE_UNSUBSCRIBE);
+                    list($success, $tmpUser) = $subscribeUtils->unsubscribeUser($email, $listId);
                     if($success){
                         $unsubscribeCompletedOk = true;
                         $message = __('Successfully unsubscribed','wp-mailster');
+                        $subscribeUtils->sendWelcomeOrGoodbyeSubscriberMsg($tmpUser['name'], $email, $listId, MstConsts::SUB_TYPE_UNSUBSCRIBE);
                     }else{
+                        $log->error('wpmst_double_opt_check - indeed2 - Not possible to unsubscribe email '.$email.' from list '.$listId.', tmpUser: '.print_r($tmpUser, true));
                         $unsubscribeFailed = true;
                         $message = __('Unsubscription failed','wp-mailster');
                     }
@@ -2264,17 +2321,19 @@ function wpmst_double_opt_check() {
 
         $queryStr = implode('&', $query);
 
-        header("HTTP/1.1 301 Moved Permanently");
-        header("Status: 301 Moved Permanently");
-        header("Location: " . plugins_url() . "/wp-mailster/view/subscription/unsubscribe2.php?" . $queryStr);
-        header("Connection: close");
-        exit(0);
+        $redirectLocation = plugins_url() . "/wp-mailster/view/subscription/unsubscribe2.php?" . $queryStr;
+    }
 
+    if($redirectLocation){
+        $log->debug('redirect to '.$redirectLocation);
+        if(wp_redirect($redirectLocation)){
+            exit;
+        }
     }
 }
 
 // [frontend endpoint] moderation decision
-add_action( 'wp_loaded', 'wpmst_moderation_decision' );
+add_action( 'plugins_loaded', 'wpmst_moderation_decision', 1 );
 function wpmst_moderation_decision() {
     if(isset($_GET['wpmst-moderate'])){  // only load stuff when needed
         $log = MstFactory::getLogger();
@@ -2317,10 +2376,6 @@ function wpmst_moderation_decision() {
         $mList = $listUtils->getMailingList($listId);
         $saltedKeyHash = $hashUtils->getModerationKey($salt, $mail->hashkey);
         $hashOk = ($saltedKeyHash==$hash);
-        $_SESSION['wpmst_mod_decision_mail_id'] = $mailId;
-        $_SESSION['wpmst_mod_decision_hash'] = $hash;
-        $_SESSION['wpmst_mod_decision_salt'] = $salt;
-        $_SESSION['wpmst_mod_decision_list_id'] = $listId;
         if($hashOk){
             if(isset($_GET['wpmst-moderate']) && $_GET['wpmst-moderate'] == "approve"){
                 $targetPage = 'approve';
@@ -2352,17 +2407,17 @@ function wpmst_moderation_decision() {
         }else{
             $log->warning('wpmst_moderation_decision Moderation failed, hash was not correct');
         }
-        $_SESSION['wpmst_mod_decision_result_obj'] = $res;
     }else{
         $log->warning('wpmst_moderation_decision Moderation failed, mail ID not found');
     }
 
     if($doForward){
-        header("HTTP/1.1 301 Moved Permanently");
-        header("Status: 301 Moved Permanently");
-        header("Location: " . plugins_url() . "/wp-mailster/view/moderation/".$targetPage.".php?success=" . $successful);
-        header("Connection: close");
-        exit(0);
+        $redirectLocation = plugins_url() . "/wp-mailster/view/moderation/".$targetPage.".php?success=" . $successful;
+        $log->debug('wpmst_moderation_decision redirectLocation: '.$redirectLocation);
+
+        if(wp_redirect($redirectLocation)){
+            exit;
+        }
     }
 }
 

@@ -32,51 +32,23 @@ class MstSubscribe_Widget extends WP_Widget {
 	 */
 	public function widget( $args, $instance ) {
         $log = MstFactory::getLogger();
-        $headerTxt = apply_filters( 'Mailing List Subscription', $instance['title'] );
+        $headerTxt = array_key_exists('title', $instance) ? $instance['title'] : '';
+        $headerTxt = apply_filters( 'wpmailster_widget_header', $headerTxt );
 		echo $args['before_widget'];
 		if ( ! empty( $headerTxt ) ) {
 			echo $args['before_title'] . $headerTxt . $args['after_title'];
 		}
 
-		$subscrUtils = MstFactory::getSubscriberPlugin();
-
 		$settings = array();
 
-		if(isset($instance['subscriber_type'])) {
-			$subscriberType = $instance['subscriber_type'];
-		} else {
-			$subscriberType = 1;
-		}
-		if(isset($instance['design_choice'])) {
-			$designChoice = $instance['design_choice'];
-		} else {
-			$designChoice = 0;
-		}
-		if(isset($instance['prefix_class'])) {
-			$cssPrefix = $instance['prefix_class'];
-		} else {
-			$cssPrefix = "";
-		}
-		if(isset($instance['list_label'])) {
-			$listLabel = $instance['list_label'];
-		} else {
-			$listLabel = "";
-		}
-		if(isset($instance['list_choice'])) {
-			$listChoice = $instance['list_choice'];
-		} else {
-			$listChoice = 0;
-		}
-		if(isset($instance['captcha'])) {
-			$captcha = $instance['captcha'];
-		} else {
-			$captcha = 0;
-		}
-		if(isset($instance['hide_list_name'])) {
-			$hideListName = $instance['hide_list_name'];
-		} else {
-			$hideListName = 0;
-		}
+        $subscriberType = (isset($instance['subscriber_type'])) ? $instance['subscriber_type'] : 1;
+        $designChoice = (isset($instance['design_choice'])) ? $instance['design_choice'] : 0;
+        $cssPrefix = (isset($instance['prefix_class'])) ? $instance['prefix_class'] : "";
+        $listLabel = (isset($instance['list_label'])) ? $instance['list_label'] : "";
+        $listChoice = (isset($instance['list_choice'])) ? $instance['list_choice'] : 0;
+        $captcha = (isset($instance['captcha'])) ? $instance['captcha'] : 0;
+        $hideListName = (isset($instance['hide_list_name'])) ? $instance['hide_list_name'] : 0;
+
 		$digestChoice =  get_option('digest_choice', 0);
 		$suggestUserData = get_option('suggest_user_data', 1);
 		$enforceUserData = get_option('enforce_user_data', 0);
@@ -84,86 +56,25 @@ class MstSubscribe_Widget extends WP_Widget {
         $log->debug('subscribe-widget with args '.print_r($args, true).' has instance settings: '.print_r($instance, true));
 
 		if($subscriberType == 1){
-			if(isset($instance['hide_subscriber_name'])) {
-				$hideSubscriberName = $instance['hide_subscriber_name'];
-			} else {
-				$hideSubscriberName = "";
-			}
-			if(isset($instance['subscription_group_choice'])) {
-				$subscribeAdd2Group = $instance['subscription_group_choice'];
-			} else {
-				$subscribeAdd2Group = "";
-			}
-			if(isset($instance['subscriber_name'])) {
-				$nameLabel = $instance['subscriber_name'];
-			} else {
-				$nameLabel = "";
-			}
-			if(isset($instance['subscriber_email'])) {
-				$emailLabel = $instance['subscriber_email'];
-			} else {
-				$emailLabel = "";
-			}
-			if(isset($instance['subscribe_button'])) {
-				$buttonTxt = $instance['subscribe_button'];
-			} else {
-				$buttonTxt = "";
-			}
-			if(isset($instance['subscribe_thank_msg'])) {
-				$submitTxt = $instance['subscribe_thank_msg'];
-			} else {
-				$submitTxt = "";
-			}
-			if(isset($instance['subscribe_confirm_email_msg'])) {
-				$submitConfirmTxt = $instance['subscribe_confirm_email_msg'];
-			} else {
-				$submitConfirmTxt = "";
-			}
-			if(isset($instance['subscribe_error_msg'])) {
-				$errorTxt = $instance['subscribe_error_msg'];
-			} else {
-				$errorTxt = "";
-			}
-			if(isset($instance['subscriber_smart_hide'])) {
-				$smartHide = $instance['subscriber_smart_hide'];
-			} else {
-				$smartHide = "";
-			}
-
+            $hideSubscriberName = (isset($instance['hide_subscriber_name'])) ? $instance['hide_subscriber_name'] : "";
+            $subscribeAdd2Group = (isset($instance['subscription_group_choice'])) ? $instance['subscription_group_choice'] : "";
+            $nameLabel = (isset($instance['subscriber_name'])) ? $instance['subscriber_name'] : "";
+            $emailLabel = (isset($instance['subscriber_email'])) ? $instance['subscriber_email'] : "";
+            $buttonTxt = (isset($instance['subscribe_button'])) ? $instance['subscribe_button'] : "";
+            $submitTxt = (isset($instance['subscribe_thank_msg'])) ? $instance['subscribe_thank_msg'] : "";
+            $submitConfirmTxt = (isset($instance['subscribe_confirm_email_msg'])) ? $instance['subscribe_confirm_email_msg'] : "";
+            $errorTxt = (isset($instance['subscribe_error_msg'])) ? $instance['subscribe_error_msg'] : "";
+            $smartHide = (isset($instance['subscriber_smart_hide'])) ? $instance['subscriber_smart_hide'] : "";
 		} else {
 			$hideSubscriberName = 0;
 			$subscribeAdd2Group = 0;
 			$nameLabel = '';
-			if(isset($instance['unsubscriber_email'])) {
-				$emailLabel = $instance['unsubscriber_email'];
-			} else {
-				$emailLabel = "";
-			}
-			if(isset($instance['unsubscribe_button'])) {
-				$buttonTxt = $instance['unsubscribe_button'];
-			} else {
-				$buttonTxt = "";
-			}
-			if(isset($instance['unsubscribe_thank_msg'])) {
-				$submitTxt = $instance['unsubscribe_thank_msg'];
-			} else {
-				$submitTxt = "";
-			}
-			if(isset($instance['unsubscribe_confirm_email_msg'])) {
-				$submitConfirmTxt = $instance['unsubscribe_confirm_email_msg'];
-			} else {
-				$submitConfirmTxt = "";
-			}
-			if(isset($instance['unsubscribe_error_msg'])) {
-				$errorTxt = $instance['unsubscribe_error_msg'];
-			} else {
-				$errorTxt = "";
-			}
-			if(isset($instance['unsubscriber_smart_hide'])) {
-				$smartHide = $instance['unsubscriber_smart_hide'];
-			} else {
-				$smartHide = "";
-			}
+            $emailLabel = (isset($instance['unsubscriber_email'])) ? $instance['unsubscriber_email'] : "";
+            $buttonTxt = (isset($instance['unsubscribe_button'])) ? $instance['unsubscribe_button'] : "";
+            $submitTxt = (isset($instance['unsubscribe_thank_msg'])) ? $instance['unsubscribe_thank_msg'] : "";
+            $submitConfirmTxt = (isset($instance['unsubscribe_confirm_email_msg'])) ? $instance['unsubscribe_confirm_email_msg'] : "";
+            $errorTxt = (isset($instance['unsubscribe_error_msg'])) ? $instance['unsubscribe_error_msg'] : "";
+            $smartHide = (isset($instance['unsubscriber_smart_hide'])) ? $instance['unsubscriber_smart_hide'] : "";
 		}
 
 		if($listChoice == 0){
@@ -220,30 +131,18 @@ class MstSubscribe_Widget extends WP_Widget {
         $formSessionInfo->id = $formIdentifier;
         $formSessionInfo->type = ($subscriberType == 1 ? 'subscribe' : 'unsubscribe');
         $formSessionInfo->origin = 'widget';
-        $formSessionInfo->wp_widget_id = $args['widget_id'];
+        $formSessionInfo->wp_widget_id = array_key_exists('widget_id', $args) ? $args['widget_id'] : 'no_wp_id';
         $formSessionInfo->submitTxt = $submitTxt;
         $formSessionInfo->submitConfirmTxt = $submitConfirmTxt;
         $formSessionInfo->errorTxt = $errorTxt;
         $formSessionInfo->captcha = $settings['captcha'];
         $formSessionInfo->subscribeAdd2Group = $subscribeAdd2Group;
 
-        if(session_status() == PHP_SESSION_NONE){
-            $log->debug('No session detected, start new session (PHP: '.phpversion().')');
-            session_start();
-        }
+        $transientId = 'wpmst_subscribe_forms'.'_'.$formIdentifier;
+        $log->debug('widget Store to transient '.$transientId.': '.print_r($formSessionInfo, true));
+        set_transient($transientId, $formSessionInfo,HOUR_IN_SECONDS);
 
-        if(array_key_exists('wpmst_subscribe_forms', $_SESSION)){
-            $log->debug('subscribe-widget Already '.count($_SESSION['wpmst_subscribe_forms']).' forms in session');
-            $subscribeFormsInSession = $_SESSION['wpmst_subscribe_forms'];
-        }else{
-            $log->debug('subscribe-widget No forms in session, yet');
-            $subscribeFormsInSession = array();
-        }
-        $subscribeFormsInSession[] = $formSessionInfo;
-        $_SESSION['wpmst_subscribe_forms'] = $subscribeFormsInSession;
-        $log->debug('subscribe-widget Now '.count($_SESSION['wpmst_subscribe_forms']).' forms in session');
-        //if( !is_admin() ) $log->debug('subscribe-widget SESSION after adding formId '.$formIdentifier.': '.print_r($_SESSION['wpmst_subscribe_forms'], true));
-
+        $subscrUtils = MstFactory::getSubscriberPlugin();
 		if($subscriberType == 1){
 			$subscrUtils->getSubscriberHtml($settings, $formIdentifier, false);
 		}else{

@@ -4,36 +4,13 @@
 	}
 	$users = null;
     $inputVarOffset = 40;
-	if( isset($_POST['importtask']) ) {
-		$importtask  = sanitize_text_field($_POST['importtask']);
-	} else {
-		$importtask = "";
-	}
-	if( isset($_POST['targetgroup']) ) {
-		$targetgroup  = intval($_POST['targetgroup']);
-	} else {
-		$targetgroup = 0;
-	}
-	if( isset($_POST['targetlist']) ) {
-		$targetlist  = intval($_POST['targetlist']);
-	} else {
-		$targetlist = 0;
-	}
-	if( isset($_POST['duplicateopt']) ) {
-		$duplicateopt  = intval($_POST['duplicateopt']);
-	} else {
-		$duplicateopt = 0;
-	}
-	if( isset($_POST['newgroupname']) ) {
-		$newgroupname  = sanitize_text_field($_POST['newgroupname']);
-	} else {
-		$newgroupname = "";
-	}
-	if( isset($_POST['importtarget']) ) {
-		$importtarget  = sanitize_text_field($_POST['importtarget']);
-	} else {
-		$importtarget = "";
-	}
+
+    $importtask = ( isset( $_POST['importtask'] ) ) ? sanitize_text_field( $_POST['importtask'] ) : "";
+    $targetgroup = ( isset( $_POST['targetgroup'] ) ) ? intval( $_POST['targetgroup'] ) : 0;
+    $targetlist = ( isset( $_POST['targetlist'] ) ) ? intval( $_POST['targetlist'] ) : 0;
+    $duplicateopt = ( isset( $_POST['duplicateopt'] ) ) ? intval( $_POST['duplicateopt'] ) : 0;
+    $newgroupname = ( isset( $_POST['newgroupname'] ) ) ? sanitize_text_field( $_POST['newgroupname'] ) : "";
+    $importtarget = ( isset( $_POST['importtarget'] ) ) ? sanitize_text_field( $_POST['importtarget'] ) : "";
 
 	$listsModel = MstFactory::getListsModel();
 	$groupsModel = MstFactory::getGroupModel();
@@ -48,58 +25,20 @@
 	if(isset($_POST['task']) && $_POST['task'] == "startimport") {
 		$log       = MstFactory::getLogger();
 		$mailUtils = MstFactory::getMailUtils();
-		
-		if ( isset( $_POST['filepath'] ) ) {
-			$filePath = sanitize_text_field( $_POST['filepath'] );
-		} else {
-			$filePath = "";
-		}
-		if ( isset( $_POST['autoformat'] ) ) {
-			$autoFormat = intval( $_POST['autoformat'] );
-		} else {
-			$autoFormat = 0;
-		}
+
+        $filePath = ( isset( $_POST['filepath'] ) ) ? sanitize_text_field( $_POST['filepath'] ) : "";
+        $autoFormat = ( isset( $_POST['autoformat'] ) ) ? intval( $_POST['autoformat'] ) : 0;
 		$autoFormat = ($autoFormat > 0 ? true : false);
-		if ( isset( $_POST['delimiter'] ) ) {
-			$delimiter = sanitize_text_field( $_POST['delimiter'] );
-		} else {
-			$delimiter = "";
-		}
-		if ( isset( $_POST['dataorder'] ) ) {
-			$dataorder = sanitize_text_field( $_POST['dataorder'] );
-		} else {
-			$dataorder = "";
-		}
-		if ( isset( $_POST['importtask'] ) ) {
-			$importtask = sanitize_text_field( $_POST['importtask'] );
-		} else {
-			$importtask = "";
-		}
-		if ( isset( $_POST['targetgroup'] ) ) {
-			$targetgroup = sanitize_text_field( $_POST['targetgroup'] );
-		} else {
-			$targetgroup = "";
-		}
-		if ( isset( $_POST['duplicateopt'] ) ) {
-			$duplicateopt = sanitize_text_field( $_POST['duplicateopt'] );
-		} else {
-			$duplicateopt = "";
-		}
-		if ( isset( $_POST['targetlist'] ) ) {
-			$targetlist = sanitize_text_field( $_POST['targetlist'] );
-		} else {
-			$targetlist = "";
-		}
-		if ( isset( $_POST['newgroupname'] ) ) {
-			$newGroupName = sanitize_text_field( $_POST['newgroupname'] );
-		} else {
-			$newGroupName = "";
-		}
-		if ( isset( $_POST['datasource'] ) ) {
-			$dataSource = sanitize_text_field( $_POST['datasource'] );
-		} else {
-			$dataSource = "";
-		}
+
+        $delimiter = ( isset( $_POST['delimiter'] ) ) ? sanitize_text_field( $_POST['delimiter'] ) : "";
+        $dataorder = ( isset( $_POST['dataorder'] ) ) ? sanitize_text_field( $_POST['dataorder'] ) : "";
+        $importtask = ( isset( $_POST['importtask'] ) ) ? sanitize_text_field( $_POST['importtask'] ) : "";
+        $targetgroup = ( isset( $_POST['targetgroup'] ) ) ? sanitize_text_field( $_POST['targetgroup'] ) : "";
+        $duplicateopt = ( isset( $_POST['duplicateopt'] ) ) ? sanitize_text_field( $_POST['duplicateopt'] ) : "";
+        $targetlist = ( isset( $_POST['targetlist'] ) ) ? sanitize_text_field( $_POST['targetlist'] ) : "";
+        $newGroupName = ( isset( $_POST['newgroupname'] ) ) ? sanitize_text_field( $_POST['newgroupname'] ) : "";
+        $dataSource = ( isset( $_POST['datasource'] ) ) ? sanitize_text_field( $_POST['datasource'] ) : "";
+
 		$uploaded = false;
 		$log->debug( 'Starting CSV import...' );
 		$log->debug( 'Data Source: ' . $dataSource );
@@ -443,15 +382,8 @@
 
 	function import()
 	{
-		if(isset($_POST['importtarget'])) {
-			$importtarget = sanitize_text_field($_POST['importtarget']);
-		} else {
-			$importtarget = "";
-		}
-		if (!session_id()) {
-			session_start();
-		}
-		$_SESSION['importtarget'] = $importtarget;
+        $importTarget = (isset($_POST['importtarget'])) ? sanitize_text_field($_POST['importtarget']) : "";
+        set_transient('wpmst_trnsnt_import_target', $importTarget, HOUR_IN_SECONDS);
 		$groupModel = MstFactory::getGroupModel();
 		$listsModel = MstFactory::getListsModel();
 		$groupUsersModel = MstFactory::getGroupUsersModel();
@@ -460,36 +392,13 @@
 	function saveimport()
 	{
 	    $log = MstFactory::getLogger();
-		if( isset($_POST['importtask']) ) {
-			$importtask  = sanitize_text_field($_POST['importtask']);
-		} else {
-			$importtask = "";
-		}
-		if( isset($_POST['targetgroup']) ) {
-			$targetgroup  = intval($_POST['targetgroup']);
-		} else {
-			$targetgroup = 0;
-		}
-		if( isset($_POST['targetlist']) ) {
-			$targetlist  = intval($_POST['targetlist']);
-		} else {
-			$targetlist = 0;
-		}
-		if( isset($_POST['usercount']) ) {
-			$userCr  = intval($_POST['usercount']);
-		} else {
-			$userCr = 0;
-		}
-		if( isset($_POST['newgroupname']) ) {
-			$newGroupName  = sanitize_text_field($_POST['newgroupname']);
-		} else {
-			$newGroupName = "";
-		}
-		if( isset($_POST['duplicateopt']) ) {
-			$duplicateopt  = sanitize_text_field($_POST['duplicateopt']);
-		} else {
-			$duplicateopt = "";
-		}
+        $importtask  = ( isset($_POST['importtask']) ) ? sanitize_text_field($_POST['importtask']) : "";
+        $targetgroup  = ( isset($_POST['targetgroup']) ) ? intval($_POST['targetgroup']) : 0;
+        $targetlist  = ( isset($_POST['targetlist']) ) ? intval($_POST['targetlist']) : 0;
+        $userCr  = ( isset($_POST['usercount']) ) ? intval($_POST['usercount']) : 0;
+        $newGroupName  = ( isset($_POST['newgroupname']) ) ? sanitize_text_field($_POST['newgroupname']) : "";
+        $duplicateopt  = ( isset($_POST['duplicateopt']) ) ? sanitize_text_field($_POST['duplicateopt']) : "";
+
 		$addedToList = false;
 		$addedToGroup = false;
 
@@ -1005,9 +914,7 @@
 	</script>
 
 <?php
-
 	function wpmst_parse_file_errors($file = ''){
-
 		$result = array();
 		$result['error'] = 0;
 
@@ -1024,12 +931,11 @@
 	/**
 	 * logic for cancel an action
 	 */
-	function cancel()
-	{
+	function cancel(){
 		// TODO get Params to determine where to return to (e.g. users, groups, list....)
 		//$this->setRedirect( 'index.php?option=com_mailster&view=groupusers' );
 	}
 
-	function reviewimports() {
+	function reviewimports(){
 		import();
 	}

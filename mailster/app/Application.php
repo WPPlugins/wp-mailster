@@ -51,8 +51,8 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 			
 			
 			$currentVersion = get_bloginfo('version');
-			$wpVersionOk		= version_compare($currentVersion,'3.4.0'); // at least WordPress 3.4.0
-			$phpVersionOk 	= (floatval(phpversion()) >= 5.0); // at least PHP 5.0
+			$wpVersionOk	= version_compare($currentVersion,'5.3.0'); // at least WordPress 5.3.0
+			$phpVersionOk 	= (floatval(phpversion()) >= 5.6); // at least PHP 5.6
 			$dbCollationOk 	= $dbUtils->userTableCollationOk();
 			$imapExtOk 		= $env->imapExtensionInstalled();
             $openSslInstalled = $env->openSSLExtensionInstalled();

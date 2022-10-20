@@ -63,21 +63,10 @@ class mst_frontend_subscribe extends wpmst_mailster {
         $formSessionInfo->errorTxt = $scConfig->errorTxt;
         $formSessionInfo->captcha = $scConfig->captcha;
 
-        if(session_status() == PHP_SESSION_NONE){
-            $log->debug('generateForm No session detected, start new session (PHP: '.phpversion().')');
-            session_start();
-        }
+        $transientId = 'wpmst_subscribe_forms'.'_'.$formIdentifier;
+        $log->debug('generateForm Store to transient '.$transientId.': '.print_r($formSessionInfo, true));
+        set_transient($transientId, $formSessionInfo,HOUR_IN_SECONDS);
 
-        if(array_key_exists('wpmst_subscribe_forms', $_SESSION)){
-            $log->debug('generateForm Already '.count($_SESSION['wpmst_subscribe_forms']).' subscribe forms in session');
-            $subscribeFormsInSession = $_SESSION['wpmst_subscribe_forms'];
-        }else{
-            $log->debug('generateForm No subscribe forms in session, yet');
-            $subscribeFormsInSession = array();
-        }
-        $subscribeFormsInSession[] = $formSessionInfo;
-        $_SESSION['wpmst_subscribe_forms'] = $subscribeFormsInSession;
-        $log->debug('generateForm Now '.count($_SESSION['wpmst_subscribe_forms']).' subscribe forms in session');
         $settings = (array)$scConfig;
         if($formType === 'subscribe'){
             $subscriberPlugin->getSubscriberHtml($settings, $formIdentifier, false);
@@ -90,7 +79,7 @@ class mst_frontend_subscribe extends wpmst_mailster {
     }
 
     public static function loadShortcodeSettings($formType, $atts, $content){
-        $buttonTxtDefault = ($formType == 'subscribe') ? __('Subscribe', 'wp-mailster') : __('Unubscribe', 'wp-mailster');
+        $buttonTxtDefault = ($formType == 'subscribe') ? __('Subscribe', 'wp-mailster') : __('Unsubscribe', 'wp-mailster');
         $headerTxtDefault = ($formType == 'subscribe') ? __('WP Mailster Mailing List Subscription', 'wp-mailster') : __('WP Mailster Mailing List Unsubscription', 'wp-mailster');
         $submitTxtDefault = ($formType == 'subscribe') ? __('Thank you for subscribing', 'wp-mailster') : __('Successfully unsubscribed', 'wp-mailster');
         $errorTxtDefault = ($formType == 'subscribe') ? __('Subscription error occurred. Please try again.', 'wp-mailster') : __('Unubscription error occurred. Please try again.', 'wp-mailster');

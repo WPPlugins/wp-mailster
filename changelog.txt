@@ -1,5 +1,26 @@
 == Changelog ==
 
+= 1.8.3 =
+*Release Date - October 20th, 2022*
+
+*   [Improvement] For address mode = TO (single recipient per email), pre-fill email address in unsubscribe links
+*   [Improvement] Stop using $_SESSION to avoid problems with WP health check etc.
+*   [Improvement] Introduce various filters for altering the subscribe/unsubscribe endpoints headers, text and buttons
+*   [Improvement] Introduce filter wpmailster_email_processing_attachment_default_filename to override default attachment filename (mst_no_filename) if needed
+*   [Bug Fix] Subscribe and unsubscribe dialogs can now be translated
+*   [Bug Fix] Fixed unsubscribe problem: when for one email address, there is a both a WordPress and a WP Mailster user, both get unsubscribed
+*   [Bug Fix] License key can be saved in WP Mailster settings if ad-hoc check/validation fails
+*   [Bug Fix] Change license backend callbacks to be executed server side (to avoid issues with CSP / Content Security Policy blocking in browsers)
+*   [Bug Fix] Remove several PHP notices
+
+= 1.8.2 =
+*Release Date - August 23rd, 2022*
+
+*   [Improvement] Store log file now in wp-content/uploads/wp-mailster directory to avoid problems on plugin updates/upgrades/downgrades
+*   [Bug Fix] mst_emails shortcode's list ID (lid) filter works again
+*   [Bug Fix] Goodbye/welcome messages were not sent in some situations where admin changed list memberships
+*   [Bug Fix] Support special characters in passwords (slash, "/", was missing)
+
 = 1.8.1 =
 *Release Date - July 27th, 2022*
 
@@ -421,23 +442,3 @@
 *Release Date - January 3rd, 2017*
 
 *   Initial release
-
-
-== Upgrade Notice ==
-= 1.8.0 =
-Subscribe/unsubscribe shortcodes, UI optimizations, bug fixes (moderation mode, binary attachments, WP multisite installs)
-
-= 1.7.1 =
-CSV export includes user notes, increase plugin stability, fix CSV import, user interface improvements
-
-= 1.7.0 =
-DMARC handling, user interface fixes, avoid warnings and notices
-
-= 1.6.22 =
-Fix mailbox connection problems, fix send report recipient display, fix JS errors, update German translation
-
-= 1.6.21 =
-Fix spelling mistakes, fix PHP warnings, turn off opportunistic STARTTLS for imap_open
-
-= 1.6.20 =
-Catch digest sending problems, fix PHP warnings

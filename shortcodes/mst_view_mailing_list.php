@@ -52,7 +52,6 @@ if ( preg_match( '#' . basename( __FILE__ ) . '#', $_SERVER['PHP_SELF'] ) ) {
                     if($listId > 0) {
                         if (!isset($_REQUEST['wpmst_been_here']) || $_REQUEST['wpmst_been_here'] !== 'subscribe-done') {
                             //subscribe the user
-                            $log = MstFactory::getLogger();
                             $subscrUtils = MstFactory::getSubscribeUtils();
                             $userObj = MstFactory::getUserModel()->getUserData($user->ID, true);
                             $userName = (property_exists($userObj, 'name') && $userObj->name && !empty($userObj->name) && (strlen(trim($userObj->name)) > 0)) ? $userObj->name : $user->display_name;
@@ -83,16 +82,17 @@ if ( preg_match( '#' . basename( __FILE__ ) . '#', $_SERVER['PHP_SELF'] ) ) {
                         if (!isset($_REQUEST['wpmst_been_here']) || $_REQUEST['wpmst_been_here'] !== 'unsubscribe-done') {
                             //unsubscibe the user
                             $subscrUtils = MstFactory::getSubscribeUtils();
-                            $success = $subscrUtils->unsubscribeUser($user->user_email, $listId); // unsubscribing user...
-                            $tmpUser = $subscrUtils->getUserByEmail($user->user_email);
-                            $subscrUtils->sendWelcomeOrGoodbyeSubscriberMsg($tmpUser['name'], $user->user_email, $listId, MstConsts::SUB_TYPE_UNSUBSCRIBE);
-                            // ####### TRIGGER NEW EVENT #######
-                            $mstEvents = MstFactory::getEvents();
-                            $mstEvents->userUnsubscribedOnWebsite($user->user_email, $listId);
+                            list($success, $tmpUser) = $subscrUtils->unsubscribeUser($user->user_email, $listId); // unsubscribing user...
                             if ($success) {
+                                $subscrUtils->sendWelcomeOrGoodbyeSubscriberMsg($tmpUser['name'], $user->user_email, $listId, MstConsts::SUB_TYPE_UNSUBSCRIBE);
+                                // ####### TRIGGER NEW EVENT #######
+                                $mstEvents = MstFactory::getEvents();
+                                $mstEvents->userUnsubscribedOnWebsite($user->user_email, $listId);
+                                // #################################
                                 _e('Unsubscription successful', 'wp-mailster');
                                 $_GET['listID'] = 0; // remove from request, we are done with that one
                             } else {
+                                $log->error('subpage=unsubscribe Not possible to unsubscribe email '.$user->user_email.' from list '.$listId.', tmpUser: '.print_r($tmpUser, true));
                                 _e('There was a problem unsubscribing you from this list', 'wp-mailster');
                             }
                             $_REQUEST['wpmst_been_here'] = 'unsubscribe-done';

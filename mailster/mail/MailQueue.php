@@ -722,13 +722,12 @@ class MstMailQueue
 				. ' WHERE mail_id = \'' . $mailId . '\''
 				. ' AND email = \'' . $wpdb->_real_escape($email) . '\''
 				. ' LIMIT 1';
-			$result = $wpdb->get_results( $query );
-			//$affRows = $db->getAffectedRows();
+            $affRows = $wpdb->query( $query );
+
 			$query = 'UPDATE ' . $wpdb->prefix . 'mailster_mails'
 				. ' SET fwd_errors=fwd_errors+1'
 				. ' WHERE id = \'' . $mailId . '\'';
-			$result = $wpdb->get_results( $query );
-			//$affRows = $db->getAffectedRows();
+            $affRows = $wpdb->query( $query );
 			
 			$mailSendErrorCount = self::getErrorCountOfMail($mailId);
 			if($mailSendErrorCount >= $maxSendAttempts){
@@ -778,7 +777,7 @@ class MstMailQueue
 		}
 
 		if($query) {
-            $affRows = $wpdb->get_results($query);
+            $affRows = $wpdb->query($query);
             $log->debug('sendingComplete affRows: '.$affRows);
             return $affRows;
         }

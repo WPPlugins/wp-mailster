@@ -77,6 +77,7 @@ class MailsterModelUser extends MailsterModel
 		$log = MstFactory::getLogger();
 		$row = null;
 		if ( $is_core_user === false || $is_core_user === 0 || $is_core_user === "0" ) {
+            $log->debug('getUserData for user_id '.$userId.', is_core_user '.$is_core_user.' --> NON core load');
 			$this->setId($userId, true);
 			$rows = $this->_data;
 			if(is_array($rows) && count($rows) >= 1){
@@ -92,6 +93,7 @@ class MailsterModelUser extends MailsterModel
                 $row->is_core_user = 0;
             }
 		} else {
+            $log->debug('getUserData for user_id '.$userId.', is_core_user '.$is_core_user.' --> core user load');
 		    $this->setId($userId);
 		    $this->_isCore = 1;
 			$row = $this->getCoreUserData($userId);
@@ -106,12 +108,13 @@ class MailsterModelUser extends MailsterModel
 				}
 			}
 		}
-		$log->debug('getUserData for user_id '.$userId.', is_core_user '.$is_core_user.': '.print_r($row, true));
+		$log->debug('getUserData for user_id '.$userId.', is_core_user '.$is_core_user.' -> res: '.print_r($row, true));
 		return $row;
 	}
 	
 	//get CMS user as a Mailster user
 	public function getCoreUserData($userId) {
+        $log = MstFactory::getLogger();
         /** @var WP_User $userObj */
         $userObj = get_userdata( $userId );
         $item = new stdClass();
@@ -135,6 +138,7 @@ class MailsterModelUser extends MailsterModel
         }
         $this->_id = $userId;
         $this->_data = $item;
+        $log->debug('getCoreUserData userId '.$userId.': '.print_r($this->_data, true));
 		return $this->_data;
 	}
 	

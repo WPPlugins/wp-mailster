@@ -39,7 +39,8 @@
     <script type="text/javascript">
         var callBackLicSubInfo = function subInfoResult(response){
             if(response) {
-                var resultObject = eval(response);
+                console.log(response);
+                var resultObject = jQuery.parseJSON(response);
                 console.log(resultObject);
                 if(resultObject && resultObject.licenseInfo) {
                     var htmlInfo = '<p>';
@@ -61,12 +62,13 @@
         };
         jQuery(document).ready(function() {
             var license_key = <?php echo json_encode(trim(get_option('wpmst_cfg_license_key'))); ?>;
-            if(license_key.length > 0 && <?php echo (get_option('wpmst_cfg_version_license') !== 'free' || get_option('wpmst_cfg_current_version') !== 'free') ? 'true' : 'false'; ?> && <?php echo get_option('wpmst_cfg_allow_send') > 0 ? 'true' : 'false';  ?> ){
-                getLicSubInfo(license_key, <?php echo json_encode($mstversion); ?>, <?php echo json_encode($wp_version); ?>, <?php echo json_encode(get_option('date_format')); ?>, callBackLicSubInfo);
+            if(license_key.length > 0 && <?php echo (get_option('wpmst_cfg_version_license') !== 'free' || 'free' !== 'free') ? 'true' : 'false'; ?> && <?php echo get_option('wpmst_cfg_allow_send') > 0 ? 'true' : 'false';  ?> ){
+                getLicSubInfo(license_key, callBackLicSubInfo);
             }
         });
     </script>
 	<table class="adminform">
+        <input type="hidden" id="wpmst-licsubinfo-nonce" value="<?php echo wp_create_nonce('wpmst_licsubinfo'); ?>" />
 		<tr><th><?php _e( 'System Properties', 'wp-mailster' ); ?></th><th></th><th>&nbsp;</th></tr>
 		<tr>
 			<td width="150px" style="text-align:right;"><?php echo $appName; ?>:</td>
@@ -133,6 +135,11 @@
 				?> </td>
 			<td>&nbsp;</td>
 		</tr>
+        <tr>
+            <td width="150px" style="text-align:right;"><?php _e( 'Database prefix', 'wp-mailster' ); ?>:</td>
+            <td width="450px"><?php echo $wpdb->prefix; ?> </td>
+            <td>&nbsp;</td>
+        </tr>
 		<tr>
 			<td width="150px" style="text-align:right;"><?php _e( 'Database version', 'wp-mailster' ); ?>:</td>
 			<td width="450px"><?php echo $wpdb->db_version(); ?> </td>

@@ -79,7 +79,8 @@
 			$first_num = rand(1,5);
 			// second number random value
 			$second_num = rand(6,11);
-		
+
+            $session_var = ''; // will be overwritten below
 					
 			shuffle($operators);
 			$expression = $second_num.$operators[0].$first_num;
@@ -91,7 +92,8 @@
 				save the operation result in session to make verifications
 			*/
 
-			$_SESSION[self::SESSION_VAR_KEY] = $session_var;
+            $requestId = sprintf("%08x", abs(crc32($_SERVER['REMOTE_ADDR'] . $_SERVER['REQUEST_TIME'] . $_SERVER['REMOTE_PORT'])));
+            set_transient(self::SESSION_VAR_KEY.'_'.$requestId, $session_var, HOUR_IN_SECONDS);
 			/*
 				start the captcha image
 			*/
@@ -172,11 +174,11 @@
 			
 			$imgContent = base64_encode($imgContent);
 
-            $html = '';
-        	$html .= '<img src="data:image/jpeg;base64,';
+        	$html = '<img src="data:image/jpeg;base64,';
 			$html .= $imgContent;
 			$html .= '" alt="" id="math_captcha" />';
-			$html .= '<input type="text" name="'.self::FORM_VAR_KEY.'" value="" class="' . $cssPrefix . 'captchaAnswer"/>';
+			$html .= '<input type="text" name="'.self::FORM_VAR_KEY.'" value="" class="' . $cssPrefix . 'captchaAnswer" />';
+			$html .= '<input type="hidden" name="'.self::SESSION_VAR_KEY.'" value="'.$requestId.'" />';
 
 			if (ob_get_level()) {
 				ob_end_clean(); // deactivate output buffering
@@ -191,14 +193,13 @@
 		
 		public static function answerCorrect(){
             $log = MstFactory::getLogger();
+            $requestId = sanitize_text_field($_REQUEST[self::SESSION_VAR_KEY]);
 			$answer = sanitize_text_field($_REQUEST[self::FORM_VAR_KEY]);
-  			$correctAnswer = sanitize_text_field($_SESSION[self::SESSION_VAR_KEY]);
+  			$correctAnswer = get_transient(self::SESSION_VAR_KEY.'_'.$requestId);
             //$log->debug('MathCaptcha, Answered: '.$answer.', correct Answer: '.$correctAnswer);
-  			if($correctAnswer){
-  				if($correctAnswer == $answer){
-                    $_SESSION[self::SESSION_VAR_KEY] = "";
-  					return true;
-  				}
+  			if($correctAnswer && ($correctAnswer == $answer)){
+                  delete_transient(self::SESSION_VAR_KEY.'_'.$requestId);
+                  return true;
   			}
 			return false;
 		}

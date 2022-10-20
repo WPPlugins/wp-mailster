@@ -92,6 +92,7 @@ class MstAttachmentsUtils
 					if ($filename == '') {
 						$log->warning('We have to insert attachment file name "' .  MstConsts::ATTACHMENT_NO_FILENAME_FOUND . '" as no name is given...');
 						$filename = MstConsts::ATTACHMENT_NO_FILENAME_FOUND;
+                        $filename = apply_filters('wpmailster_email_processing_attachment_default_filename', $filename, $attachs[$a]);
 					}
 					$dispositionNr = self::getDispositionType($attachs[$a]['disposition']);
 					$contentId 	= $attachs[$a]['content_id'];

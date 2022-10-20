@@ -515,21 +515,49 @@ function validateSubmittedForm(task)
 function submitbutton(task){
 	validateSubmittedForm(task);
 }
-function reEvaluateLic(license_key, mstversion, wpversion, callBack){
-	var data2send = '{ "key": "' + license_key + '", "url": "' + window.location.protocol + "//" + window.location.host + '", "wpversion": "' + wpversion + '", "mstversion": "' + mstversion + '" }';
+function reEvaluateLic(licenseKey, callBack){
+
+	/*var data2send = '{ "key": "' + license_key + '", "url": "' + window.location.protocol + "//" + window.location.host + '", "wpversion": "' + wpversion + '", "mstversion": "' + mstversion + '" }';
 	var data = {
 		'mstAjaxData' : data2send
 	};
 	var url = "https://wpmailster.com/changeserial";
 	jQuery.post(url, data, function(response){callBack(response)}, 'json');
+	*/
+
+	let urlStr = window.location.protocol + "//" + window.location.host;
+	let data = {
+		key: licenseKey,
+		url: urlStr
+	};
+	jQuery.ajax({
+		url: ajaxurl,
+		data: jQuery.extend({
+			_wpnonce: jQuery('#wpmst-licreavluate-nonce').val(),
+			action: 'wpmst_do_lic_reavulation'
+		}, data),
+		success: function(response) {
+			callBack(response);
+		}
+	});
+
 }
-function getLicSubInfo(license_key, mstversion, wpversion, date_format, callBack){
-    var data2send = '{ "key": "' + license_key + '", "url": "' + window.location.protocol + "//" + window.location.host + '", "wpversion": "' + wpversion + '", "mstversion": "' + mstversion + '", "date_format": "' + date_format + '" }';
-    var data = {
-        'mstAjaxData' : data2send
-    };
-    var url = "https://wpmailster.com/subinfo";
-    jQuery.post(url, data, function(response){callBack(response)}, 'json');
+function getLicSubInfo(licenseKey, callBack){
+	let urlStr = window.location.protocol + "//" + window.location.host;
+	let data = {
+		key: licenseKey,
+		url: urlStr
+	};
+	jQuery.ajax({
+		url: ajaxurl,
+		data: jQuery.extend({
+			_wpnonce: jQuery('#wpmst-licsubinfo-nonce').val(),
+			action: 'wpmst_get_lic_subinfo'
+		}, data),
+		success: function(response) {
+			callBack(response);
+		}
+	});
 }
 function saveLicChkResult(daysLeft, expiryDate, expiryStatus, version){
     var data2send = '{ "daysLeft": "' + daysLeft + '", "expiryDate": "' + expiryDate + '", "expiryStatus": "' + expiryStatus + '", "version": "' + version + '" }';

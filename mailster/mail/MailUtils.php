@@ -218,6 +218,8 @@ class MstMailUtils
         if($attachmentFileName === MstConsts::ATTACHMENT_NO_FILENAME_FOUND){
             // we are in trouble, no filename found
             $log->warning('Could not find filename for attachment, will return "' . MstConsts::ATTACHMENT_NO_FILENAME_FOUND . '" for: '.print_r($mailPart, true));
+            $attachmentFileName = apply_filters('wpmailster_email_processing_attachment_default_filename', $attachmentFileName, $mailPart);
+            $log->warning('After filter: '.$attachmentFileName);
         }
         return $attachmentFileName;
     }
@@ -732,7 +734,8 @@ class MstMailUtils
 		$dateUtils = MstFactory::getDateUtils();
         $mstUtils = MstFactory::getUtils();
 		$subscrUtils = MstFactory::getSubscribeUtils();
-		$unsubscrUrl = $subscrUtils->getUnsubscribeURL($mail);
+        $includeEmailInUnsubscribeUrl = ($mList->addressing_mode == MstConsts::ADDRESSING_MODE_TO);
+		$unsubscrUrl = $subscrUtils->getUnsubscribeURL($mail, $includeEmailInUnsubscribeUrl, 'mst-unsub-email-placeholder');
 		$atEmail = $mail->from_email;
 		$atName = $mail->from_name;
         $atDescription = '';
@@ -866,8 +869,8 @@ class MstMailUtils
 			$txt_recip_email = MstConsts::TEXT_VARIABLES_RECIPIENT_EMAIL_ALT;
 			$txt_recip_name = MstConsts::TEXT_VARIABLES_RECIPIENT_NAME_ALT;
 		}
-		$txtVars = array($txt_recip_name, $txt_recip_email);
-		$repVals = array($recipName, $recipEmail);
+		$txtVars = array($txt_recip_name, $txt_recip_email, 'mst-unsub-email-placeholder');
+		$repVals = array($recipName, $recipEmail, urlencode($recipEmail));
 		$newText = str_replace($txtVars, $repVals, $text);
 		
 		return $newText;

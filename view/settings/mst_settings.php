@@ -12,10 +12,11 @@ jQuery(document).ready(function() {
 </script>
 <div class="wrap">
 <h2><?php _e("WP Mailster Settings", 'wp-mailster'); ?></h2>
-
+    <?php $this->mst_display_hidden_field('wpmst_cfg_license_key_old_prev', trim(get_option('wpmst_cfg_license_key'))); ?>
 <form method="post" action="options.php">
 	<?php settings_fields( 'wp_mailster_settings' ); ?>
 	<?php do_settings_sections( 'wp_mailster_settings' ); ?>
+    <input type="hidden" id="wpmst-licreavluate-nonce" value="<?php echo wp_create_nonce('wpmst_licreavluate'); ?>" />
 	<table class="form-table mst-general-settings">
 		<?php
 		/*  */

@@ -2,7 +2,7 @@
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, group communication, mailman alternative, group email
 Tested up to: 6.0
-Stable tag: 1.8.2.0
+Stable tag: 1.8.3.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,19 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 
 == Changelog ==
 
+= 1.8.3 =
+*Release Date - October 20th, 2022*
+
+*   [Improvement] For address mode = TO (single recipient per email), pre-fill email address in unsubscribe links
+*   [Improvement] Stop using $_SESSION to avoid problems with WP health check etc.
+*   [Improvement] Introduce various filters for altering the subscribe/unsubscribe endpoints headers, text and buttons
+*   [Improvement] Introduce filter wpmailster_email_processing_attachment_default_filename to override default attachment filename (mst_no_filename) if needed
+*   [Bug Fix] Subscribe and unsubscribe dialogs can now be translated
+*   [Bug Fix] Fixed unsubscribe problem: when for one email address, there is a both a WordPress and a WP Mailster user, both get unsubscribed
+*   [Bug Fix] License key can be saved in WP Mailster settings if ad-hoc check/validation fails
+*   [Bug Fix] Change license backend callbacks to be executed server side (to avoid issues with CSP / Content Security Policy blocking in browsers)
+*   [Bug Fix] Remove several PHP notices
+
 = 1.8.2 =
 *Release Date - August 23rd, 2022*
 
@@ -116,6 +129,9 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 
 
 == Upgrade Notice ==
+= 1.8.3 =
+Stop using PHP session, introduce various filters, fix subscribe/unsubscribe form issues, fix license key validation
+
 = 1.8.2 =
 Emails shortcode list filter fixed, Goodbye/Welcome messages for admin changes working, support slashes in passwords
 
@@ -127,7 +143,4 @@ Subscribe/unsubscribe shortcodes, UI optimizations, bug fixes (moderation mode, 
 
 = 1.7.1 =
 CSV export includes user notes, increase plugin stability, fix CSV import, user interface improvements
-
-= 1.7.0 =
-DMARC handling, user interface fixes, avoid warnings and notices
 

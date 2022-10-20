@@ -25,6 +25,7 @@ global $wp_version;
 		<?php $mstImgPath =  plugins_url( '/../asset/images/', dirname(__FILE__) );
         $imageName = 'logo_01_free.png';  ?>
 		<div class="statistics">
+            <input type="hidden" id="wpmst-licsubinfo-nonce" value="<?php echo wp_create_nonce('wpmst_licsubinfo'); ?>" />
 
 			<div class="statistic clearfix">
                 <div class="statistic-right">
