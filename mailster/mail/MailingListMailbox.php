@@ -1,6 +1,6 @@
 <?php
 	/**
-	 * @copyright (C) 2016 - 2022 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2023 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -398,10 +398,10 @@ class MstMailingListMailbox
 		}
 		
 		$content = $this->getBodyAndAttachmentsOfMail($nr, $mail);
-		$mail->body 		= $content['body'];
-		$mail->html 		= $content['html'];
-		$mail->attachments 	= $content['attachments'];		
-		$mail->has_attachments = ( count($mail->attachments) > 0 ? '1' : '0');
+        $mail->body = array_key_exists('body', $content) ? $content['body'] : null;
+        $mail->html = array_key_exists('html', $content) ? $content['html'] : null;
+        $mail->attachments = array_key_exists('attachments', $content) ? $content['attachments'] : array();
+		$mail->has_attachments = ( (is_array($mail->attachments) && count($mail->attachments) > 0) ? '1' : '0');
 		
 		return $mail;
 	}
@@ -629,7 +629,7 @@ class MstMailingListMailbox
 			$res['body'] = (!is_null($res['body'])) ? str_replace(' '.CHR(13).CHR(10),' ',$res['body']) : $res['body'];
 		}
 		$log->debug('Plain text (if available) - remove html entities...', MstConsts::LOGENTRY_MAIL_RETRIEVE);
-		$res['body'] = html_entity_decode($res['body']);
+		$res['body'] = array_key_exists('body', $res) ? html_entity_decode($res['body']) : null;
 		
 		return $res;
 	}
@@ -639,9 +639,9 @@ class MstMailingListMailbox
 		$mstUtils 	= MstFactory::getUtils();
 		$mailUtils 	= MstFactory::getMailUtils();
 		$convUtils 	= MstFactory::getConverterUtils();
-		
+
+        $attachs = array();
 		$singleContent = array();
-		$attachs = array();
 		$singleContent['body'] = null;
 		$singleContent['html'] = null;
 		$singleContent['attachments'] = array();

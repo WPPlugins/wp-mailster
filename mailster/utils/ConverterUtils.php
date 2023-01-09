@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2016 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2016 - 2023 Holger Brandt IT Solutions
  * @license GNU/GPL, see license.txt
  * WP Mailster is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License 2
@@ -77,7 +77,6 @@ class MstConverterUtils{
                 $ret .= self::iconv_Wrapper($headerParts[$i]->charset, 'UTF-8//TRANSLIT', $headerParts[$i]->text);
 			}
 		}else{ // Test went ok, we can use the normal method
-			$log->debug('PHP version without imap_utf8 bug, use standard method');
 			$ret = imap_utf8($str);
 		}
 		return $ret;
@@ -117,13 +116,21 @@ class MstConverterUtils{
 	}
 
     public static function iconv_Wrapper($inCharset, $outCharset, $str){
+        $log = MstFactory::getLogger();
         if(function_exists('iconv')){
+            $log->debug('iconv_Wrapper -> iconv -> '.$inCharset.' TO '.$outCharset);
             return iconv($inCharset, $outCharset, $str);
         }
-        $log = MstFactory::getLogger();
         // no iconv function available, trouble, try it with mb_convert_encoding (http://php.net/manual/function.mb-convert-encoding.php)
         if(function_exists('mb_convert_encoding')){
             $log->warning('iconv_Wrapper No iconv function, take mb_convert_encoding');
+            $log->debug('iconv_Wrapper -> mb_convert_encoding -> '.$inCharset.' TO '.$outCharset);
+            $outCharset = str_replace('//TRANSLIT', '', $outCharset); // mb_convert_encoding does not support translit functionality (that iconv does)
+            $log->debug('Removal of TRANSLIT yielded: '.$outCharset);
+            if(strlen($inCharset) < 1){
+                $log->debug('Put NULL as inCharset');
+                $inCharset = null;
+            }
             return mb_convert_encoding($str, $outCharset, $inCharset);
         }
         // no iconv function available, trouble, log it and return original string

@@ -227,6 +227,17 @@ class Mst_archived extends WP_List_Table {
 		return $title . $this->row_actions( $actions );
 	}
 
+    /**
+     * Method for fwd_errors column
+     *
+     * @param array $item an array of DB data
+     *
+     * @return string
+     */
+    function column_list_id( $item ) {
+        return $item['name'];
+    }
+
 	/**
 	 * Method for fwd_errors column
 	 *
@@ -236,21 +247,10 @@ class Mst_archived extends WP_List_Table {
 	 */
 	function column_fwd_errors( $item ) {
 		if($item['fwd_errors'] > 1 ) {
-			return '<span class="dashicons dashicons-no"></span>';
+			return '<span class="dashicons dashicons-no" title="'.__('Send errors occurred', 'wp-mailster').'"></span>';
 		} else {
 			return '';
 		}
-	}
-
-	/**
-	 * Method for fwd_errors column
-	 *
-	 * @param array $item an array of DB data
-	 *
-	 * @return string
-	 */
-	function column_list_id( $item ) {
-		return $item['name'];
 	}
 
 	/**
@@ -262,7 +262,7 @@ class Mst_archived extends WP_List_Table {
 	 */
 	function column_fwd_completed( $item ) {
 		if($item['fwd_completed'] == 1 ) {
-			return '<span class="dashicons dashicons-yes"></span>';
+			return '<span class="dashicons dashicons-yes" title="'.__('Sending completed', 'wp-mailster').'"></span>';
 		} else {
 			return '';
 		}
@@ -277,7 +277,19 @@ class Mst_archived extends WP_List_Table {
     function column_fwd_completed_timestamp($item){
         /** MstDateUtils $dateUtils */
         $dateUtils = MstFactory::getDateUtils();
+        if(is_null($item['fwd_completed_timestamp'])){
+            return '';
+        }
         return $dateUtils->formatDateAsConfigured($item['fwd_completed_timestamp']);
+    }
+
+    function column_has_attachments($item){
+        $attachImg = '';
+        if(intval($item['has_attachments']) > 0){
+            $mstImgPath =  plugins_url( '/asset/images/', dirname(__FILE__) );
+            $attachImg = '<img src="' . $mstImgPath . '16-attachment.png" title="' .__( 'Has attachments', 'wp-mailster' ) .'" class="mailster_has_attach" /><span class="mailster_has_attach">&nbsp;</span>';
+        }
+        return $attachImg;
     }
 
 	/**
@@ -288,9 +300,10 @@ class Mst_archived extends WP_List_Table {
 	function get_columns() {
 		$columns = array(
 			'cb'      => '<input type="checkbox" />',
+            'subject'    => __( 'Subject', 'wp-mailster' ),
+            'has_attachments' => '',
 			'from_name'    => __( 'From Name', 'wp-mailster' ),
 			'from_email'    => __( 'From Email', 'wp-mailster' ),
-			'subject'    => __( 'Subject', 'wp-mailster' ),
 			'receive_timestamp'    => __( 'Date', 'wp-mailster' ),
 			'fwd_completed_timestamp'    => __( 'Sent date', 'wp-mailster' ),
 			'fwd_errors' => __('Errors', 'wp-mailster'),

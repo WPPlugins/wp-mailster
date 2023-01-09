@@ -1,6 +1,6 @@
 <?php
 	/**
-	 * @copyright (C) 2016 - 2022 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2023 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -455,7 +455,7 @@ class MstSubscribeUtils
 				break;
 			case MstConsts::SUB_TYPE_UNSUBSCRIBE:
 				$log->debug('Build subscription email for unsubscribe');
-				$link = $this->getDoubleOptInUnubscriptionConfirmationURL($hashkey, $subscriptionId);
+				$link = $this->getDoubleOptInUnsubscriptionConfirmationURL($hashkey, $subscriptionId);
 				$subject = sprintf( __('Confirm unsubscription from %s', 'wp-mailster'), $mList->name );
 				$desc = sprintf( __('You requested to unsubscribe from %s with the email address %s.', 'wp-mailster'), $mList->name, $email);
 				$linkDesc = __('Please confirm your unsubscription by clicking on this link', 'wp-mailster');
@@ -544,7 +544,7 @@ class MstSubscribeUtils
 		return $query;
 	}
 	
-	public function getDoubleOptInUnubscriptionConfirmationURL($hashkey, $subscriptionId){
+	public function getDoubleOptInUnsubscriptionConfirmationURL($hashkey, $subscriptionId){
 		$log 		= MstFactory::getLogger();
 		$hashUtils 	= MstFactory::getHashUtils();
 		$env 		= MstFactory::getEnvironment();

@@ -1,8 +1,8 @@
 === WP Mailster ===
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, group communication, mailman alternative, group email
-Tested up to: 6.0
-Stable tag: 1.8.3.0
+Tested up to: 6.1
+Stable tag: 1.8.4.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,18 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 
 == Changelog ==
 
+= 1.8.4 =
+*Release Date - January 9th, 2023*
+
+*   [Improvement] Better warn about non-supported special characters in the mailing list password(s)
+*   [Improvement] UI improvements (show attachment indicator in email archive, explain fwd errors/completed indicators)
+*   [Improvement] Add list name in List-Subscribe / List-Unsubscribe headers (subject lines)
+*   [Bug Fix] Fix issue when no iconv functionality is available for charset conversion
+*   [Bug Fix] Fix PHP errors (PHP 8)
+*   [Bug Fix] Saving WP user's lists/groups will not cause incorrect error message
+*   [Bug Fix] Do not show current date/time in send timestamp column when sending was not done
+*   [Bug Fix] Fix some language typos
+
 = 1.8.3 =
 *Release Date - October 20th, 2022*
 
@@ -119,16 +131,11 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 *   [Bug Fix] Show updated/created message when editing/saving/updating user
 *   [Bug Fix] Show name of list being added in header
 
-= 1.7.0 =
-*Release Date - December 12th, 2021*
-
-*   [Feature] Introduce options to deal with email hosters with a DMARC policy "reject" setting
-*   [Bug Fix] Hide irrelevant submenu entries more reliable
-*   [Bug Fix] Better recognize requests for rest API
-*   [Bug Fix] Avoid several PHP warnings and notices
-
 
 == Upgrade Notice ==
+= 1.8.4 =
+UI improvements, fix charset conversion issue, PHP 8 fixes, language typos fixed
+
 = 1.8.3 =
 Stop using PHP session, introduce various filters, fix subscribe/unsubscribe form issues, fix license key validation
 
@@ -141,6 +148,4 @@ Fix for MS Office & other attachments, users with apostrophes will be ok, fix ti
 = 1.8.0 =
 Subscribe/unsubscribe shortcodes, UI optimizations, bug fixes (moderation mode, binary attachments, WP multisite installs)
 
-= 1.7.1 =
-CSV export includes user notes, increase plugin stability, fix CSV import, user interface improvements
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2016 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2016 - 2023 Holger Brandt IT Solutions
  * @license GNU/GPL, see license.txt
  * WP Mailster is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License 2
@@ -82,7 +82,7 @@ class mst_frontend_subscribe extends wpmst_mailster {
         $buttonTxtDefault = ($formType == 'subscribe') ? __('Subscribe', 'wp-mailster') : __('Unsubscribe', 'wp-mailster');
         $headerTxtDefault = ($formType == 'subscribe') ? __('WP Mailster Mailing List Subscription', 'wp-mailster') : __('WP Mailster Mailing List Unsubscription', 'wp-mailster');
         $submitTxtDefault = ($formType == 'subscribe') ? __('Thank you for subscribing', 'wp-mailster') : __('Successfully unsubscribed', 'wp-mailster');
-        $errorTxtDefault = ($formType == 'subscribe') ? __('Subscription error occurred. Please try again.', 'wp-mailster') : __('Unubscription error occurred. Please try again.', 'wp-mailster');
+        $errorTxtDefault = ($formType == 'subscribe') ? __('Subscription error occurred. Please try again.', 'wp-mailster') : __('Unsubscription error occurred. Please try again.', 'wp-mailster');
         $submitConfirmTxtDefault = ($formType == 'subscribe') ? __('Thank you for your subscription. An email was sent to confirm your subscription. Please follow the instructions in the email.', 'wp-mailster') : __('An email was sent to you in order to confirm that you wanted to unsubscribe. Please follow the instructions in the email.', 'wp-mailster');
 
         $scConfig = new stdClass();

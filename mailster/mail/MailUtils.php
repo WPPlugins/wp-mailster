@@ -1,6 +1,6 @@
 <?php
 	/**
-	 * @copyright (C) 2016 - 2022 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2023 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -1001,10 +1001,8 @@ class MstMailUtils
 		$ok = MstFactory::loadLibrary(MstConsts::LIB_HTML2TEXT);
 		if($ok){
 			$log->debug('getPlainTextVersionOfHTMLBody: Library loaded');
-			/*$h2t = new MstHtml2Text($html); // Old Library Call	
-			$plain = $h2t->get_text();*/
-			$h2t = new MstHtml2Text();
-			$plain = $h2t->convert_html_to_text($html);
+            $h2t = new MstHtml2Text($html);
+            $plain = $h2t->getText();
 		}
 		$log->debug('getPlainTextVersionOfHTMLBody - Result: '.$plain);
 		return $plain;
@@ -1387,6 +1385,7 @@ class MstMailUtils
 			if($isLineTooLong){
 				$log->debug('HTML Body before line splitting: '.$str);
 				$str = self::htmlSafeWordwrapStr($str);
+                $log->info('htmlWordwrapIfNeeded() Done doing complex HTML safe wordwrap');
 				$log->debug('HTML Body after line splitting: '.$str);
 			}
 		}else{

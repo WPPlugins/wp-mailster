@@ -15,7 +15,7 @@
 			 __("SMTP server", 'wp-mailster')
 		);
 		$this->mst_display_input_field( __("User/Login", 'wp-mailster'), 'mail_out_user', $options->mail_out_user, null, false, false, __("User that is used to login to the mailbox. Often the email address or the email address without the domain part.", 'wp-mailster') );
-		$this->mst_display_password_field( __("Password", 'wp-mailster'), 'mail_out_pw', $options->mail_out_pw, null, false, false, __("Email Password. Allowed special characters: @!$%&/~*#.:,_", 'wp-mailster') );
+		$this->mst_display_password_field( __("Password", 'wp-mailster'), 'mail_out_pw', $options->mail_out_pw, null, false, false, __("Email Password. Allowed special characters: @!$%&/~*#.:,_", 'wp-mailster'), '<span id="mail_out_pw_msg" class="invalidCharMsg"></span>');
 		
 		?>
 		<tr>

@@ -1,6 +1,6 @@
 <?php
 	/**
-	 * @copyright (C) 2016 - 2022 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2023 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -156,15 +156,9 @@ class MstDigestSender
             $loggingLevel = $mstConfig->getLoggingLevel(); // get current Logging Level
             $isDebugMode = ($loggingLevel == $log->getLoggingLevel(MstLog::DEBUG));
             $log->debug('Logging level: ' . $loggingLevel . ', is debug: ' . ($isDebugMode ? 'true' : 'false'), MstConsts::LOGENTRY_MAIL_SEND);
-            if (ob_get_level()) {
-                ob_end_clean(); // clean output buffering
-            }
-            $smtpDebugOutput = '- Not active -';
-            if($isDebugMode){
+
+            if($isDebugMode && $digestMail->Mailer == 'smtp'){
                 $log->debug('*** Start SMTP debug ***', MstConsts::LOGENTRY_MAIL_SEND);
-                $log->debug('ob_get_level before: '.ob_get_level(), MstConsts::LOGENTRY_MAIL_SEND);
-                ob_start(); // activate output buffering
-                $log->debug('ob_get_level after activating buffering: '.ob_get_level(), MstConsts::LOGENTRY_MAIL_SEND);
                 $digestMail->SMTPDebug = 2;
             }
 			$runTimeError = '';
@@ -173,13 +167,7 @@ class MstDigestSender
 			}catch(Exception $e){
 				$runTimeError = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
 			}
-            if($isDebugMode){
-                $smtpDebugOutput = ob_get_contents();
-                if (ob_get_level()) {
-                    ob_end_clean();  // deactivate output buffering
-                }
-                $log->debug('SMTP Debug Output: ' . $smtpDebugOutput, MstConsts::LOGENTRY_MAIL_SEND);
-                $log->debug('ob_get_level after deactivating buffering: '.ob_get_level(), MstConsts::LOGENTRY_MAIL_SEND);
+            if($isDebugMode && $digestMail->Mailer == 'smtp'){
                 $log->debug('*** Stop SMTP debug ***', MstConsts::LOGENTRY_MAIL_SEND);
             }
 
@@ -502,14 +490,17 @@ class MstDigestSender
 			$mail2send->Body = $mail->html;
 			$mail2send->AltBody=$mail->html;
 		}
+
+        $subscribeHeaderSubject = urlencode(sprintf(__('Subscribe to %s', 'wp-mailster'), $mList->name));
+        $unsubscribeHeaderSubject = urlencode(sprintf(__('Unsubscribe from %s', 'wp-mailster'), $mList->name));
 		
 		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_PRECEDENCE . ': list');		
 		$mail2send->addCustomHeader($mailUtils->getListIDMailHeader($mList));		
-		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_LIST_UNSUBSCRIBE . ': <mailto:' . trim($mList->admin_mail) . '?subject=unsubscribe>'); // admin gets unsubscribe requests
+		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_LIST_UNSUBSCRIBE . ': <mailto:' . trim($mList->admin_mail) . '?subject='.$unsubscribeHeaderSubject.'>'); // admin gets unsubscribe requests
 		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_LIST_ARCHIVE . ': <' . home_url() . '>'); // archive currently not directly linked
 		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_LIST_POST . ': <mailto:' . trim($mList->list_mail) . '>'); // address for posting new posts/replies
 		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_LIST_HELP . ': <mailto:' . trim($mList->admin_mail) . '?subject=help>'); // admin gets help requests
-		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_LIST_SUBSCRIBE . ': <mailto:' . trim($mList->admin_mail) . '?subject=subscribe>'); // admin gets subscribe requests
+		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_LIST_SUBSCRIBE . ': <mailto:' . trim($mList->admin_mail) . '?subject='.$subscribeHeaderSubject.'>'); // admin gets subscribe requests
 	//	$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_MSG_ID . ': ' . $mail->id); // insert mail ID, this can be used to identify the mail within Mailster
 		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_BEEN_THERE . ': ' . trim($mList->list_mail)); // we have been here...	
 		

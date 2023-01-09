@@ -1,6 +1,6 @@
 <?php
 	/**
-	 * @copyright (C) 2016 - 2022 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2023 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -234,29 +234,18 @@ class MstMailSender
 					$loggingLevel = $mstConfig->getLoggingLevel(); // get current Logging Level
 					$isDebugMode = ($loggingLevel == $log->getLoggingLevel(MstLog::DEBUG));
 					$log->debug('Logging level: ' . $loggingLevel . ', is debug: ' . ($isDebugMode ? 'true' : 'false'), MstConsts::LOGENTRY_MAIL_SEND);
-					if (ob_get_level()) {
-						ob_end_clean(); // clean output buffering
-					}
-					$smtpDebugOutput = '- Not active -';
-					if($isDebugMode){
+
+                    if($isDebugMode && $mail2send->Mailer == 'smtp'){
 						$log->debug('*** Start SMTP debug ***', MstConsts::LOGENTRY_MAIL_SEND);
-						$log->debug('ob_get_level before: '.ob_get_level(), MstConsts::LOGENTRY_MAIL_SEND);
-						ob_start(); // activate output buffering
-						$log->debug('ob_get_level after activating buffering: '.ob_get_level(), MstConsts::LOGENTRY_MAIL_SEND);
 						$mail2send->SMTPDebug = 2;
 					}
+                    $exceptionErrorMsg = '';
 					try {
                         $mail2send->Send();
                     } catch (RuntimeException $e) {
-                        $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                        $exceptionErrorMsg = ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                     }
-					if($isDebugMode){
-						$smtpDebugOutput = ob_get_contents();
-						if (ob_get_level()) {
-							ob_end_clean();  // deactivate output buffering
-						}
-						$log->debug('SMTP Debug Output: ' . $smtpDebugOutput, MstConsts::LOGENTRY_MAIL_SEND);
-						$log->debug('ob_get_level after deactivating buffering: '.ob_get_level(), MstConsts::LOGENTRY_MAIL_SEND);
+                    if($isDebugMode && $mail2send->Mailer == 'smtp'){
 						$log->debug('*** Stop SMTP debug ***', MstConsts::LOGENTRY_MAIL_SEND);
 					}
 					
@@ -270,13 +259,13 @@ class MstMailSender
 										
 						// ####### TRIGGER NEW EVENT #######
 						$mstEvents = MstFactory::getEvents();
-						$mstEvents->sendError($mail->id, $errorMsg . '   SMTP DEBUG: ' . $smtpDebugOutput);
+						$mstEvents->sendError($mail->id, $errorMsg . $exceptionErrorMsg);
 						// #################################
 						
 						// ####### SAVE SEND EVENT  ########
 						$sendEvents = MstFactory::getSendEvents();
 						$mailSendErrorCount = $mstQueue->getErrorCountOfMail($mail->id);
-						$sendEvents->mailSendError($mail->id, $recipsJson, $errorMsg . '   SMTP DEBUG: ' . $smtpDebugOutput, $mailSendErrorCount, $maxSendAttempts);
+						$sendEvents->mailSendError($mail->id, $recipsJson, $errorMsg . $exceptionErrorMsg, $mailSendErrorCount, $maxSendAttempts);
 						// #################################
 
 						$this->writeSendStatistics($mail, true); // record as attempt only
@@ -566,14 +555,17 @@ class MstMailSender
 			$mail2send->Body = $mail->html;
 			$mail2send->AltBody=$mail->body;
 		}
+
+        $subscribeHeaderSubject = urlencode(sprintf(__('Subscribe to %s', 'wp-mailster'), $mList->name));
+        $unsubscribeHeaderSubject = urlencode(sprintf(__('Unsubscribe from %s', 'wp-mailster'), $mList->name));
 		
 		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_PRECEDENCE . ': list');		
 		$mail2send->addCustomHeader($mailUtils->getListIDMailHeader($mList));		
-		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_LIST_UNSUBSCRIBE . ': <mailto:' . trim($mList->admin_mail) . '?subject=unsubscribe>'); // admin gets unsubscribe requests
+		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_LIST_UNSUBSCRIBE . ': <mailto:' . trim($mList->admin_mail) . '?subject='.$unsubscribeHeaderSubject.'>'); // admin gets unsubscribe requests
 		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_LIST_ARCHIVE . ': <' . home_url() . '>'); // archive currently not directly linked
 		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_LIST_POST . ': <mailto:' . trim($mList->list_mail) . '>'); // address for posting new posts/replies
 		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_LIST_HELP . ': <mailto:' . trim($mList->admin_mail) . '?subject=help>'); // admin gets help requests
-		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_LIST_SUBSCRIBE . ': <mailto:' . trim($mList->admin_mail) . '?subject=subscribe>'); // admin gets subscribe requests
+		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_LIST_SUBSCRIBE . ': <mailto:' . trim($mList->admin_mail) . '?subject='.$subscribeHeaderSubject.'>'); // admin gets subscribe requests
 		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_MSG_ID . ': ' . $mail->id); // insert mail ID, this can be used to identify the mail within Mailster
 		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_BEEN_THERE . ': ' . trim($mList->list_mail)); // we have been here...
 	//	$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_MAILSTER_DEBUG . ': ' . $this->getSessionTriggerSrcInfo()); // optional session info (debug purposes)
@@ -591,7 +583,7 @@ class MstMailSender
 			$this->to_general[] = $recipInfoArr;
 			
 			if($mList->incl_orig_headers > 0){
-				$log->debug('Inlude original headers IS ACTIVE', MstConsts::LOGENTRY_MAIL_SEND);
+				$log->debug('Include original headers IS ACTIVE', MstConsts::LOGENTRY_MAIL_SEND);
 				$origToRecips = $mstUtils->jsonDecode($mail->orig_to_recips);
 				$origCcRecips = $mstUtils->jsonDecode($mail->orig_cc_recips);
 				foreach($origToRecips AS $origToRecip){
@@ -811,20 +803,55 @@ class MstMailSender
 	}
 	
 	public static function getListMailTmpl($mList){
-		$mail2send = MstFactory::getMailer();
-		$mail2send->ClearAllRecipients();
-		$mail2send->From = $mList->list_mail; // not $mail->from_email because of PHPMAILER_FROM_FAILED error
-		if($mList->use_cms_mailer != '1') {
-            if(property_exists($mail2send, 'SMTPAutoTLS')){
-                $mail2send->SMTPAutoTLS = false;
+        $log = MstFactory::getLogger();
+        $mail2send = null;
+        try{
+            $mail2send = MstFactory::getMailer();
+            $mail2send->ClearAllRecipients();
+            $mail2send->From = $mList->list_mail; // not $mail->from_email because of PHPMAILER_FROM_FAILED error
+            if($mList->use_cms_mailer != '1') {
+                if(property_exists($mail2send, 'SMTPAutoTLS')){
+                    $mail2send->SMTPAutoTLS = false;
+                }
+                $mail2send->useSMTP($mList->mail_out_use_sec_auth == '1' ? true : false,
+                                    $mList->mail_out_host,
+                                    $mList->mail_out_user,
+                                    $mList->mail_out_pw,
+                                    $mList->mail_out_use_secure,
+                                    $mList->mail_out_port);
             }
-			$mail2send->useSMTP($mList->mail_out_use_sec_auth == '1' ? true : false, 
-								$mList->mail_out_host, 
-								$mList->mail_out_user, 
-								$mList->mail_out_pw, 
-								$mList->mail_out_use_secure, 
-								$mList->mail_out_port); 
-		}
+            if(property_exists($mail2send, 'Debugoutput')){
+                $mailerVersion = null;
+                if(property_exists($mail2send, 'Version')){
+                    $mailerVersion = $mail2send->Version;
+                }elseif(defined(get_class($mail2send).'::VERSION')){
+                    $mailerVersion = $mail2send::VERSION;
+                }elseif(defined('MstMailer::VERSION')){
+                    $mailerVersion = MstMailer::VERSION;
+                }
+                $log = MstFactory::getLogger();
+                $mail2send->Debugoutput = function($str, $level) use ($mailerVersion, $log) {
+                    if(method_exists($log, 'debug')){
+                        $vStr = is_null($mailerVersion) ? '(unknown)' : '(v'.$mailerVersion.')';
+                        $mailerLogEntry = rtrim("DEBUG PHPMAILER $vStr\t$level\t$str");
+                        $log->debug($mailerLogEntry);
+                    }
+                };
+            }
+        } catch (Exception $e) {
+            $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $log->error('getListMailTmpl caused exception: '.$exceptionErrorMsg);
+            $log->error('getListMailTmpl used as From: '.$mList->list_mail);
+            if($mList->use_cms_mailer != '1') {
+                $log->error('getListMailTmpl mList->mail_out_use_sec_auth: '.$mList->mail_out_use_sec_auth);
+                $log->error('getListMailTmpl mList->mail_out_host: '.$mList->mail_out_host);
+                $log->error('getListMailTmpl mList->mail_out_user: '.$mList->mail_out_user);
+                $log->error('getListMailTmpl mList->mail_out_pw: '.$mList->mail_out_pw);
+                $log->error('getListMailTmpl mList->mail_out_use_secure: '.$mList->mail_out_use_secure);
+                $log->error('getListMailTmpl mList->mail_out_port: '.$mList->mail_out_port);
+            }
+            $log->debug('getListMailTmpl mList: '.print_r($mList, true));
+        }
 		return $mail2send;	
 	}
 	

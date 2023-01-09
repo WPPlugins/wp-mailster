@@ -533,21 +533,27 @@ function archiveModeChanged(archiveModeOn){
 }
 
 function passwordFieldChanged(fieldAbbrev){
-    var fieldContent = false;
-    var pwFldId = false;
+    let fieldContent = false;
+    let pwFldId = false;
+    let msgFldId = false;
     if(fieldAbbrev === 'in'){
-        pwFldId = "#mail_in_pw";
+        pwFldId  = "#mail_in_pw";
+        msgFldId = "#mail_in_pw_msg";
     }else if(fieldAbbrev === 'out'){
-        pwFldId = "#mail_out_pw";
+        pwFldId  = "#mail_out_pw";
+        msgFldId = "#mail_out_pw_msg";
     }
     if(pwFldId) {
         fieldContent = jQuery(pwFldId).val();
         if (fieldContent) {
-            var matches = fieldContent.match(/[^A-Za-z0-9@!?§$%&\\/\\~\\:\\*\\-\\.\\#\\+,_ ]+/i);
-            if (matches && matches.length > 0) {
+            let re = new RegExp('[a-zA-Z0-9!@#\$%\&*/~.:,_]*', 'gi')
+            let remainingChars = fieldContent.replace(re, "");
+            if (remainingChars && remainingChars.length > 0) {
                 jQuery(pwFldId).removeClass('invalidChar').addClass('invalidChar');
+                jQuery(msgFldId).html('<?php echo esc_js(__('Some special characters must not be used. Allowed special characters are: @!$%&/~*#.:,_', 'wp-admin-audit')); ?>')
             }else{
                 jQuery(pwFldId).removeClass('invalidChar');
+                jQuery(msgFldId).html('')
             }
         }
     }

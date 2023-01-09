@@ -61,7 +61,9 @@ if( isset( $_POST['user_action'] ) ) { //if form is submitted
             $log->debug('mst_users_add Mailster user save sanitized: '.print_r($user_options, true));
 			$success = $User->saveData($user_options, sanitize_text_field($_POST['add_user']));
 			$sid = $User->getId();
-		}
+		}else{
+            $success = true; // for core users that part is fine
+        }
 
 		if( isset( $_POST[ 'is_group_member' ] ) ) {
 			foreach( $_POST['is_group_member'] as $groupid => $groupmember ) {

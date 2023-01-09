@@ -176,7 +176,7 @@ class MstSubscribe_Widget extends WP_Widget {
 			<input class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" type="text" value="<?php echo esc_attr( $title ); ?>">
 		</p>
 		<p>
-			<?php //subsriber type
+			<?php //subscriber type
 			if ( isset( $instance[ 'subscriber_type' ] ) ) {
 				$selectedValue = $instance[ 'subscriber_type' ];
 			} else {
@@ -254,7 +254,7 @@ class MstSubscribe_Widget extends WP_Widget {
 				</select>
 			</p>
 			<p>
-				<?php //subsriber type
+				<?php //subscriber type
 				if ( isset( $instance[ 'captcha' ] ) ) {
 					$selectedValue = $instance[ 'captcha' ];
 				} else {

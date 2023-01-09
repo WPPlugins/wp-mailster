@@ -120,26 +120,27 @@ function conncheck_callback() {
 		$mail2send->IsHTML(true);
 		$mail2send->Body = nl2br(htmlentities($body));
 		$mail2send->AltBody = $body;
-		$mail2send->AddAddress($admin_email, $list_name . ' ' . __("Admin", 'wp-mailster'));
-		$mail2send->addReplyTo($out_email);
-		
-		
-		ob_start(); // activate output buffering
-		$mail2send->SMTPDebug = 2;
-		$sendOk = false;
-		try {
-			$sendOk = $mail2send->Send();
-		} catch (Exception $e) {
-            $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
-            //$log->error($exceptionErrorMsg);
+
+        $exceptionErrorMsg = '';
+        $sendOk = false;
+        try{
+            $mail2send->AddAddress($admin_email, $list_name . ' ' . __("Admin", 'wp-mailster'));
+            $mail2send->addReplyTo($out_email);
+
+            if($mail2send->Mailer == 'smtp'){
+                $mail2send->SMTPDebug = 2;
+            }
+            try {
+                $sendOk = $mail2send->Send();
+            } catch (Exception $e) {
+                $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                $log->error($exceptionErrorMsg);
+            }
+
+        } catch (Exception $e) {
+            $exceptionErrorMsg = ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
         }
 
-
-		$smtpDebugOutput = ob_get_contents();
-		if (ob_get_level()) {
-			ob_end_clean();  // deactivate output buffering
-		}
-		$smtpDebugOutput = 'SMTP Debug Output: ' . $smtpDebugOutput;
 		if( true === $sendOk ) {
 			$res = __("Sender settings OK", 'wp-mailster') . ".\n";
 			$res .= __("WP Mailster has sent a test mail to the mailing list's admin", 'wp-mailster') . "\n";
@@ -148,7 +149,7 @@ function conncheck_callback() {
 		} else {
 			$res = __("Errors while sending a test mail to mailing list admin", 'wp-mailster') . ' ';
 			$res .= '(' . $admin_email . ').' . "\n" . __("Connection NOT ok. Check your settings!", 'wp-mailster') ."\n\n";
-			$res .= __("Errors", 'wp-mailster') . ":\n" . $smtpDebugOutput;
+			$res .= __("Errors", 'wp-mailster') . ":\n".$exceptionErrorMsg;
 		}		
 	}
 	

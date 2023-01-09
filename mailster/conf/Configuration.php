@@ -1,7 +1,7 @@
 <?php
 
 	/**
-	 * @copyright (C) 2016 - 2022 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2023 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -211,20 +211,11 @@ class MstConfiguration
         return $add2Lists;
     }
 
-    public static function getOnRegistrationAddToGroups(){
-        $default = array();
-        $add2Groups = get_option('wpmst_cfg_registration_add_to_groups', $default);
-        if(!$add2Groups){
-            return array();
-        }
-        return $add2Groups;
-    }
-	
 	public static function getNrOfMailsSentInLastDay() {
 		$default = -1;
 		return get_option('wpmst_cfg_nr_of_mails_sent_in_last_day', $default);
 	}
-	
+
 	public static function setLastMailSentAt($lastMailSentAtTime){
 		update_option('wpmst_cfg_last_mail_sent_at', $lastMailSentAtTime);
 	}
@@ -244,6 +235,15 @@ class MstConfiguration
 	public static function setNrOfMailsSentInLastDay($nrOfMailsSentInLastDay){
 		update_option( 'wpmst_cfg_nr_of_mails_sent_in_last_day', $nrOfMailsSentInLastDay );
 	}
+
+    public static function getOnRegistrationAddToGroups(){
+        $default = array();
+        $add2Groups = get_option('wpmst_cfg_registration_add_to_groups', $default);
+        if(!$add2Groups){
+            return array();
+        }
+        return $add2Groups;
+    }
 	
 	public static function addSubjectPrefixToReplies() {
 		if ( get_option('wpmst_cfg_add_reply_prefix', 1) > 0 ) {

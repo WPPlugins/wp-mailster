@@ -1,5 +1,5 @@
 /**
- * @copyright (C) 2016 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2016 - 2023 Holger Brandt IT Solutions
  * @license GNU/GPL, see license.txt
  * WP Mailster is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License 2
@@ -34,9 +34,38 @@
 table.mst-general-settings tr.spacer-top{border-top:1px solid;}
 table.mst-general-settings tr.spacer-bottom{border-bottom:1px solid;}
 
-table.form-table input.invalidChar{border: 1px solid red;}
+table.form-table input.invalidChar{
+	border: 1px solid red;
+}
+
+table.form-table span.invalidCharMsg{
+	color: red;
+}
 
 .ui-dialog.ui-widget-content {background-color:white; color:rgb(34, 34, 34);}
+
+table.wp-list-table.widefat thead tr th,
+table.wp-list-table.widefat tbody tr td{
+	width:auto;
+}
+
+table.wp-list-table.widefat thead tr th.column-id,
+table.wp-list-table.widefat tfoot tr th.column-id,
+table.wp-list-table.widefat tbody tr td.column-id,
+table.wp-list-table.widefat thead tr th.column-fwd_errors,
+table.wp-list-table.widefat tfoot tr th.column-fwd_errors,
+table.wp-list-table.widefat tbody tr td.column-fwd_errors,
+table.wp-list-table.widefat thead tr th.column-fwd_completed,
+table.wp-list-table.widefat tfoot tr th.column-fwd_completed,
+table.wp-list-table.widefat tbody tr td.column-fwd_completed,
+table.wp-list-table.widefat thead tr th.column-has_attachments,
+table.wp-list-table.widefat tfoot tr th.column-has_attachments,
+table.wp-list-table.widefat tbody tr td.column-has_attachments
+{
+	width:min-content;
+	white-space: nowrap;
+	padding-right: 10px;
+}
 
 /* start tabs css */
 .ui-widget-content{
