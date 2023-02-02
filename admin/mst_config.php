@@ -470,7 +470,7 @@ function mailster_remove_cc_addressing(){
 function wpmst_update_db_check(){
     $log = MstFactory::getLogger();
     $dbUtils = MstFactory::getDBUtils();
-    $currentVersion = '1.8.4.0';
+    $currentVersion = '1.8.5.0';
     $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
     $legacyDbOption = get_option('mailster_db_version', '47.11');
     $dbVersion = get_option('wpmst_cfg_mailster_db_version');
@@ -496,7 +496,7 @@ function wpmst_update_db_check(){
         if($legacyDbOption !== '47.11'){
             $log->info('wpmst_update_db_check Run updates for 1.5.10 (DB version: '.$dbVersion.') -> legacy options to new options');
             $legacyOptions = array();
-            $legacyOptions[] = array('mailster_db_version', '1.8.4.0');
+            $legacyOptions[] = array('mailster_db_version', '1.8.5.0');
             $legacyOptions[] = array('license_key', '');
             $legacyOptions[] = array('current_version', 'free');
             $legacyOptions[] = array('version_license', 'free');

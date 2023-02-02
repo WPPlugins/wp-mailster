@@ -62,6 +62,7 @@ class mst_frontend_subscribe extends wpmst_mailster {
         $formSessionInfo->submitConfirmTxt = $scConfig->submitConfirmTxt;
         $formSessionInfo->errorTxt = $scConfig->errorTxt;
         $formSessionInfo->captcha = $scConfig->captcha;
+        $formSessionInfo->subscribeAdd2Group = $scConfig->subscribeAdd2Group;
 
         $transientId = 'wpmst_subscribe_forms'.'_'.$formIdentifier;
         $log->debug('generateForm Store to transient '.$transientId.': '.print_r($formSessionInfo, true));
@@ -91,7 +92,7 @@ class mst_frontend_subscribe extends wpmst_mailster {
         $scConfig->listNameSpecified = false; // do not offer that way of selection (anymore)
         $scConfig->designChoice = ''; // do not offer selection (anymore)
         $scConfig->listId = self::shortCodeParamInt($atts, 'id', 0);
-        $scConfig->subscribeAdd2Group = self::shortCodeParamInt($atts, 'add2Group', 0);
+        $scConfig->subscribeAdd2Group = self::shortCodeParamInt($atts, 'add2Group', self::shortCodeParamInt($atts, 'add2group', 0)); // allow both add2Group and add2group
         $scConfig->hideListName = self::shortCodeParamBool($atts, 'hideList');
         $scConfig->hideNameField = self::shortCodeParamBool($atts, 'hideName');
         $scConfig->smartHide = self::shortCodeParamBool($atts, 'smartHide');
@@ -114,6 +115,7 @@ class mst_frontend_subscribe extends wpmst_mailster {
         $scConfig->tosLinkLabel = self::shortCodeParamString($atts, 'termsLinkLabel', __('Our Terms', 'wp-mailster'));
         $scConfig->tosLinkUrl = array_key_exists(strtolower('termsLinkUrl'), $atts) ? esc_url($atts[strtolower('termsLinkUrl')]) :  __('Our Terms', 'wp-mailster');
         $scConfig->tosConfirmError = self::shortCodeParamString($atts, 'termsConfirmError', __('Please accept our terms of service first', 'wp-mailster'));
+
         return $scConfig;
     }
 

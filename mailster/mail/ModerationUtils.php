@@ -33,7 +33,7 @@ class MstModerationUtils
 
         $mailer = self::getModerationRequestMailTmpl($mail, $mList);
         try {
-            $mailer->Send();  // send notificaton
+            $mailer->Send();  // send notification
         } catch (RuntimeException $e) {
             $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('MstModerationUtils::sendRequestForModeration error: '.$exceptionErrorMsg);
@@ -279,7 +279,7 @@ class MstModerationUtils
 
         $mailer = self::getSenderNotificationMailTemplate($subject, $body, $mail, $mList);
         try {
-            $mailer->Send();  // send notificaton
+            $mailer->Send();  // send notification
         } catch (RuntimeException $e) {
             $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('MstModerationUtils::notifySenderOfModerationOfMail error: '.$exceptionErrorMsg);
@@ -311,7 +311,7 @@ class MstModerationUtils
 
         $mailer = self::getSenderNotificationMailTemplate($subject, $body, $mail, $mList);
         try {
-            $mailer->Send();  // send notificaton
+            $mailer->Send();  // send notification
         } catch (RuntimeException $e) {
             $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('MstModerationUtils::notifySenderOfApprovedMail error: '.$exceptionErrorMsg);
@@ -342,7 +342,7 @@ class MstModerationUtils
 
         $mailer = self::getSenderNotificationMailTemplate($subject, $body, $mail, $mList);
         try {
-            $mailer->Send();  // send notificaton
+            $mailer->Send();  // send notification
         } catch (RuntimeException $e) {
             $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('MstModerationUtils::notifySenderOfRejectedMail error: '.$exceptionErrorMsg);

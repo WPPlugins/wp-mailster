@@ -335,10 +335,10 @@ class MailsterModelUser extends MailsterModel
     public function getAllUsers() {
         global $wpdb;
         return $wpdb->get_results('
-            SELECT id as uid, name as Name, email as Email, 0 as is_core_user
+            SELECT id as uid, CONVERT(name USING utf8mb4) as Name, CONVERT(email USING utf8mb4) as Email, 0 as is_core_user
             FROM ' . $wpdb->prefix . 'mailster_users
             UNION ALL
-            SELECT uid, IF(Name IS NULL OR Name = \'\', display_name, Name) AS Name, Email, is_core_user FROM (
+            SELECT uid, CONVERT(IF(Name IS NULL OR Name = \'\', display_name, Name) USING utf8mb4) AS Name, CONVERT(Email USING utf8mb4) as Email, is_core_user FROM (
                 SELECT uid, display_name, GROUP_CONCAT(meta_value SEPARATOR \' \') AS Name, Email, is_core_user FROM (
                     SELECT ID as uid, display_name, user_email as Email, 1 as is_core_user, meta_value
                     FROM ' . $wpdb->base_prefix . 'users wpusr

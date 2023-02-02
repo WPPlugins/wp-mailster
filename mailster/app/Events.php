@@ -319,7 +319,7 @@
 				$mail = $notifyUtils->getSenderNotifyMailTmpl($senderName, $senderEmail, $notificationSubject, $notificationBody, $replyTo, $listId);
 				$log->debug('Prepared notify mail: ' . print_r($mail, true));
 				try {
-					$sendOk = $mail->Send(); // send notificaton
+					$sendOk = $mail->Send(); // send notification
 					$error = $mail->IsError();
 					if ($error == true) { // send errors?
 						$log->error('Sending of notify failed! Last error: ' . $mail->ErrorInfo);

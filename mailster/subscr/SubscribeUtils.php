@@ -166,9 +166,16 @@ class MstSubscribeUtils
 		if($altBody) {
             $mail->AltBody = $altBody;
         }
-		
-		$sendOk = $mail->Send(); // send notificaton
-		$error =  $mail->IsError();
+
+        try {
+            $sendOk = $mail->Send(); // send notification
+        } catch (Exception $e) {
+            $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $log->error('sendWelcomeOrGoodbyeSubscriberMsg error: '.$exceptionErrorMsg);
+            $log->error('Email was: '.print_r($mail, true));
+        }
+        
+		$error = $mail->IsError();
 		if($error == true) {
 			// send errors?
 			$log->error('Sending of email to subscriber failed! Last error: ' . $mail->ErrorInfo);
@@ -511,7 +518,7 @@ class MstSubscribeUtils
 		$mail->IsHTML(true);
 		
 		try {
-            $mail->Send();  // send notificaton
+            $mail->Send();  // send notification
         } catch (RuntimeException $e) {
             $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('sendDoubleOptInRelatedEmail error: '.$exceptionErrorMsg);

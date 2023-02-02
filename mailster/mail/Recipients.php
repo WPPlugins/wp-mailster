@@ -129,9 +129,9 @@ class MstRecipients
 	function recipients($listId, $cacheVersion){
 		$log = MstFactory::getLogger();
 		global $wpdb;
-		$toSelect = ' SELECT name, email';
+		$toSelect = ' SELECT CONVERT(name USING utf8mb4) as name, CONVERT(email USING utf8mb4) as email';
 
-		$query = ' SELECT name, email, user_id, is_core_user FROM ('
+		$query = $toSelect.', user_id, is_core_user FROM ('
 				. $toSelect . ', id AS user_id, \'0\' AS is_core_user' // all Mst users directly linked to list
 				. ' FROM ' . $wpdb->prefix . 'mailster_users'
 				. ' WHERE id in ('
@@ -141,9 +141,9 @@ class MstRecipients
 					. ' AND is_core_user=\'0\''
 				. ' )'
 				. ' UNION'
-                . ' SELECT GROUP_CONCAT(meta_value SEPARATOR \' \') AS NAME, user_email AS email, user_id, is_core_user'
+                . ' SELECT CONVERT(GROUP_CONCAT(meta_value SEPARATOR \' \') USING utf8mb4) AS NAME, user_email AS email, user_id, is_core_user'
                 . ' FROM  ('
-                    . ' SELECT user_email, ID AS user_id, \'1\' AS is_core_user, meta_value' // all WP users directly linked to list
+                    . ' SELECT CONVERT(user_email USING utf8mb4) as user_email, ID AS user_id, \'1\' AS is_core_user, meta_value' // all WP users directly linked to list
                     . ' FROM ' . $wpdb->base_prefix . 'users wpusr'
                     . ' LEFT JOIN ' . $wpdb->base_prefix . 'usermeta wpusrmeta ON ( wpusr.id = wpusrmeta.user_id )'
                     . ' WHERE id in ('
@@ -172,9 +172,9 @@ class MstRecipients
 					. ' AND is_core_user=\'0\''
 				. ' )'				
 				. ' UNION'
-                . ' SELECT GROUP_CONCAT(meta_value SEPARATOR \' \') AS NAME, user_email AS email, user_id, is_core_user'
+                . ' SELECT CONVERT(GROUP_CONCAT(meta_value SEPARATOR \' \') USING utf8mb4) AS NAME, user_email AS email, user_id, is_core_user'
                 . ' FROM  ('
-                    . ' SELECT user_email, ID AS user_id, \'1\' AS is_core_user, meta_value' // all WP users linked through a Mst group
+                    . ' SELECT CONVERT(user_email USING utf8mb4) as user_email, ID AS user_id, \'1\' AS is_core_user, meta_value' // all WP users linked through a Mst group
                     . ' FROM ' . $wpdb->base_prefix . 'users wpusr'
                     . ' LEFT JOIN ' . $wpdb->base_prefix . 'usermeta wpusrmeta ON ( wpusr.id = wpusrmeta.user_id )'
                     . ' WHERE id in ('
@@ -196,7 +196,7 @@ class MstRecipients
 				. ' ORDER BY name, email';
 		$query .= ') AS recips';
 
-		//$log->debug('recipients_query (cache version now: '.$cacheVersion.'): '.$query);
+		$log->debug('recipients_query (cache version now: '.$cacheVersion.'): '.$query);
 		
 		$errorMsg = false;
 		$result = false;
@@ -205,8 +205,9 @@ class MstRecipients
         } catch (Exception $e) {
             $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
         }
-		if($errorMsg){
+		if($wpdb->last_error || $errorMsg){
 			$log->error('Recipients::recipients -> '.$errorMsg);
+            $log->error('Recipients::recipients -> '.$wpdb->last_error);
 			$log->error('Recipients::recipients -> recipients_query: '.$query);
 		}
 		return $result;	

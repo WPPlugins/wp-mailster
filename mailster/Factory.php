@@ -28,7 +28,7 @@ class MstFactory
 	private $prefix = 'Mst';
 	private $basePath = 'mailster';
 
-	/** Private constructor -> no direct class instanciation */
+	/** Private constructor -> no direct class instantiation */
 	private function __construct() {}
 
 	/**
@@ -93,17 +93,17 @@ class MstFactory
 
 	/**
 	 * Gets/creates instances of classes
-	 * @param string $class_name
-	 * @return
+	 * @param string $className
+	 * @return object
 	 */
 	protected static function &getClassInstance($className) {
 		$self = self::getInstance();
-		if(!isset($self->objList[$className]))
-		{
+        $inclFolder = plugin_dir_path( __FILE__ );
+		if(!isset($self->objList[$className])){
 			foreach($self->classMapping as $classNameKey => $path)
 			{
 				if($classNameKey === $className){
-					require_once($path . '.php');
+					require_once($inclFolder.$path . '.php');
 					break;
 				}
 			}
@@ -116,14 +116,15 @@ class MstFactory
 	/**
 	 * Gets/includes scripts
 	 * @param string $scriptId
-	 * @return
+	 * @return bool
 	 */
 	protected static function getScript($scriptId) {
-		$self = self::getInstance();			
+		$self = self::getInstance();
+        $inclFolder = plugin_dir_path( __FILE__ );
 		foreach($self->scriptMapping as $scriptKey => $path)
 		{
 			if($scriptKey === $scriptId){
-				require_once($path . '.php');
+				require_once($inclFolder.$path . '.php');
 				return true;
 			}
 		}
@@ -132,7 +133,7 @@ class MstFactory
 
 	/**
 	 * Removes class instances
-	 * @param string $class_name
+	 * @param string $className
 	 */
 	protected static function &unsetClassInstance($className) {
 		$self = self::getInstance();

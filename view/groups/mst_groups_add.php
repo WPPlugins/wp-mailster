@@ -64,7 +64,7 @@ if( isset($_POST['group_action']) && !is_null($_POST['group_action']) ) { //if f
 			$delRes = $Group->emtpyUsers();
 			$log->debug('add_group -> edit  Group id '.$sid.' #deleted users by emptying: '.$delRes);
 			//insert the selected members in the group
-			if( $_POST['to'] ) {
+			if( array_key_exists('to', $_POST) && $_POST['to'] ) {
                 $log->debug('add_group -> edit  Values in "to": '.print_r($_POST['to'], true));
                 $added2GroupCount = 0;
 				foreach ( $_POST['to'] as $k => $v ) {
@@ -184,6 +184,9 @@ $options = $Group->getFormData();
 					<?php
 					$this->mst_display_hidden_field( "sid", $sid );
 					$this->mst_display_hidden_field( "add_group", $action );
+                    if($sid > 0){
+                        $this->mst_display_sometext(__("ID", "wp-mailster"), $sid);
+                    }
 					$this->mst_display_input_field( __("Group Name", 'wp-mailster'), 'group_name', $options->name, null, false, false, null );
 					?>
 				</tbody>

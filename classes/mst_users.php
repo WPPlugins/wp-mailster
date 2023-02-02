@@ -56,10 +56,10 @@ class Mst_users extends WP_List_Table {
         // IF(field1 IS NULL or field1 = '', 'empty', field1)
         $sql = 'SELECT id, name, email, notes, is_core_user '
             . ' FROM ('
-                . ' SELECT id as id, name as name, email as email, notes as notes, 0 as is_core_user'
+                . ' SELECT id as id, CONVERT(name USING utf8mb4) as name, CONVERT(email USING utf8mb4) as email, CONVERT(notes USING utf8mb4) as notes, 0 as is_core_user'
                 . ' FROM ' . $wpdb->prefix . 'mailster_users'
                 . ' UNION ALL '
-                . ' SELECT id, IF(name IS NULL or name = \'\', display_name, name) AS name, email, notes, is_core_user'
+                . ' SELECT id, CONVERT(IF(name IS NULL or name = \'\', display_name, name) USING utf8mb4) AS name, CONVERT(email USING utf8mb4) as email, CONVERT(notes USING utf8mb4) as notes, is_core_user'
                 . ' FROM ('
                     . ' SELECT id, GROUP_CONCAT(meta_value SEPARATOR \' \') AS name, display_name, email, notes, is_core_user'
                     . ' FROM ('

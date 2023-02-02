@@ -354,8 +354,15 @@ class MstMailingListMailbox
         $mail->receive_timestamp	= $dbUtils->getTimestampFromDate(date("Y-m-d H:i:s",$header['udate']));
         $log->debug('From udate '.$header['udate'].' to UTC date '.date("Y-m-d H:i:s",$header['udate']).' to MySQL localized '.$mail->receive_timestamp);
 		$mail->subject				= $convUtils->getStringAsNativeUtf8($header['subject']);
-		$mail->to_name				= $convUtils->imapUtf8(array_key_exists('personal', $header['to'][0]) ? $header['to'][0]['personal'] : '');
-		$mail->to_email				= $convUtils->imapUtf8($header['to'][0]['mailbox'] . '@' . $header['to'][0]['host']);
+
+        if(array_key_exists('to', $header)){
+            $mail->to_name			= array_key_exists('personal', $header['to'][0]) ? $convUtils->imapUtf8($header['to'][0]['personal']) : '';
+            $mail->to_email			= (array_key_exists('mailbox', $header['to'][0]) && array_key_exists('host', $header['to'][0])) ? $convUtils->imapUtf8($header['to'][0]['mailbox'] . '@' . $header['to'][0]['host']) : '';
+        }else{
+            $mail->to_name          = '';
+            $mail->to_email         = '';
+        }
+
 		$mail->from_name			= $convUtils->imapUtf8(array_key_exists('personal', $header['from'][0]) ? $header['from'][0]['personal'] : '');
 		$mail->from_email			= $convUtils->imapUtf8($header['from'][0]['mailbox'] . '@' . $header['from'][0]['host']);
 		$mail->orig_to_recips		= $mstUtils->jsonEncode($this->getOriginalRecipientsOfMail($header, 'to'));

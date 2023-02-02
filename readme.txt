@@ -2,7 +2,7 @@
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, group communication, mailman alternative, group email
 Tested up to: 6.1
-Stable tag: 1.8.4.0
+Stable tag: 1.8.5.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,15 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 
 == Changelog ==
 
+= 1.8.5 =
+*Release Date - February 2nd, 2023*
+
+*   [Bug Fix] Email without TO recipient will not stop email(s) from being retrieved from mailing list inbox
+*   [Bug Fix] Fix PHP include problem related to library Html2Text (and others)
+*   [Bug Fix] The add2Group parameter works in the subscribe-shortcode
+*   [Bug Fix] Ability to deal with charset collation differences (between WP users and WP Mailster database tables)
+*   [Bug Fix] Avoid PHP warnings in PHP 8.1
+
 = 1.8.4 =
 *Release Date - January 9th, 2023*
 
@@ -122,17 +131,12 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 *   [Bug Fix] Fix handling of certain binary attachments
 *   [Bug Fix] Fix database issues (db maintenance) on WP multisite installations
 
-= 1.7.1 =
-*Release Date - February 1st, 2022*
-
-*   [Improvement] CSV export also puts out the user description / notes
-*   [Bug Fix] Increase plugin (lazy cronjob) stability to avoid edge cash crashes
-*   [Bug Fix] Fix issue in CSV import
-*   [Bug Fix] Show updated/created message when editing/saving/updating user
-*   [Bug Fix] Show name of list being added in header
 
 
 == Upgrade Notice ==
+= 1.8.5 =
+Fix sending issues: emails without TO + library include issue, add2Group parameter works, deal with collation issues
+
 = 1.8.4 =
 UI improvements, fix charset conversion issue, PHP 8 fixes, language typos fixed
 
@@ -144,8 +148,5 @@ Emails shortcode list filter fixed, Goodbye/Welcome messages for admin changes w
 
 = 1.8.1 =
 Fix for MS Office & other attachments, users with apostrophes will be ok, fix timezone issues, omit PHP warnings, avoid email loops
-
-= 1.8.0 =
-Subscribe/unsubscribe shortcodes, UI optimizations, bug fixes (moderation mode, binary attachments, WP multisite installs)
 
 

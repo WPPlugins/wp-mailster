@@ -550,7 +550,7 @@ function passwordFieldChanged(fieldAbbrev){
             let remainingChars = fieldContent.replace(re, "");
             if (remainingChars && remainingChars.length > 0) {
                 jQuery(pwFldId).removeClass('invalidChar').addClass('invalidChar');
-                jQuery(msgFldId).html('<?php echo esc_js(__('Some special characters must not be used. Allowed special characters are: @!$%&/~*#.:,_', 'wp-admin-audit')); ?>')
+                jQuery(msgFldId).html('<?php echo esc_js(__('Some special characters must not be used. Allowed special characters are: @!$%&/~*#.:,_', 'wp-mailster')); ?>')
             }else{
                 jQuery(pwFldId).removeClass('invalidChar');
                 jQuery(msgFldId).html('')

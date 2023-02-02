@@ -187,7 +187,8 @@ class Mst_groups extends WP_List_Table {
 		$columns = array(
 			'cb'      => '<input type="checkbox" />',
 			'name'    => __( 'Name', 'wp-mailster' ),
-			'member_count' => __( '#Users in Group', 'wp-mailster' )
+			'member_count' => __( '#Users in Group', 'wp-mailster' ),
+            'id' => __( 'ID', 'wp-mailster' )
         );
 
 		return $columns;
@@ -201,6 +202,7 @@ class Mst_groups extends WP_List_Table {
 	public function get_sortable_columns() {
 		$sortable_columns = array(
 			'name' => array( 'name', true ),
+            'id' => array( 'id', true ),
 			/*'member_count' => array( 'group_mail', false )*/
 		);
 

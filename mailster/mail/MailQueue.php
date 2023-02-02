@@ -174,7 +174,7 @@ class MstMailQueue
 		$listId = $mList->id;
 		$mailId = $mail->id;
 		
-		$log->debug('Enqueue mail ' . $mailId . ' in list ' . $mailId);
+		$log->debug('Enqueue mail ' . $mailId . ' in list ' . $listId);
 		
 		$recipients = $mstRecipients->getRecipients($listId);
 				

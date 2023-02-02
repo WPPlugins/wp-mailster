@@ -1,5 +1,14 @@
 == Changelog ==
 
+= 1.8.5 =
+*Release Date - February 2nd, 2023*
+
+*   [Bug Fix] Email without TO recipient will not stop email(s) from being retrieved from mailing list inbox
+*   [Bug Fix] Fix PHP include problem related to library Html2Text (and others)
+*   [Bug Fix] The add2Group parameter works in the subscribe-shortcode
+*   [Bug Fix] Ability to deal with charset collation differences (between WP users and WP Mailster database tables)
+*   [Bug Fix] Avoid PHP warnings in PHP 8.1
+
 = 1.8.4 =
 *Release Date - January 9th, 2023*
 
