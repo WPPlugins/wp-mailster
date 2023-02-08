@@ -2,7 +2,7 @@
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, group communication, mailman alternative, group email
 Tested up to: 6.1
-Stable tag: 1.8.5.0
+Stable tag: 1.8.6.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,13 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 
 == Changelog ==
 
+= 1.8.6 =
+*Release Date - February 8th, 2023*
+
+*   [Bug Fix] Fix PHP include problem related to library Html2Text in free edition as well
+*   [Bug Fix] Sender (SMTP) connection check feedback working again
+*   [Bug Fix] Avoid some PHP warnings in PHP 8.x
+
 = 1.8.5 =
 *Release Date - February 2nd, 2023*
 
@@ -122,18 +129,13 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 *   [Bug Fix] A "mail not forwarded" event not being sent out (due to random reasons) will not stop handling of mailing list mails (not cause email loop)
 *   [Bug Fix] Failure to open the log file will not crash the process
 
-= 1.8.0 =
-*Release Date - June 10th, 2022*
-
-*   [Feature] Introduce subscribe and unsubscribe shortcodes ([mst_subscribe] and [mst_unsubscribe])
-*   [Improvement] UI optimization: full width for emails/lists/users/groups/servers/... table views
-*   [Bug Fix] Fix for moderation mode: bounced/blocked/filtered emails will not produce a moderation request
-*   [Bug Fix] Fix handling of certain binary attachments
-*   [Bug Fix] Fix database issues (db maintenance) on WP multisite installations
 
 
 
 == Upgrade Notice ==
+= 1.8.6 =
+Fix PHP include problem related to library Html2Text in free edition as well, sender connection check works again
+
 = 1.8.5 =
 Fix sending issues: emails without TO + library include issue, add2Group parameter works, deal with collation issues
 
@@ -145,8 +147,4 @@ Stop using PHP session, introduce various filters, fix subscribe/unsubscribe for
 
 = 1.8.2 =
 Emails shortcode list filter fixed, Goodbye/Welcome messages for admin changes working, support slashes in passwords
-
-= 1.8.1 =
-Fix for MS Office & other attachments, users with apostrophes will be ok, fix timezone issues, omit PHP warnings, avoid email loops
-
 

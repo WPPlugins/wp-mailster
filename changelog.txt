@@ -1,5 +1,12 @@
 == Changelog ==
 
+= 1.8.6 =
+*Release Date - February 8th, 2023*
+
+*   [Bug Fix] Fix PHP include problem related to library Html2Text in free edition as well
+*   [Bug Fix] Sender (SMTP) connection check feedback working again
+*   [Bug Fix] Avoid some PHP warnings in PHP 8.x
+
 = 1.8.5 =
 *Release Date - February 2nd, 2023*
 

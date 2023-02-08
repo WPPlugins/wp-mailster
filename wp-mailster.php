@@ -5,7 +5,7 @@
  * Description: The Mailing List Plugin For WordPress
  * Author: brandtoss
  * Author URI: https://www.wpmailster.com
- * Version: 1.8.5.0
+ * Version: 1.8.6.0
  * License: GPL-2.0+
  * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
  * Requires at least: 5.3
@@ -183,7 +183,7 @@ class wpmst_mailster {
                 $log->info('mst_setup No wpmst_cfg_mailster_db_version');
                 mailster_install_or_update();
             }else{
-                $currentVersion = "1.8.5.0";
+                $currentVersion = "1.8.6.0";
                 $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
                 if(version_compare($dbVersion, $currentVersion, '<')){
                     $log->info('mst_setup DB version '.$dbVersion.' smaller than current version '.$currentVersion);
@@ -310,10 +310,10 @@ class wpmst_mailster {
 		add_action( "load-$hook", array( $this, 'mst_mailing_list_screen_option' ) );
 
 
-		$hook = add_submenu_page(null, __('Add Mailing List','wp-mailster'), __('Add Mailing List', 'wp-mailster'), $admin_level, 'mst_mailing_list_add',array($this,'mst_mailing_list_add'));
-		$hook = add_submenu_page(null, __('Manage Recipients','wp-mailster'), __('Manage Recipients', 'wp-mailster'), $admin_level, 'mst_recipient_management',array($this,'mst_recipient_management'));
-		$hook = add_submenu_page(null, __('Add Recipient','wp-mailster'), __('Add Recipient', 'wp-mailster'), $admin_level, 'mst_list_members_add',array($this,'mst_list_members_add'));
-		$hook = add_submenu_page(null, __('Add Group','wp-mailster'), __('Add Group', 'wp-mailster'), $admin_level, 'mst_list_groups_add',array($this,'mst_list_groups_add'));
+		$hook = add_submenu_page('', __('Add Mailing List','wp-mailster'), __('Add Mailing List', 'wp-mailster'), $admin_level, 'mst_mailing_list_add',array($this,'mst_mailing_list_add'));
+		$hook = add_submenu_page('', __('Manage Recipients','wp-mailster'), __('Manage Recipients', 'wp-mailster'), $admin_level, 'mst_recipient_management',array($this,'mst_recipient_management'));
+		$hook = add_submenu_page('', __('Add Recipient','wp-mailster'), __('Add Recipient', 'wp-mailster'), $admin_level, 'mst_list_members_add',array($this,'mst_list_members_add'));
+		$hook = add_submenu_page('', __('Add Group','wp-mailster'), __('Add Group', 'wp-mailster'), $admin_level, 'mst_list_groups_add',array($this,'mst_list_groups_add'));
 		
 		//queued emails page
 		include_once $this->WPMST_PLUGIN_DIR."/classes/mst_queued.php";
@@ -324,19 +324,19 @@ class wpmst_mailster {
 		include_once $this->WPMST_PLUGIN_DIR."/classes/mst_servers.php";
 		$hook = add_submenu_page ('wpmst_mailster_intro', __('Servers','wp-mailster'), __('Servers', 'wp-mailster'), $admin_level, 'mst_servers', array ($this, 'mst_servers_page'));
 		add_action( "load-$hook", array( $this, 'mst_servers_screen_option' ) );
-		$hook = add_submenu_page(null, __('Add Server','wp-mailster'), __('Add Server', 'wp-mailster'), $admin_level, 'mst_servers_add',array($this,'mst_servers_add'));
+		$hook = add_submenu_page('', __('Add Server','wp-mailster'), __('Add Server', 'wp-mailster'), $admin_level, 'mst_servers_add',array($this,'mst_servers_add'));
 
 		//user page
 		include_once $this->WPMST_PLUGIN_DIR."/classes/mst_users.php";
 		$hook = add_submenu_page ('wpmst_mailster_intro', __('Users','wp-mailster'), __('Users', 'wp-mailster'), $admin_level, 'mst_users', array ($this, 'mst_users_page'));
 		add_action( "load-$hook", array( $this, 'mst_users_screen_option' ) );
-		$hook = add_submenu_page(null, __('Add User','wp-mailster'), __('Add User', 'wp-mailster'), $admin_level, 'mst_users_add',array($this,'mst_users_add'));
+		$hook = add_submenu_page('', __('Add User','wp-mailster'), __('Add User', 'wp-mailster'), $admin_level, 'mst_users_add',array($this,'mst_users_add'));
 
 		//groups list page
 		include_once $this->WPMST_PLUGIN_DIR."/classes/mst_groups.php";
 		$hook = add_submenu_page ('wpmst_mailster_intro', __('Groups','wp-mailster'), __('Groups', 'wp-mailster'), $admin_level, 'mst_groups', array ($this, 'mst_groups_page'));
 		add_action( "load-$hook", array( $this, 'mst_groups_screen_option' ) );
-		$hook = add_submenu_page(null, __('Add Group','wp-mailster'), __('Add Group', 'wp-mailster'), $admin_level, 'mst_groups_add', array($this,'mst_groups_add'));
+		$hook = add_submenu_page('', __('Add Group','wp-mailster'), __('Add Group', 'wp-mailster'), $admin_level, 'mst_groups_add', array($this,'mst_groups_add'));
 		// mail archive
         include_once $this->WPMST_PLUGIN_DIR."/classes/mst_archived.php";
         $hook = add_submenu_page( 'wpmst_mailster_intro', __( 'Archived Emails', 'wp-mailster' ), __( 'Archived Emails', 'wp-mailster' ), $admin_level, 'mst_archived', array(

@@ -121,7 +121,10 @@ function conncheck_callback() {
 		$mail2send->Body = nl2br(htmlentities($body));
 		$mail2send->AltBody = $body;
 
+        ob_start(); // activate output buffering
+
         $exceptionErrorMsg = '';
+        $smtpDebugOutput = '';
         $sendOk = false;
         try{
             $mail2send->AddAddress($admin_email, $list_name . ' ' . __("Admin", 'wp-mailster'));
@@ -130,16 +133,17 @@ function conncheck_callback() {
             if($mail2send->Mailer == 'smtp'){
                 $mail2send->SMTPDebug = 2;
             }
-            try {
-                $sendOk = $mail2send->Send();
-            } catch (Exception $e) {
-                $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
-                $log->error($exceptionErrorMsg);
-            }
+            $sendOk = $mail2send->Send();
 
         } catch (Exception $e) {
             $exceptionErrorMsg = ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
         }
+
+        $smtpDebugOutput = ob_get_contents();
+        if (ob_get_level()) {
+            ob_end_clean();  // deactivate output buffering
+        }
+        $smtpDebugOutput = ' SMTP Debug Output: ' . $smtpDebugOutput;
 
 		if( true === $sendOk ) {
 			$res = __("Sender settings OK", 'wp-mailster') . ".\n";
@@ -150,6 +154,7 @@ function conncheck_callback() {
 			$res = __("Errors while sending a test mail to mailing list admin", 'wp-mailster') . ' ';
 			$res .= '(' . $admin_email . ').' . "\n" . __("Connection NOT ok. Check your settings!", 'wp-mailster') ."\n\n";
 			$res .= __("Errors", 'wp-mailster') . ":\n".$exceptionErrorMsg;
+            $res .= $smtpDebugOutput;
 		}		
 	}
 	
