@@ -284,6 +284,7 @@ class MstSubscriberPlugin
     	$submitConfirmTxt = $res['submitConfirmTxt'];
     	$suggestUserData = $res['suggestUserData'];
     	$enforceUserData = $res['enforceUserData'];
+        $removeFromGroup = $res['unsubscribeRemoveFromGroup'];
     	
     	if($designChoice !== '' && $designChoice !== 'none'){
     		$cssPrefix = MstConsts::SUBSCR_CSS_DEFAULT . $designChoice . '_';
@@ -458,7 +459,10 @@ class MstSubscriberPlugin
 					break;     
     			case strtolower(MstConsts::SUBSCR_ADD_2_GROUP):
 					$res['subscribeAdd2Group'] = strtolower($val);
-					break;  
+					break;
+                case strtolower(MstConsts::SUBSCR_REMOVE_FROM_GROUP):
+                    $res['unsubscribeRemoveFromGroup'] = strtolower($val);
+                    break;
     			case strtolower(MstConsts::SUBSCR_SMART_HIDE):
     				$choice = strtolower($val);
 					if($choice === 'yes'){

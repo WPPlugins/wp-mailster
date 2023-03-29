@@ -1,5 +1,18 @@
 == Changelog ==
 
+= 1.8.7 =
+*Release Date - March 29th, 2023*
+
+*   [Feature] Add removeFromGroup option for unsubscribe forms to automatically remove a user from a user group when the user unsubscribes
+*   [Improvement] Warn about system incompatibility issues (like missing PHP IMAP extensions)
+*   [Improvement] Default order lists, users and names by name
+*   [Bug Fix] Fix timezone issue for email received and forwarded timestamps
+*   [Bug Fix] Fix for iPhone embedded images/fotos
+*   [Bug Fix] Fix: date parts (like month names) are translated
+*   [Bug Fix] User interface for adding mailing list(s) is now tabbed again
+*   [Bug Fix] User interface (select list of group users) works correctly after new group was created
+*   [Bug Fix] Avoid PHP warnings
+
 = 1.8.6 =
 *Release Date - February 8th, 2023*
 

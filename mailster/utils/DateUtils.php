@@ -74,7 +74,7 @@ class MstDateUtils
         $formatStr = self::strftime2date($formatStr);
         $timestamp = strtotime($dbDate);
         if($timestamp) {
-        	return date($formatStr, $timestamp);
+        	return date_i18n($formatStr, $timestamp);
         }
         return $nullDateStr;
 	}
@@ -86,7 +86,7 @@ class MstDateUtils
 		}else {
             $tz = self::getWpTimezone();
             try {
-                $dateTimeObj = new DateTime($dbDate);
+                $dateTimeObj = new DateTime($dbDate, new DateTimeZone('UTC'));
                 $dateTimeObj->setTimezone($tz);
                 $dbDateConverted = $dateTimeObj->format('Y-m-d H:i:s');
                 $log->debug('formatDateAsConfigured dbDate: ' . $dbDate . ' -> converted = ' . $dbDateConverted);

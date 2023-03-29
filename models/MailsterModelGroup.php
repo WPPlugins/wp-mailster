@@ -191,7 +191,7 @@ class MailsterModelGroup extends MailsterModel
 
 	public function getAllGroups() {
 		global $wpdb;
-		$query = "SELECT * FROM " . $this->getTable();
+		$query = "SELECT * FROM " . $this->getTable() . " ORDER BY name";
 		$result = $wpdb->get_results( $query );
 		return $result;
 	}
@@ -237,10 +237,23 @@ class MailsterModelGroup extends MailsterModel
 		return $this->_data;
 	}
 
-	function getAllGroupsForm(){
+	function getAllGroupsForm($inclDoNotAddText = true, $inclDoNotRemoveText = false){
 		global $wpdb;
-		$query = "SELECT '0' AS value, '- Do not add to a group -' AS list_choice UNION SELECT id AS value, name AS list_choice FROM " . $this->getTable();
+        $query = "SELECT id AS value, name AS list_choice FROM " . $this->getTable();
+        if($inclDoNotAddText){
+            $text = __('- Do not add to a group -', 'wp-mailster');
+        }elseif($inclDoNotRemoveText){
+            $text = __('- Do not remove from a group -', 'wp-mailster');
+        }else{
+            $text = null;
+        }
 		$result = $wpdb->get_results( $query );
+        if($text){
+            $textObj = new stdClass();
+            $textObj->value = 0;
+            $textObj->list_choice = $text;
+            array_unshift($result , $textObj);
+        }
 		return $result;
 	}
 

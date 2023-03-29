@@ -63,7 +63,7 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
                      $log->debug('--- --- --- --- --- Plugin run allowed (config. trigger source: ' . get_option('wpmst_cfg_trigger_source', 'all') . ') --- --- --- --- ---', MstConsts::LOGENTRY_PLUGIN);
 
                      if($this->isMailRetrievingRequired()){
-                         $log->debug('Time left to run: ' . $this->timeLeft()
+                         $log->debug('Time left: ' . $this->timeLeft()
 									. ' for retrieving mails (execEnd: ' 
 									. $this->execEnd . ', now: ' . time() . '), PHP max. exec: ' . ini_get('max_execution_time'), MstConsts::LOGENTRY_PLUGIN);
 
@@ -84,7 +84,7 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
                      }
 
                      if($this->isMailSendingRequired()){
-                         $log->debug(($this->isTimeLeft() ? ('Time left to run: ' . $this->timeLeft() . ' for sending mails (execEnd: '
+                         $log->debug(($this->isTimeLeft() ? ('Time left: ' . $this->timeLeft() . ' for sending mails (execEnd: '
                                                                 . $this->execEnd . ', now: ' . time()
 																. '), PHP max. exec: ' . ini_get('max_execution_time') )
 														: 'No time left for sending mails'), MstConsts::LOGENTRY_PLUGIN);
@@ -128,7 +128,7 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 		private function handleMaintenance(){
 			$log = MstFactory::getLogger();
 			if($this->isMaintenanceRequired()){
-				$log->debug(($this->isTimeLeft() ? ('Time left to run: ' . $this->timeLeft() . ' for maintenance (execEnd: ' 
+				$log->debug(($this->isTimeLeft() ? ('Time left: ' . $this->timeLeft() . ' for maintenance (execEnd: ' 
 														. $this->execEnd . ', now: ' . time() 
 														. '), PHP max. exec: ' . ini_get('max_execution_time') )
 												: 'No time left for maintenance'), MstConsts::LOGENTRY_PLUGIN);

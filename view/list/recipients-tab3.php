@@ -27,26 +27,32 @@
 			<?php
 			if( !empty( $listGroups ) ){
 				$index = 1;
-				foreach($listGroups as $listGroup){
-					$gid = $listGroup->group_id;
-					$current_group = new MailsterModelGroup($gid);
-                    $groupUserCount = $current_group->getTotal();
-					$groupData = $current_group->getFormData();
 
-                    $edit_nonce = wp_create_nonce( 'mst_edit_group' );
+
+                foreach($listGroups as $key => $listGroup){
+                    $current_group = new MailsterModelGroup($listGroup->group_id);
+                    $groupData = $current_group->getFormData();
+                    $listGroups[$key]->groupUserCount = $current_group->getTotal();
+                    $listGroups[$key]->groupName = $groupData->name;
+                }
+
+                usort($listGroups, function($a, $b) {return strcasecmp($a->groupName, $b->groupName);}); // sort by name
+
+                $edit_nonce = wp_create_nonce( 'mst_edit_group' );
+				foreach($listGroups as $listGroup){
                     $groupEditLink = sprintf(
                         '<a href="?page=mst_groups&amp;subpage=%s&amp;sid=%s&amp;_wpnonce=%s" title="%s">%s</a>',
                         'edit',
-                        absint( $gid ),
+                        absint( $listGroup->group_id ),
                         $edit_nonce,
-                        __('Edit Group', 'wp-mailster').': '.$groupData->name,
-                        $groupData->name
+                        __('Edit Group', 'wp-mailster').': '.$listGroup->groupName,
+                        $listGroup->groupName
                     );
 			?>
 				<tr>
 					<td class="post-title page-title column-title"><?php echo $index++; ?></td>
 					<td><?php echo $groupEditLink; ?></td>
-                    <td><?php echo $groupUserCount; ?></td>
+                    <td><?php echo $listGroup->groupUserCount; ?></td>
 				</tr>
 			<?php	
 				}

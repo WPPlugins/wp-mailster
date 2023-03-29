@@ -53,6 +53,7 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 		const SUBSCR_SMART_HIDE = 'smartHide';
 		const SUBSCR_CSS_DEFAULT = 'mailster_subscriber_';
 		const SUBSCR_ADD_2_GROUP = 'add2Group';
+        const SUBSCR_REMOVE_FROM_GROUP = 'removeFromGroup';
 		const SUBSCR_DIGEST_CHOICE = 'digestChoice';
 		const SUBSCR_DIGEST_CHOICE_LABEL = 'digestChoiceLabel';
 		const SUBSCR_DIGEST_FIELD = 'subscriber_digest_choice';
@@ -74,6 +75,7 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 		const MAIL_HEADER_REFERENCES = 'References';
 		const MAIL_HEADER_SENDER = 'Sender';
 		const MAIL_HEADER_AUTO_SUBMITTED = 'Auto-Submitted';
+        const MAIL_HEADER_CONTENT_TYPE = 'Content-Type';
 		const MAIL_HEADER_RETURN_PATH = 'Return-Path';
 		const MAIL_HEADER_ERRORS_TO = 'Errors-To';
 		const MAIL_HEADER_PRECEDENCE = 'Precedence';

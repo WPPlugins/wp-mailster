@@ -58,7 +58,7 @@ class MstMailSender
 		if($mailCount > 0){
 			$log->debug('Mail Count to send: ' . $mailCount, MstConsts::LOGENTRY_MAIL_SEND);
 			for($i = 0; $i < $mailCount; $i++) {
-				$log->debug('Time left to run: ' . ($execEnd - time()) . ' for sending mails (execEnd: ' . $execEnd . ', minDuration: ' . $minDuration . ')', MstConsts::LOGENTRY_MAIL_SEND);	
+				$log->debug('Time left: ' . ($execEnd - time()) . ' for sending mails (execEnd: ' . $execEnd . ', minDuration: ' . $minDuration . ')', MstConsts::LOGENTRY_MAIL_SEND);	
 				if(($execEnd - time()) > $minDuration){		
 					$mail = $mailList[$i];
                     $nrEmailsSent = $nrEmailsSent + $this->sendPendingMail($mail, $minDuration, $execEnd);
@@ -233,7 +233,13 @@ class MstMailSender
 					
 					$loggingLevel = $mstConfig->getLoggingLevel(); // get current Logging Level
 					$isDebugMode = ($loggingLevel == $log->getLoggingLevel(MstLog::DEBUG));
-					$log->debug('Logging level: ' . $loggingLevel . ', is debug: ' . ($isDebugMode ? 'true' : 'false'), MstConsts::LOGENTRY_MAIL_SEND);
+                    if($sendError){
+                        $isDebugMode = true;
+                        $log->info('Because send error occurred previously, enable debug logging level', MstConsts::LOGENTRY_MAIL_SEND);
+                    }else{
+                        $log->debug('Logging level: ' . $loggingLevel . ', is debug: ' . ($isDebugMode ? 'true' : 'false'), MstConsts::LOGENTRY_MAIL_SEND);
+
+                    }
 
                     if($isDebugMode && $mail2send->Mailer == 'smtp'){
 						$log->debug('*** Start SMTP debug ***', MstConsts::LOGENTRY_MAIL_SEND);
@@ -281,6 +287,12 @@ class MstMailSender
 						$this->writeSendStatistics($mail);
                         $nrEmailsSentInFunctCall = $nrEmailsSentInFunctCall + count($recipients);
 					}
+
+                    if(method_exists($mail2send, 'getSentMIMEMessage')){
+                        $log->debug('Sent MIME Message:');
+                        $log->debug($mail2send->getSentMIMEMessage());
+                    }
+                    $mail2send = null;
 					unset($mail2send); // we don't need this object anymore now
 					$log->info('Time left after sending this mail: ' . ($execEnd - time()), MstConsts::LOGENTRY_MAIL_SEND);
 				}
@@ -419,7 +431,7 @@ class MstMailSender
 		$this->cc_general = array();
 		$this->bcc_general = array();
 		
-		$log->debug('Prepare general mail content, working with: ' . print_r($mail, true), MstConsts::LOGENTRY_MAIL_SEND);
+		$log->debug('prepareMail() Prepare general mail content, working with: ' . print_r($mail, true), MstConsts::LOGENTRY_MAIL_SEND);
 		
 		// add/remove/convert parts according to list settings (i.e. HTML only mail without plain text part or vice versa)		
 		$mail = $mailUtils->addRemoveConvertBodyParts($mail, $mList); 
@@ -506,6 +518,7 @@ class MstMailSender
 		}elseif($mList->bounce_mode == MstConsts::BOUNCE_MODE_DEDICATED_ADDRESS){
 			$bounceAddress = trim($mList->bounce_mail); // bounces go to dedicated and fixed address
 		}
+        $log->debug('Use bounceAddress: '.$bounceAddress);
 		
 		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_RETURN_PATH . ': <' . $bounceAddress . '>'); // try to set return path
 		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_ERRORS_TO . ': ' . $bounceAddress); // try to ensure return/error path
@@ -524,11 +537,14 @@ class MstMailSender
 			$log->debug('This is a reply, adding In-Reply-To header...', MstConsts::LOGENTRY_MAIL_SEND);
 			$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_IN_REPLY_TO . ': ' . $mail->in_reply_to);
 			if($mList->clean_up_subject > 0){
-				$mail->subject = $threadUtils->getThreadSubject($mail->thread_id);
-				$log->debug('Subject after cleanup: '.$mail->subject);
-				// as we just undo the subject modifications (e.g. prefix), we have to do this again:
-				$mail->subject = $mailUtils->modifyMailSubject($mail, $mList);
-				$log->debug('Subject modifying it again: '.$mail->subject);
+                $threadSubject = $threadUtils->getThreadSubject($mail->thread_id);
+                if(!is_null($threadSubject)){
+                    $mail->subject = $threadSubject;
+                    $log->debug('Subject after cleanup: '.$mail->subject);
+                    // as we just undo the subject modifications (e.g. prefix), we have to do this again:
+                    $mail->subject = $mailUtils->modifyMailSubject($mail, $mList);
+                    $log->debug('Subject after modifying it again: '.$mail->subject);
+                }
 			}
 			$replyPrefix = $mstConfig->getReplyPrefix();
 			if($mstConfig->addSubjectPrefixToReplies()){	
@@ -577,8 +593,13 @@ class MstMailSender
 		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_REFERENCES . ': ' . $references);
 		
 		if($mList->addressing_mode == MstConsts::ADDRESSING_MODE_BCC){
-			$mail2send->AddAddress(trim($mList->list_mail), trim(str_replace(',', ' ', $mList->name)));	
-			$log->debug('BCC addressing: Added List address ' . trim($mList->list_mail) . ' as To recipient...', MstConsts::LOGENTRY_MAIL_SEND);
+            try{
+                $mail2send->AddAddress(trim($mList->list_mail), trim(str_replace(',', ' ', $mList->name)));
+                $log->debug('BCC addressing: Added List address ' . trim($mList->list_mail) . ' as To recipient...', MstConsts::LOGENTRY_MAIL_SEND);
+            } catch (Exception $e) {
+                $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                $log->error('prepareMail BCC AddAdress for '.trim($mList->list_mail).' (name: '.trim(str_replace(',', ' ', $mList->name)).') caused exception: '.$exceptionErrorMsg);
+            }
 			$recipInfoArr = array("email" => trim($mList->list_mail), "name" =>  trim(str_replace(',', ' ', $mList->name)));
 			$this->to_general[] = $recipInfoArr;
 			
@@ -588,8 +609,13 @@ class MstMailSender
 				$origCcRecips = $mstUtils->jsonDecode($mail->orig_cc_recips);
 				foreach($origToRecips AS $origToRecip){
 					if(strtolower(trim($origToRecip->email)) !== $mList->list_mail){
-						$mail2send->AddAddress(trim($origToRecip->email), trim(str_replace(',', ' ', $origToRecip->name)));
-						$log->debug('Orig. Header addressing: Added Original TO recipient ' . trim($origToRecip->email) . ' as To recipient...', MstConsts::LOGENTRY_MAIL_SEND);
+                        try{
+                            $mail2send->AddAddress(trim($origToRecip->email), trim(str_replace(',', ' ', $origToRecip->name)));
+                            $log->debug('Orig. Header addressing: Added Original TO recipient ' . trim($origToRecip->email) . ' as To recipient...', MstConsts::LOGENTRY_MAIL_SEND);
+                        } catch (Exception $e) {
+                            $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                            $log->error('prepareMail AddAdress for orig recipient '.trim($origToRecip->email).' (name: '.trim(str_replace(',', ' ', $origToRecip->name)).') caused exception: '.$exceptionErrorMsg);
+                        }
 						$recipInfoArr = array("email" => trim($origToRecip->email), "name" =>  trim(str_replace(',', ' ', $origToRecip->name)));
 						$this->to_general[] = $recipInfoArr;
 					}
@@ -612,7 +638,7 @@ class MstMailSender
                 }
 			}
 		}else{
-			$log->debug('TO addressing: Do not add list mail as addtional TO addressee', MstConsts::LOGENTRY_MAIL_SEND);
+			$log->debug('TO addressing: Do not add list mail as additional TO addressee', MstConsts::LOGENTRY_MAIL_SEND);
 		}
 					
 		if($mList->reply_to_sender != 2){ 
@@ -625,8 +651,8 @@ class MstMailSender
 				$log->error('prepareMail addReplyTo for'.print_r($replyTo, true).' caused exception: '.$exceptionErrorMsg);
 			}
 		}
-		
-		if($mail->has_attachments === '1') { // add attachments...
+
+        if(intval($mail->has_attachments) > 0) {
 			$mail2send = $this->prepareAttachments($mail2send, $mail); // add attachments...
 		}else{
 			$log->debug('prepareMail Mail has no attachments', MstConsts::LOGENTRY_MAIL_SEND);
@@ -703,7 +729,12 @@ class MstMailSender
 					$log->error('prepareAttachments adding attachment: ' . $newFilename . ', type: ' . $typeStr . ', params: ' . $params . ' (path: ' . $filePath . ') caused exception: '.$exceptionErrorMsg);
 				}
 			}elseif($attach->disposition == MstConsts::DISPOSITION_TYPE_INLINE){
+                $disposition = 'inline'; // default type for inline attachments
 				$contentId = $attach->content_id;
+                $inlineFilename = $newFilename;
+                if($newFilename === MstConsts::ATTACHMENT_NO_FILENAME_FOUND){
+                    $inlineFilename = '';
+                }
 				$noContentIdProvided =  (is_null($contentId) || (trim($contentId) === '') );
 				if($noContentIdProvided){
 					$log->debug('prepareAttachments No content id provided, take file name as content id (filename is ' . $newFilename . ')');
@@ -719,7 +750,7 @@ class MstMailSender
 				}
 
 				try {
-					$mail2send->AddEmbeddedImage($filePath, $contentId, '', 'base64', $typeStr . $params);
+                    $mail2send->AddEmbeddedImage($filePath, $contentId, $inlineFilename, 'base64', $typeStr . $params, $disposition);
 				} catch (Exception $e) {
 					$exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
 					$log->error('prepareAttachments AddEmbeddedImage content id: ' . $contentId  . ', type: ' . $typeStr . ' (' . $filePath . ') caused exception: '.$exceptionErrorMsg);
@@ -761,13 +792,23 @@ class MstMailSender
 				
 				$recipInfoArr = array("email" => $recipient->email, "name" =>  $recipient->name);
 				if($mList->addressing_mode == MstConsts::ADDRESSING_MODE_TO){
-					$log->debug('Add ' . $recipient->email . ' to TO recipients', MstConsts::LOGENTRY_MAIL_SEND);			
-					$recipientMail->AddAddress($recipient->email, $recipient->name);
-					$this->to[] = $recipInfoArr;
+					$log->debug('Add ' . $recipient->email . ' to TO recipients', MstConsts::LOGENTRY_MAIL_SEND);
+                    try {
+                        $recipientMail->AddAddress($recipient->email, $recipient->name);
+                        $this->to[] = $recipInfoArr;
+                    } catch (Exception $e) {
+                        $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                        $log->error('prepareMail4Recipients AddAddress for recipient '.$recipient->email.' (name: '.$recipient->name.') caused exception: '.$exceptionErrorMsg);
+                    }
 				}elseif($mList->addressing_mode == MstConsts::ADDRESSING_MODE_BCC){
-					$log->debug('Add ' . $recipient->email . ' to BCC recipients', MstConsts::LOGENTRY_MAIL_SEND);				
-					$recipientMail->AddBCC($recipient->email, $recipient->name);
-					$this->bcc[] = $recipInfoArr;
+					$log->debug('Add ' . $recipient->email . ' to BCC recipients', MstConsts::LOGENTRY_MAIL_SEND);
+                    try {
+                        $recipientMail->AddBCC($recipient->email, $recipient->name);
+                        $this->bcc[] = $recipInfoArr;
+                    } catch (Exception $e) {
+                        $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                        $log->error('prepareMail4Recipients AddBCC for recipient '.$recipient->email.' (name: '.$recipient->name.') caused exception: '.$exceptionErrorMsg);
+                    }
 				}
 			}else{
 				$log->warning('Do not add recipient, recipient ' . $recipient->email 
@@ -811,7 +852,7 @@ class MstMailSender
             $mail2send->From = $mList->list_mail; // not $mail->from_email because of PHPMAILER_FROM_FAILED error
             if($mList->use_cms_mailer != '1') {
                 if(property_exists($mail2send, 'SMTPAutoTLS')){
-                    $mail2send->SMTPAutoTLS = false;
+                    $mail2send->SMTPAutoTLS = false; // disable opportunistic TLS to not run into situations where this is not possible leading to a failed send attempt
                 }
                 $mail2send->useSMTP($mList->mail_out_use_sec_auth == '1' ? true : false,
                                     $mList->mail_out_host,

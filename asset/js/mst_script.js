@@ -384,7 +384,8 @@ jQuery(document).ready(function() {
 			},
 			fireSearch: function(value) {
 				return value.length > 1;
-			}
+			},
+			keepRenderingSort: true
 		});
 	});
 

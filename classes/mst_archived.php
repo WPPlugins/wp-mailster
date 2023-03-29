@@ -37,6 +37,8 @@ class Mst_archived extends WP_List_Table {
 			$sql .= ! empty( $_REQUEST['order'] ) ? ' ' . esc_sql( sanitize_text_field($_REQUEST['order']) ) : ' ASC';
 		}else{
             $sql .= ' ORDER BY receive_timestamp DESC';
+            $_REQUEST['orderby'] = 'receive_timestamp';
+            $_REQUEST['order'] = 'DESC';
         }
 
 		$sql .= " LIMIT $per_page";

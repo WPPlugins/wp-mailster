@@ -34,7 +34,7 @@ class MstDigestSender
 		if($digestCount > 0){
 			$log->debug('sendPendingDigests: Digest Count to send: ' . $digestCount, MstConsts::LOGENTRY_MAIL_SEND);
 			for($i = 0; $i < $digestCount; $i++) {
-				$log->debug('Time left to run: ' . ($execEnd - time()) . ' for sending digests (execEnd: ' . $execEnd . ', minDuration: ' . $minDuration . ')', MstConsts::LOGENTRY_MAIL_SEND);	
+				$log->debug('Time left: ' . ($execEnd - time()) . ' for sending digests (execEnd: ' . $execEnd . ', minDuration: ' . $minDuration . ')', MstConsts::LOGENTRY_MAIL_SEND);	
 				if(($execEnd - time()) > $minDuration){		
 					$digest = $pendingDigests[$i];	
 					$digest = $digestModel->getDigest($digest->id); // overwrite with enhanced object

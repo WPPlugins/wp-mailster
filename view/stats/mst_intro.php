@@ -15,12 +15,41 @@ $inactive = '<span class="dashicons dashicons-no"></span>';
 
 $mstversion = mst_get_version();
 global $wp_version;
+
+$mstApp = MstFactory::getApplication();
+$systemProblems = $mstApp->detectSystemProblems();
+$showSystemDiagnosis = '?page=wpmst_mailster_intro&subpage=diagnosis&nocochk=1';
 ?>
 
 <?php
 /*  */
 ?>
 <div class="mst_container">
+    <div style="width:100%">
+        <?php
+        if($systemProblems->error){
+            $noticeClass = ($systemProblems->warningOnly) ? 'notice inline notice-warning' : 'notice inline notice-error';
+            ?>
+            <div class="<?php echo $noticeClass; ?>"><p>
+                    <?php echo __('Problem identified', 'wp-mailster') . ': ' . $systemProblems->errorMsg;
+                    if($systemProblems->autoFixAvailable){
+                        ?>
+                        <a href="<?php echo $systemProblems->autoFixLink; ?>" title="<?php _e('Fix the problem', 'wp-mailster'); ?>" style="margin-left:10px;">
+                            <?php echo $systemProblems->autoFixLinkName ?: _e('Automatically resolve issue', 'wp-mailster'); ?>
+                        </a>
+                        <?php
+                    }
+                    if(!$systemProblems->hideSysDiagnosisLink){
+                        ?>
+                        <a href="<?php echo $showSystemDiagnosis; ?>" style="margin-left:10px;"><?php _e('Show system diagnosis', 'wp-mailster'); ?></a>
+                        <?php
+                    }
+                    ?>
+                </p></p>
+            <?php
+        }
+        ?>
+    </div>
 	<div class="wrap">
 		<?php $mstImgPath =  plugins_url( '/../asset/images/', dirname(__FILE__) );
         $imageName = 'logo_01_free.png';  ?>
@@ -155,7 +184,6 @@ global $wp_version;
         <div class="statistic product-info clearfix">
             <div class="statistic-left">
                 <br/>
-                <?php $showSystemDiagnosis = '?page=wpmst_mailster_intro&subpage=diagnosis&nocochk=1'; ?>
                 <span><?php  echo MstFactory::getV()->getProductName(true); ?></span><br/>
                 <a href="<?php echo $showSystemDiagnosis; ?>" ><?php _e("Show System Diagnosis", 'wp-mailster'); ?></a>
                 </div>

@@ -63,6 +63,7 @@ class mst_frontend_subscribe extends wpmst_mailster {
         $formSessionInfo->errorTxt = $scConfig->errorTxt;
         $formSessionInfo->captcha = $scConfig->captcha;
         $formSessionInfo->subscribeAdd2Group = $scConfig->subscribeAdd2Group;
+        $formSessionInfo->unsubscribeRemoveFromGroup = $scConfig->unsubscribeRemoveFromGroup;
 
         $transientId = 'wpmst_subscribe_forms'.'_'.$formIdentifier;
         $log->debug('generateForm Store to transient '.$transientId.': '.print_r($formSessionInfo, true));
@@ -93,6 +94,7 @@ class mst_frontend_subscribe extends wpmst_mailster {
         $scConfig->designChoice = ''; // do not offer selection (anymore)
         $scConfig->listId = self::shortCodeParamInt($atts, 'id', 0);
         $scConfig->subscribeAdd2Group = self::shortCodeParamInt($atts, 'add2Group', self::shortCodeParamInt($atts, 'add2group', 0)); // allow both add2Group and add2group
+        $scConfig->unsubscribeRemoveFromGroup = self::shortCodeParamInt($atts, 'removeFromGroup', self::shortCodeParamInt($atts, 'removefromgroup', 0)); // allow both removeFromGroup and removefromgroup
         $scConfig->hideListName = self::shortCodeParamBool($atts, 'hideList');
         $scConfig->hideNameField = self::shortCodeParamBool($atts, 'hideName');
         $scConfig->smartHide = self::shortCodeParamBool($atts, 'smartHide');

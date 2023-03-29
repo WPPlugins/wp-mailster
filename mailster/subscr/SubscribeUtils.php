@@ -338,17 +338,17 @@ class MstSubscribeUtils
 		if($digestChoice === false){
 			$digestChoice = MstConsts::DIGEST_NO_DIGEST;
 		}
-		$subsriptionInfoResult = $this->storeSubscriptionInfo($email, $name, $listId, MstConsts::SUB_TYPE_SUBSCRIBE, $add2GroupId, $digestChoice);
-		$this->sendDoubleOptInRelatedEmail($email, $name, $listId, MstConsts::SUB_TYPE_SUBSCRIBE, $subsriptionInfoResult['hashkey'], $subsriptionInfoResult['subscription_id']);
-		return $subsriptionInfoResult;
+		$subscriptionInfoResult = $this->storeSubscriptionInfo($email, $name, $listId, MstConsts::SUB_TYPE_SUBSCRIBE, $add2GroupId, 0, $digestChoice);
+		$this->sendDoubleOptInRelatedEmail($email, $name, $listId, MstConsts::SUB_TYPE_SUBSCRIBE, $subscriptionInfoResult['hashkey'], $subscriptionInfoResult['subscription_id']);
+		return $subscriptionInfoResult;
 	}	
 	
-	public function unsubscribeUserWithDoubleOptIn($email, $listId){
+	public function unsubscribeUserWithDoubleOptIn($email, $listId, $removeFromGroupId=0){
 		$log = MstFactory::getLogger();
 		$user = $this->getUserByEmail($email);
-		$subsriptionInfoResult = $this->storeSubscriptionInfo($email, $user['name'], $listId, MstConsts::SUB_TYPE_UNSUBSCRIBE);
-		$this->sendDoubleOptInRelatedEmail($email, $user['name'], $listId, MstConsts::SUB_TYPE_UNSUBSCRIBE, $subsriptionInfoResult['hashkey'], $subsriptionInfoResult['subscription_id']);
-		return $subsriptionInfoResult;
+        $subscriptionInfoResult = $this->storeSubscriptionInfo($email, $user['name'], $listId, MstConsts::SUB_TYPE_UNSUBSCRIBE, 0, $removeFromGroupId);
+		$this->sendDoubleOptInRelatedEmail($email, $user['name'], $listId, MstConsts::SUB_TYPE_UNSUBSCRIBE, $subscriptionInfoResult['hashkey'], $subscriptionInfoResult['subscription_id']);
+		return $subscriptionInfoResult;
 	}
 	
 	public function getSubscribeInfo($subscriptionId){
@@ -387,7 +387,7 @@ class MstSubscribeUtils
 		return $subInfos;
 	}
 	
-	public function storeSubscriptionInfo($email, $name, $listId, $subType, $add2GroupId=0, $digestChoice=false){
+	public function storeSubscriptionInfo($email, $name, $listId, $subType, $add2GroupId=0, $removeFromGroupId=0, $digestChoice=false){
 		if($digestChoice === false){
 			$digestChoice = MstConsts::DIGEST_NO_DIGEST;
 		}
@@ -401,7 +401,7 @@ class MstSubscribeUtils
 			$userId = 0;
 		}
 		
-		$log->debug('Store subscription related info for: '.print_r($user, true).' -> subType: '.$subType.', listId: '.$listId.', add2GroupId: '.$add2GroupId.', digestChoice: '.$digestChoice);
+		$log->debug('Store subscription related info for: '.print_r($user, true).' -> subType: '.$subType.', listId: '.$listId.', add2GroupId: '.$add2GroupId.', removeFromGroupId: '.$removeFromGroupId.', digestChoice: '.$digestChoice);
 		
 		$hashkey = $hashUtils->getSubscriptionHashkey();
 		global $wpdb;
@@ -411,6 +411,7 @@ class MstSubscribeUtils
 						. ' list_id,'
 						. ' user_id,'
 						. ' add2group,'
+                        . ' remove_from_group,'
 						. ' name,'
 						. ' email,'
 						. ' sub_type,'
@@ -420,7 +421,8 @@ class MstSubscribeUtils
 					. ') VALUES ('
 						. ' \'' . $listId . '\','
 						. ' \'' . $userId . '\','
-						. ' \'' . $add2GroupId . '\','
+						. ' \'' . intval($add2GroupId) . '\','
+                        . ' \'' . intval($removeFromGroupId) . '\','
 						. ' \'' . $wpdb->_real_escape( $name ) . '\','
 						. ' \'' . $wpdb->_real_escape( $email ) . '\','
 						. ' \'' . $subType . '\','

@@ -53,7 +53,11 @@ class Mst_queued extends WP_List_Table {
 		if ( ! empty( $_REQUEST['orderby'] ) ) {
 			$sql .= ' ORDER BY ' . sanitize_sql_orderby( $_REQUEST['orderby'] );
 			$sql .= ! empty( $_REQUEST['order'] ) ? ' ' . sanitize_text_field( $_REQUEST['order'] ) : ' ASC';
-		}
+		} else {
+            $sql .= ' ORDER BY mail_id ASC' ;
+            $_REQUEST['orderby'] = 'mail_id';
+            $_REQUEST['order'] = 'ASC';
+        }
 
 		$sql .= " LIMIT $per_page";
 		$sql .= ' OFFSET ' . ( $page_number - 1 ) * $per_page;

@@ -91,7 +91,11 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 				$res->autoFixAvailable = false; // TODO set true when link below is ready
 				$res->autoFixLink = ''; // TODO
 				$res->autoFixLinkName = __("Delete log file", 'wp-mailster');
-			}
+			}else{
+                // for testing
+                //$res->error = true;
+                //$res->errorMsg = __("There is a problem", 'wp-mailster');
+            }
 			
 			return $res;
 		}
@@ -110,7 +114,7 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
             $keepBouncedEmailsForDays = $config->getKeepBouncedEmailsForDays();
 
 			$log->info('Performing maintenance (cleanup)...');
-            $log->debug('Time left to run: ' . ($execEnd - time()) . ' for performing maintenance (execEnd: ' . $execEnd . ', minDuration: ' . $minDuration . ')');
+            $log->debug('Time left: ' . ($execEnd - time()) . ' for performing maintenance (execEnd: ' . $execEnd . ', minDuration: ' . $minDuration . ')');
 
             $log->debug('Maintenance Task #1: Delete old blocked (older '.$keepBlockedEmailsForDays.' days) and bounced (older '.$keepBouncedEmailsForDays.' days) mails');
             $oldBlockedMails = $mailsModel->getEmailsOlderThanDays($keepBlockedEmailsForDays, 0, true);
@@ -129,7 +133,7 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
                 $log->debug('Timeout after deleting blocked and bounced emails, skip further maintenance tasks');
                 return;
             }else{
-                $log->debug('Time left to run: ' . ($execEnd - time()) . ' for performing maintenance (execEnd: ' . $execEnd . ', minDuration: ' . $minDuration . ')');
+                $log->debug('Time left: ' . ($execEnd - time()) . ' for performing maintenance (execEnd: ' . $execEnd . ', minDuration: ' . $minDuration . ')');
             }
 
             $log->debug('Maintenance Task #2: Delete old send reports');
@@ -155,7 +159,7 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
                 $log->debug('Timeout after/while deleting send reports, skip further maintenance tasks');
                 return;
             }else{
-                $log->debug('Time left to run: ' . ($execEnd - time()) . ' for performing maintenance (execEnd: ' . $execEnd . ', minDuration: ' . $minDuration . ')');
+                $log->debug('Time left: ' . ($execEnd - time()) . ' for performing maintenance (execEnd: ' . $execEnd . ', minDuration: ' . $minDuration . ')');
             }
 			
 			$log->debug('Maintenance Task #3: Delete old subscription info');
@@ -176,7 +180,7 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
                 $log->debug('Timeout after/while deleting old subscription info, skip further maintenance tasks');
                 return;
             }else{
-                $log->debug('Time left to run: ' . ($execEnd - time()) . ' for performing maintenance (execEnd: ' . $execEnd . ', minDuration: ' . $minDuration . ')');
+                $log->debug('Time left: ' . ($execEnd - time()) . ' for performing maintenance (execEnd: ' . $execEnd . ', minDuration: ' . $minDuration . ')');
             }
 
             $offlineArchivingDeactivatedCr = 0;
@@ -210,7 +214,7 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
                 $log->debug('Timeout after/while doing offline archiving, skip further maintenance tasks');
                 return;
             }else{
-                $log->debug('Time left to run: ' . ($execEnd - time()) . ' for performing maintenance (execEnd: ' . $execEnd . ', minDuration: ' . $minDuration . ')');
+                $log->debug('Time left: ' . ($execEnd - time()) . ' for performing maintenance (execEnd: ' . $execEnd . ', minDuration: ' . $minDuration . ')');
             }
 
 			$log->debug('Maintenance Task #5: Delete regular emails from archive that are older than the retention period of the respective list');
@@ -237,7 +241,7 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 				$log->debug('Timeout after/while deleting emails out of retention period, skip further maintenance tasks');
 				return;
 			}else{
-				$log->debug('Time left to run: ' . ($execEnd - time()) . ' for performing maintenance (execEnd: ' . $execEnd . ', minDuration: ' . $minDuration . ')');
+				$log->debug('Time left: ' . ($execEnd - time()) . ' for performing maintenance (execEnd: ' . $execEnd . ', minDuration: ' . $minDuration . ')');
 			}
 
 			$log->debug('Maintenance Task #6: Remove digests of users no longer existing');
@@ -248,7 +252,7 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 				$log->debug('Timeout after/while deleting digests of non-existing users, skip further maintenance tasks');
 				return;
 			}else{
-				$log->debug('Time left to run: ' . ($execEnd - time()) . ' for performing maintenance (execEnd: ' . $execEnd . ', minDuration: ' . $minDuration . ')');
+				$log->debug('Time left: ' . ($execEnd - time()) . ' for performing maintenance (execEnd: ' . $execEnd . ', minDuration: ' . $minDuration . ')');
 				$log->debug('Completed maintenance tasks');
 			}
 

@@ -1,8 +1,8 @@
 === WP Mailster ===
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, group communication, mailman alternative, group email
-Tested up to: 6.1
-Stable tag: 1.8.6.0
+Tested up to: 6.2
+Stable tag: 1.8.7.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,19 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 
 == Changelog ==
 
+= 1.8.7 =
+*Release Date - March 29th, 2023*
+
+*   [Feature] Add removeFromGroup option for unsubscribe forms to automatically remove a user from a user group when the user unsubscribes
+*   [Improvement] Warn about system incompatibility issues (like missing PHP IMAP extensions)
+*   [Improvement] Default order lists, users and names by name
+*   [Bug Fix] Fix timezone issue for email received and forwarded timestamps
+*   [Bug Fix] Fix for iPhone embedded images/fotos
+*   [Bug Fix] Fix: date parts (like month names) are translated
+*   [Bug Fix] User interface for adding mailing list(s) is now tabbed again
+*   [Bug Fix] User interface (select list of group users) works correctly after new group was created
+*   [Bug Fix] Avoid PHP warnings
+
 = 1.8.6 =
 *Release Date - February 8th, 2023*
 
@@ -131,8 +144,10 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 
 
 
-
 == Upgrade Notice ==
+= 1.8.7 =
+Add removeFromGroup option for unsubscribe forms, warn about system issues, default ordering improved, 5+ bug fixes
+
 = 1.8.6 =
 Fix PHP include problem related to library Html2Text in free edition as well, sender connection check works again
 
@@ -144,7 +159,4 @@ UI improvements, fix charset conversion issue, PHP 8 fixes, language typos fixed
 
 = 1.8.3 =
 Stop using PHP session, introduce various filters, fix subscribe/unsubscribe form issues, fix license key validation
-
-= 1.8.2 =
-Emails shortcode list filter fixed, Goodbye/Welcome messages for admin changes working, support slashes in passwords
 

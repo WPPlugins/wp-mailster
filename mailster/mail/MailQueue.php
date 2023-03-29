@@ -64,6 +64,7 @@ class MstMailQueue
 		         . ' body,'
 		         . ' html,'
 		         . ' has_attachments,'
+                 . ' content_type,'
 		         . ' fwd_errors, fwd_completed,'
 		         . ' blocked_mail, bounced_mail,'
                  . ' moderation_status,'
@@ -89,6 +90,7 @@ class MstMailQueue
 		         . ' \'' .$wpdb->_real_escape($mail->body) . '\','
 		         . ' \'' .$wpdb->_real_escape($mail->html) . '\','
 		         . ' \'' .$wpdb->_real_escape($mail->has_attachments) . '\','
+                 . ' \'' .$wpdb->_real_escape($mail->content_type) . '\','
 		         . ' \'0\', \'0\','
 		         . ' \'0\', \'0\','
                  . ' \'0\','
@@ -430,6 +432,7 @@ class MstMailQueue
 		         . ' body,'
 		         . ' html,'
 		         . ' has_attachments,'
+                 . ' content_type,'
 		         . ' fwd_errors, fwd_completed,'
 		         . ' blocked_mail, bounced_mail,'
                  . ' moderation_status,'
@@ -452,6 +455,7 @@ class MstMailQueue
 		         . ' \'' .$wpdb->_real_escape($mail->body) . '\','
 		         . ' \'' .$wpdb->_real_escape($mail->html) . '\','
 		         . ' \'' .$wpdb->_real_escape($mail->has_attachments) . '\','
+                 . ' \'' .$wpdb->_real_escape($mail->content_type) . '\','
 		         . ' \'0\', \'0\','
 		         . ' \'' . $blockedMail  . '\', \'' . $bouncedMail  . '\','
                  . ' \'' . $moderatedMail  . '\','
@@ -477,7 +481,7 @@ class MstMailQueue
         if( $result === false ) {
             $log->error('saveNonQueueMail() Inserting of mail failed, ' . $errorMsg);
             $log->error('saveNonQueueMail() query was: '.$query);
-            $log->info('saveNonQueueMail() Failed inserting email ' . $mail->subject . '  new id: ' . $mail->id);
+            $log->error('saveNonQueueMail() Failed inserting email ' . $mail->subject . '  new id: ' . $mail->id);
             $log->error('saveNonQueueMail() Email failed to be inserted was: '.print_r($mail, true));
         }else{
             $log->info('saveNonQueueMail() Saved mail for enqueuing ' . $mail->subject . '  new id: ' . $mail->id);
@@ -486,6 +490,7 @@ class MstMailQueue
 		
 		if($mail->id < 1){
 			$log->error('saveNonQueueMail() Inserting of non-queue mail failed, ' . $errorMsg);
+            $log->error('saveNonQueueMail() query was: '.$query);
 		}else{
 			$log->info('saveNonQueueMail() Saved non-queue mail ' . $mail->subject . '  new id: ' . $mail->id);
 		}		
@@ -757,11 +762,15 @@ class MstMailQueue
 		$listId = $listUtils->getMailingListIdByMailId($mailId);
 		$mList = $listUtils->getMailingList($listId);
         $query = null;
+
+        $nowTime = new DateTime('now', new DateTimeZone('UTC'));
+        $nowTimeDbFormatStr = $nowTime->format('Y-m-d H:i:s');
+
 		if($mList->archive_mode == MstConsts::ARCHIVE_MODE_ALL){
 			$log->debug('Set mail as sent, keep content for archive');
 			$query = 'UPDATE ' . $wpdb->prefix . 'mailster_mails'
 					. ' SET fwd_completed = \'1\','
-					. ' fwd_completed_timestamp = NOW( )'
+					. ' fwd_completed_timestamp = \''.$nowTimeDbFormatStr.'\''
 					. ' WHERE id = \'' . $mailId . '\'';	
 		}elseif($mList->archive_mode == MstConsts::ARCHIVE_MODE_NO_CONTENT){
 			$log->debug('Set mail as sent, do not keep content for archive');
@@ -769,7 +778,7 @@ class MstMailQueue
 			$attachUtils->deleteAttachmentsOfMail($mailId);
 			$query = 'UPDATE ' . $wpdb->prefix . 'mailster_mails'
 					. ' SET fwd_completed = \'1\','
-					. ' fwd_completed_timestamp = NOW( ),'
+					. ' fwd_completed_timestamp = \''.$nowTimeDbFormatStr.'\','
 					. ' body = null,'
 					. ' html = null,'
 					. ' no_content = \'1\''
@@ -778,7 +787,7 @@ class MstMailQueue
 
 		if($query) {
             $affRows = $wpdb->query($query);
-            $log->debug('sendingComplete affRows: '.$affRows);
+            $log->debug('sendingComplete (set fwd_completed_timestamp to '.$nowTimeDbFormatStr.'), affRows: '.$affRows);
             return $affRows;
         }
         $log->debug('sendingComplete no query executed, archive mode: '.$mList->archive_mode);

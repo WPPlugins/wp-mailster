@@ -106,6 +106,23 @@ class MstMailUtils
 				return MstConsts::MAIL_TYPE_OTHER_STR;
 		}
 	}
+
+    public static function extractContentType($contentTypeRaw){
+        $log = MstFactory::getLogger();
+        if($contentTypeRaw && strlen($contentTypeRaw) > 0){
+            $contentTypeParts = explode(';', $contentTypeRaw);
+            if(is_array($contentTypeParts)){
+                $res = $contentTypeParts[0];
+            }else{
+                $res = $contentTypeRaw;
+            }
+            $res = strtolower(trim($res));
+            $log->debug('extractContentType() From '.$contentTypeRaw.', extracted: '.$res);
+            return $res;
+        }else{
+            return null;
+        }
+    }
 	
 	public static function getContentId($mailPart){
 		$log = MstFactory::getLogger();

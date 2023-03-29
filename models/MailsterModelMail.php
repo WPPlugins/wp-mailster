@@ -104,6 +104,7 @@ class MailsterModelMail extends MailsterModel
 			$mail->html						= null;
 			$mail->has_attachments			= 0;
 			$mail->attachments				= null;
+            $mail->content_type             = null;
 			$mail->fwd_errors				= 0;
 			$mail->fwd_completed			= 0;
 			$mail->fwd_completed_timestamp	= 0;

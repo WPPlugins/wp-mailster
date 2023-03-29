@@ -167,13 +167,13 @@ class MstMailingListMailbox
 		if($nMsgs > 0){
 			$log->info('Mailbox OK (id ' . $this->mList->id . '), #New Mails: ' . $nMsgs, MstConsts::LOGENTRY_MAIL_RETRIEVE);
 		}else{
-			$log->debug('Mailbox OK (id ' . $this->mList->id . '), #New Mails: ' . $nMsgs, MstConsts::LOGENTRY_MAIL_RETRIEVE);
+			$log->debug('Mailbox OK (id ' . $this->mList->id . '), No new mails', MstConsts::LOGENTRY_MAIL_RETRIEVE);
 		}
 		$nr = 1; // mail nr (index within IMAP/POP inbox, starts with 1)
         $nrRetrievedMessages = 0; // counter of actual retrieved messages (not including emails being dropped before retrieved fully)
 		while ($nr <= $nMsgs && $timeout == false) {
 			$timeLeft = $execEnd - time();
-			$log->debug('Time left to run: ' .  $timeLeft
+			$log->debug('Time left: ' .  $timeLeft
 						. ' for retrieving mails (execEnd: ' . $execEnd 
 						. ', minDuration: ' . $minDuration . ')', MstConsts::LOGENTRY_MAIL_RETRIEVE);				
 			if(($execEnd - time()) > $minDuration){	
@@ -195,6 +195,8 @@ class MstMailingListMailbox
 				}else{
 					$log->error('Could not store mail: '.print_r($mail, true), MstConsts::LOGENTRY_MAIL_RETRIEVE);
 				}
+                $mail = null;
+                unset($mail); // object not needed anymore
                 $nrRetrievedMessages++;
 			}else{
 				$log->info('Timeout while retrieving mails...', MstConsts::LOGENTRY_MAIL_RETRIEVE);	
@@ -210,7 +212,7 @@ class MstMailingListMailbox
 		$log->debug('isMailToBeDroppedUnretrieved() for mail no '.$nr);
 		$convUtils 	= MstFactory::getConverterUtils();
 		$mailUtils = MstFactory::getMailUtils();
-		$dropMail = false;					
+		$dropMail = false;
 		$rawHeader = imap_fetchheader($this->mBox, $nr);
 
         if(!$rawHeader || strlen(trim($rawHeader)) <= 10){
@@ -288,7 +290,7 @@ class MstMailingListMailbox
 	}
 	
 	/*
-	 * Exampe for header given to getOriginalRecipientsOfMail
+	 * Example for header given to getOriginalRecipientsOfMail
 	 * [to] => Array
         (
             [0] => Array
@@ -333,7 +335,7 @@ class MstMailingListMailbox
 		$mail = new stdClass;
 		$mail->isBouncedMail 	= false;
 		$mail->isFilteredMail 	= false;
-		$mail->hasUnauthSender 	= false;		
+		$mail->hasUnauthSender 	= false;
 		
 		$header 	= $convUtils->object2Array(imap_headerinfo($this->mBox,$nr,255,255)); // get most important mail header fields
 		$rawHeader	= imap_fetchheader($this->mBox, $nr); // get raw header
@@ -351,8 +353,9 @@ class MstMailingListMailbox
         $log->debug('Now '.time());
 		$mail = new stdClass;			
 		$mail->udate_timestamp		= $header['udate'];
-        $mail->receive_timestamp	= $dbUtils->getTimestampFromDate(date("Y-m-d H:i:s",$header['udate']));
-        $log->debug('From udate '.$header['udate'].' to UTC date '.date("Y-m-d H:i:s",$header['udate']).' to MySQL localized '.$mail->receive_timestamp);
+        $dateTimeObj = DateTime::createFromFormat('U', $header['udate']); // convert to object (knowing we keep this in UTC TZ)
+        $mail->receive_timestamp	= $dateTimeObj->format('Y-m-d H:i:s');
+        $log->debug('From udate '.$header['udate'].' to UTC date '.$mail->receive_timestamp); // prior v1.8.7, we had localized dates in the DB :-/
 		$mail->subject				= $convUtils->getStringAsNativeUtf8($header['subject']);
 
         if(array_key_exists('to', $header)){
@@ -382,6 +385,8 @@ class MstMailingListMailbox
 		$mail->charset	 	= $mailUtils->extractCharset($mail->parameters);
 		$mail->hasSubtype 	= $structure['ifsubtype'] == 1 ? true : false;
 		$mail->subtype 		= $mail->hasSubtype ? $structure['subtype'] : null;
+
+        $mail->content_type = $mailUtils->extractContentType($mailUtils->getHeaderValue($rawHeader, MstConsts::MAIL_HEADER_CONTENT_TYPE));
 		
 		if($mail->size_in_bytes > 0){ // Make notes about the size before actually retrieving the body part(s)
 			$mailSizeInKBytes = floor($mail->size_in_bytes/1024); // bytes to kBytes
@@ -415,7 +420,6 @@ class MstMailingListMailbox
 	
 	function preprocessMessage($mail){			
 		$log = MstFactory::getLogger();
-		$mstUtils 	= MstFactory::getUtils();
 		$mailUtils 	= MstFactory::getMailUtils();
         $subscrUtils = MstFactory::getSubscribeUtils();
 		$threadUtils = MstFactory::getThreadUtils();
@@ -437,7 +441,7 @@ class MstMailingListMailbox
             $mail->hasUnauthSender = true; // is unauthorized sender
             $mail->sendUnauthSenderNotification = false; // we do not want to send events / notifications to sender
             $mstConf = MstFactory::getConfig();
-            $log->debug('Unauth. Sender through the fact that FROM address '.$mail->from_email.' is among blocked email addresses: '.print_r($mstConf->getBlockedEmailAddresses(), true), MstConsts::LOGENTRY_MAIL_RETRIEVE);
+            $log->info('Unauth. Sender through the fact that FROM address '.$mail->from_email.' is among blocked email addresses: '.print_r($mstConf->getBlockedEmailAddresses(), true), MstConsts::LOGENTRY_MAIL_RETRIEVE);
         }
 
         if($mail->hasUnauthSender && !$mail->isBouncedMail && !$globalBlockedEmailAddress){
@@ -539,7 +543,7 @@ class MstMailingListMailbox
 		$mail->thread_id = $threadId;
 		
 		if($threadId){
-			$threadUtils->updateThreadId($mail->id, $threadId);
+			$threadUtils->updateMailWithThreadId($mail->id, $threadId);
 		}
 
 		if($mail->needsModeration) {
@@ -581,9 +585,7 @@ class MstMailingListMailbox
 	function markOrDeleteOrMoveMail($nr, $markIt, $markType, $deleteIt, $moveIt, $moveTarget){
 		$log = MstFactory::getLogger();
 		$res = false;
-		// Zeitgest. Löschen/Abrufen impl.
-		// criterias: 'ALL UNDELETED' and 'SINCE "' . date('r', $lastCheck) . '" UNDELETED'
-		// imap_search($mBox, $criterias, SE_UID);
+
 		if($markIt){				
 		    switch($markType) {
 		      case 'unread':
@@ -734,7 +736,7 @@ class MstMailingListMailbox
 				}
 				$partstring .= ($i+1);	
 				
-				if(!is_null($parts[$i])){
+				if(array_key_exists($i, $parts) && !is_null($parts[$i])){
 					$disposition 	= array_key_exists('disposition', 	$parts[$i]) ? trim(strtoupper($parts[$i]['disposition'])) 	: null;
 					$subtype 		= array_key_exists('subtype', 		$parts[$i]) ? trim(strtoupper($parts[$i]['subtype'])) 		: null;
 					$encoding 		= $parts[$i]['encoding'];
@@ -743,6 +745,7 @@ class MstMailingListMailbox
 					$log->debug(print_r($parts[$i], true), MstConsts::LOGENTRY_MAIL_RETRIEVE);
 					$log->debug('going for part no ' . $i. ' with disposition: ' . $disposition . ', type: ' . $typeStr . ', subtype: ' . $subtype . ', encoding: ' . $encoding, MstConsts::LOGENTRY_MAIL_RETRIEVE);
 				}else{
+                    $log->debug('Skip as there is no part '.$i);
 					$disposition = null;
 					$subtype = null;
 					$encoding = null;

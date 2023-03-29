@@ -39,9 +39,9 @@ class MstMailRetriever
 			$timeLeft = $execEnd - time();
 			if($timeLeft > $minDuration){
                 $nrRetrievedMessages = $nrRetrievedMessages + $this->retrieveMailsOfMailingList($mailingLists[$i], $minDuration, $execEnd); // store mails in DB
-				$log->debug('Time left to run: ' . $timeLeft . ' sec after retrieving from ' . ($i+1) . '/' . $nrLists . ' lists');
+				$log->debug('Time left: ' . $timeLeft . ' sec after retrieving from ' . ($i+1) . '/' . $nrLists . ' lists');
 			}else{
-				$log->debug('Timeout while retrieving mails of active mailing lists, time left to run: ' . $timeLeft . ' sec (min. duration is ' . $minDuration.' sec)');
+				$log->debug('Timeout while retrieving mails of active mailing lists, Time left: ' . $timeLeft . ' sec (min. duration is ' . $minDuration.' sec)');
 				break;
 			}
 		}

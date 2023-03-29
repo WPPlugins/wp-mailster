@@ -134,7 +134,7 @@ class MstThreadUtils
 		return $result;	
 	}
 	
-	public static function updateThreadId($mailId, $threadId){
+	public static function updateMailWithThreadId($mailId, $threadId){
 		$log = MstFactory::getLogger();
 		$log->debug('Updating mail ' . $mailId . ' with thread ID ' . $threadId);
 		
@@ -155,7 +155,7 @@ class MstThreadUtils
             $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
         }
 		if( false === $result ) {
-			$log->error('updateThreadId Step #1 - Updating of Thread ID failed, ' . $errorMsg . ' ' .$wpdb->last_error );
+			$log->error('updateMailWithThreadId Step #1 - Updating of Thread ID failed, ' . $errorMsg . ' ' .$wpdb->last_error );
 		}
 		
 		// Update Thread
@@ -173,7 +173,7 @@ class MstThreadUtils
             $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
         }
 		if( false === $result ) {
-			$log->error('updateThreadId Step #2 - Updating of Thread ID failed, ' . $errorMsg. ' ' .$wpdb->last_error. ' in query '. $wpdb->last_query );
+			$log->error('updateMailWithThreadId Step #2 - Updating of Thread ID failed, ' . $errorMsg. ' ' .$wpdb->last_error. ' in query '. $wpdb->last_query );
 		}
 		
 		// Update Digest
@@ -191,7 +191,7 @@ class MstThreadUtils
             $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
         }
 		if( false === $result ){
-			$log->error('updateThreadId Step #3 - Updating of Thread ID failed, ' . $errorMsg. ' ' .$wpdb->last_error. ' in query '. $wpdb->last_query );
+			$log->error('updateMailWithThreadId Step #3 - Updating of Thread ID failed, ' . $errorMsg. ' ' .$wpdb->last_error. ' in query '. $wpdb->last_query );
 		}
 		return $result;	
 	}

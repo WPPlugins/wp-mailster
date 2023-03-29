@@ -28,34 +28,41 @@
 			<tbody id="the-list">
 			<?php
 			if( !empty( $listUsers ) ){
+
+                $log = MstFactory::getLogger();
+
+                foreach($listUsers as $key => $single_tm) {
+                    $User = new MailsterModelUser($single_tm->user_id);
+                    $userData = $User->getUserData($single_tm->user_id, $single_tm->is_core_user);
+                    $listUsers[$key]->email = $userData->email;
+                    $listUsers[$key]->userName = (!$userData->name || (trim($userData->name) == "")) ? __("(no name)", 'wp-mailster') : $userData->name;
+                }
+
+             //   $log->debug('recipients-tab2 listUsers unsorted: '.print_r($listUsers, true));
+
+                usort($listUsers, function($a, $b) {return strcasecmp($a->userName, $b->userName);}); // sort by name
+
+             //   $log->debug('recipients-tab2 listUsers   sorted: '.print_r($listUsers, true));
+
 				$index = 1;
 
+                $editNonce = wp_create_nonce( 'mst_edit_user' );
 				foreach($listUsers as $single_tm){
-					$id = $single_tm->user_id;
-					$isCore = $single_tm->is_core_user;
-					$User = new MailsterModelUser($id);
-					$userData = $User->getUserData($id, $isCore);
-                    if( !$userData->name || trim($userData->name) == "" ) {
-                        $userName = __("(no name)", 'wp-mailster');
-                    } else {
-                        $userName = $userData->name;
-                    }
-                    $editNonce = wp_create_nonce( 'mst_edit_user' );
                     $link = sprintf(
                         '<a href="?page=mst_users_add&amp;user_action=%s&amp;sid=%s&amp;core=%d&amp;_wpnonce=%s" title="%s">%s</a>',
                         'edit',
-                        $id,
-                        $isCore,
+                        $single_tm->user_id,
+                        $single_tm->is_core_user,
                         $editNonce,
-                        __('Edit User', 'wp-mailster').': '.$userName,
-                        $userName
+                        __('Edit User', 'wp-mailster').': '.$single_tm->userName,
+                        $single_tm->userName
                     );
 					?>
 					<tr>
 						<td class="post-title page-title column-title"><?php echo $index++; ?></td>
 						<td><?php echo $link; ?></td>
-						<td><?php echo $userData->email; ?></td>
-                        <td><?php echo ($isCore === true || $isCore == 1) ? 'WordPress' : 'WP Mailster'; ?></td>
+						<td><?php echo $single_tm->email; ?></td>
+                        <td><?php echo ($single_tm->is_core_user === true || $single_tm->is_core_user == 1) ? 'WordPress' : 'WP Mailster'; ?></td>
 					</tr>
 					<?php
 				}

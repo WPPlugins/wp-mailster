@@ -34,7 +34,11 @@ class Mst_groups extends WP_List_Table {
 		if ( ! empty( $_REQUEST['orderby'] ) ) {
 			$sql .= ' ORDER BY ' . sanitize_sql_orderby( $_REQUEST['orderby'] );
 			$sql .= ! empty( $_REQUEST['order'] ) ? ' ' . sanitize_text_field( $_REQUEST['order'] ) : ' ASC';
-		}
+		} else {
+            $sql .= ' ORDER BY name ASC' ;
+            $_REQUEST['orderby'] = 'name';
+            $_REQUEST['order'] = 'ASC';
+        }
 
 		$sql .= " LIMIT $per_page";
 		$sql .= ' OFFSET ' . ( $page_number - 1 ) * $per_page;
@@ -286,7 +290,7 @@ class Mst_groups extends WP_List_Table {
 
 	public function getAllGroups() {
 		global $wpdb;
-		$sql = "SELECT * FROM {$wpdb->prefix}mailster_groups";
+		$sql = "SELECT * FROM {$wpdb->prefix}mailster_groups ORDER BY name";
 		$result = $wpdb->get_results( $sql );
 		return $result;
 	}

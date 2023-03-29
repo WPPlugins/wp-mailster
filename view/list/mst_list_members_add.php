@@ -172,6 +172,11 @@ $nonMembers = array();
 $existingMembers = array();
 for($i=0;$i<count($allUsers);$i++){
     $userIdValue = $allUsers[$i]->uid . '-' . $allUsers[$i]->is_core_user;
+    $userName = ($allUsers[$i]->Name == "" ) ? __("(no name)", 'wp-mailster') : $allUsers[$i]->Name;
+    $userType = (( isset( $allUsers[$i]->is_core_user ) && ($allUsers[$i]->is_core_user==1)) ? 'WP User' : 'Mailster');
+    $allUsers[$i]->userIdValue = $userIdValue;
+    $allUsers[$i]->userName = $userName;
+    $allUsers[$i]->userType = $userType;
     if(in_array($userIdValue, $selected)){
         $existingMembers[] = $allUsers[$i];
     }else{
@@ -200,10 +205,7 @@ if($haveDoneActions){
                             <div class="ms2side__select">
                                 <select name="from[]" id="multiselect" class="form-control" size="8" multiple="multiple"><?php
                                     foreach( $nonMembers as $nonMember ) {
-                                        $userIdValue = $nonMember->uid . '-' . $nonMember->is_core_user;
-                                        $userType = (( isset( $nonMember->is_core_user ) && ($nonMember->is_core_user==1)) ? 'WP User' : 'Mailster');
-                                        $userName = ($nonMember->Name == "" ) ? __("(no name)", 'wp-mailster') : $nonMember->Name;
-                                        ?><option value="<?php echo $userIdValue; ?>"><?php echo $userName . '&lt;'.$nonMember->Email.'&gt; ('. $userType . ')'; ?></option><?php } ?>
+                                        ?><option value="<?php echo $nonMember->userIdValue; ?>"><?php echo $nonMember->userName . '&lt;'.$nonMember->Email.'&gt; ('. $nonMember->userType . ')'; ?></option><?php } ?>
                                 </select>
                             </div>
 
@@ -216,11 +218,8 @@ if($haveDoneActions){
 
                             <div class="ms2side__select">
                                 <select name="to[]" id="multiselect_to" class="form-control" size="8" multiple="multiple"><?php
-                                    foreach( $existingMembers as $listmember ) {
-                                        $userIdValue = $listmember->uid . '-' . $listmember->is_core_user;
-                                        $userType = (( isset( $listmember->is_core_user ) && ($listmember->is_core_user==1)) ? 'WP User' : 'Mailster');
-                                        $userName = ($listmember->Name == "" ) ? __("(no name)", 'wp-mailster') : $listmember->Name;
-                                    ?><option value="<?php echo $userIdValue; ?>"><?php echo $userName . '&lt;'.$listmember->Email.'&gt; ('. $userType . ')'; ?></option><?php } ?>
+                                    foreach( $existingMembers as $listMember ) {
+                                    ?><option value="<?php echo $listMember->userIdValue; ?>"><?php echo $listMember->userName . '&lt;'.$listMember->Email.'&gt; ('. $listMember->userType . ')'; ?></option><?php } ?>
                                 </select>
                             </div>
                         </div>

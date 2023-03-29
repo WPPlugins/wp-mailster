@@ -5,7 +5,7 @@
  * Description: The Mailing List Plugin For WordPress
  * Author: brandtoss
  * Author URI: https://www.wpmailster.com
- * Version: 1.8.6.0
+ * Version: 1.8.7.0
  * License: GPL-2.0+
  * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
  * Requires at least: 5.3
@@ -183,7 +183,7 @@ class wpmst_mailster {
                 $log->info('mst_setup No wpmst_cfg_mailster_db_version');
                 mailster_install_or_update();
             }else{
-                $currentVersion = "1.8.6.0";
+                $currentVersion = "1.8.7.0";
                 $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
                 if(version_compare($dbVersion, $currentVersion, '<')){
                     $log->info('mst_setup DB version '.$dbVersion.' smaller than current version '.$currentVersion);
@@ -228,6 +228,8 @@ class wpmst_mailster {
                 || $base === 'wp-mailster_page_mst_groups_add'
                 || $base === 'wp-mailster_page_mst_archived'
                 || $base === 'wp-mailster_page_wpmst_settings'
+                || $base === 'admin_page_mst_mailing_list_add'
+                || $base === 'admin_page_mst_groups_add'
             ){
                 $includeStylesAndScripts = true;
             }
@@ -1435,6 +1437,7 @@ Archived Emails
         $foundInSession = false;
         $captchaRes = '';
         $add2Group = 0;
+        $submitTxt = $submitConfirmTxt = $errorTxt = null;
 
         $transientId = 'wpmst_subscribe_forms'.'_'.$formId;
         $log->debug('wpmst_subscribe_plugin Getting info for transient ID '.$transientId.' from session...');
@@ -1592,6 +1595,8 @@ Archived Emails
         $res = false;
         $foundInSession = false;
         $captchaRes = '';
+        $removeFromGroup = 0;
+        $submitTxt = $submitConfirmTxt = $errorTxt = null;
 
         $transientId = 'wpmst_subscribe_forms'.'_'.$formId;
         $log->debug('wpmst_unsubscribe_plugin Getting info for transient ID '.$transientId.' from session...');
@@ -1603,6 +1608,7 @@ Archived Emails
             $submitTxt = property_exists($formInSession, 'submitTxt') ? $formInSession->submitTxt : 'SUBMITTED OKAY!!!111';
             $submitConfirmTxt = property_exists($formInSession, 'submitConfirmTxt') ? $formInSession->submitConfirmTxt : 'SUBMITTED, NEED TO CONFIRM OKAY!!!111';
             $errorTxt = property_exists($formInSession, 'errorTxt') ? $formInSession->errorTxt : 'PROBLEM UNSUBSCRIBING!!!111';
+            $removeFromGroup = property_exists($formInSession, 'unsubscribeRemoveFromGroup') ? $formInSession->unsubscribeRemoveFromGroup : 0;
         }
 
         $noEmail = array('id'=>'no_email', 'msg'=> __( 'Please provide your email address', 'wp-mailster' ));
@@ -1664,10 +1670,22 @@ Archived Emails
                         }else{
                             $log->error('wpmst_unsubscribe_plugin Not possible to unsubscribe email '.$email.' from list '.$listId.', tmpUser: '.print_r($tmpUser, true));
                         }
+
+                        if($removeFromGroup && $tmpUser && $tmpUser['user_found']){
+                            $log->debug('User is removed from group '.$removeFromGroup.' after unsubscribe');
+                            MstFactory::getGroupModel(); // to have it included
+                            MstFactory::getUserModel(); // to have it included
+                            $User = new MailsterModelUser($tmpUser['user_id'], $tmpUser['is_core_user']);
+                            $removeResult = $User->removeFromGroup($removeFromGroup);
+                            $log->debug('User was removed from group '.$removeFromGroup.': '.($removeResult !== false ? 'OK' : 'FAILED'));
+                        }else{
+                            $log->debug('removeFromGroup not active: '.$removeFromGroup);
+                        }
+
                     }else{
                         $log->debug('Double Opt-in unsubscribe mode');
                         $resultMsg = $submitConfirmTxt;
-                        $subscrUtils->unsubscribeUserWithDoubleOptIn($email, $listId);
+                        $subscrUtils->unsubscribeUserWithDoubleOptIn($email, $listId, $removeFromGroup);
                     }
                     $res = true;
                 }else{
@@ -2190,7 +2208,7 @@ function wpmst_double_opt_check() {
             $log->debug('Double Opt-In unsubscribe with subscriptionId: '.$subscriptionId);
             $subscribeInfo = $subscribeUtils->getSubscribeInfo($subscriptionId);
             if(!is_null($subscribeInfo)){
-                $log->debug('Found subscribe info: '.print_r($subscribeInfo, true));
+                $log->debug('Found (un)subscribe info: '.print_r($subscribeInfo, true));
                 $saltedKeyHash = $hashUtils->getUnsubscribeKey($salt, $subscribeInfo->hashkey);
                 $hashOk = ($saltedKeyHash==$hash);
             }else{
@@ -2221,6 +2239,19 @@ function wpmst_double_opt_check() {
                         $log->error('wpmst_double_opt_check - double-opt-in - Not possible to unsubscribe email '.$subscribeInfo->email.' from list '.$listId.', tmpUser: '.print_r($tmpUser, true));
                         $unsubscribeFailed = true;
                     }
+
+                    $removeFromGroup = $subscribeInfo->remove_from_group;
+                    if($removeFromGroup && $tmpUser && $tmpUser['user_found']){
+                        $log->debug('User is removed from group '.$removeFromGroup.' after unsubscribe');
+                        MstFactory::getGroupModel(); // to have it included
+                        MstFactory::getUserModel(); // to have it included
+                        $User = new MailsterModelUser($tmpUser['user_id'], $tmpUser['is_core_user']);
+                        $removeResult = $User->removeFromGroup($removeFromGroup);
+                        $log->debug('User was removed from group '.$removeFromGroup.': '.($removeResult !== false ? 'OK' : 'FAILED'));
+                    }else{
+                        $log->debug('removeFromGroup not active: '.$removeFromGroup);
+                    }
+
                 } else {
                     $log->debug($subscribeInfo->email.' is NOT a recipient of list '.$listId);
                     $notSubscribed = true;
@@ -2267,6 +2298,7 @@ function wpmst_double_opt_check() {
         $nonceFromSession = array_key_exists('nonce_mst_frontend_unsub_confirm', $unsubInfo) ? $unsubInfo['nonce_mst_frontend_unsub_confirm'] : '';
 
         $hash = array_key_exists('hash', $unsubInfo) ? $unsubInfo['hash'] : '';
+        $removeFromGroup = array_key_exists('unsubscribeRemoveFromGroup', $unsubInfo) ? $unsubInfo['unsubscribeRemoveFromGroup'] : 0;
         $email = sanitize_text_field($_REQUEST['email']);
         $log->debug('listId: '.$listId.', '.'mailId: '.$mailId.', '.'salt: '.$salt.', '.'hashOk: '.$hashOk.', '.'nonceFromSession: '.$nonceFromSession.', '.'hash: '.$hash.', '.'email: '.$email);
 
@@ -2294,9 +2326,21 @@ function wpmst_double_opt_check() {
                         $unsubscribeFailed = true;
                         $message = __('Unsubscription failed','wp-mailster');
                     }
+
+                    if($removeFromGroup && $tmpUser && $tmpUser['user_found']){
+                        $log->debug('User is removed from group '.$removeFromGroup.' after unsubscribe');
+                        MstFactory::getGroupModel(); // to have it included
+                        MstFactory::getUserModel(); // to have it included
+                        $User = new MailsterModelUser($tmpUser['user_id'], $tmpUser['is_core_user']);
+                        $removeResult = $User->removeFromGroup($removeFromGroup);
+                        $log->debug('User was removed from group '.$removeFromGroup.': '.($removeResult !== false ? 'OK' : 'FAILED'));
+                    }else{
+                        $log->debug('removeFromGroup not active: '.$removeFromGroup);
+                    }
+
                 }else{
                     $log->debug('Double Opt-in unsubscribe mode (frontend)');
-                    $subscribeUtils->unsubscribeUserWithDoubleOptIn($email, $listId);
+                    $subscribeUtils->unsubscribeUserWithDoubleOptIn($email, $listId, $removeFromGroup);
                     $doubleOptInConfirmSent = true;
                     $message = __('An email was sent to you in order to confirm that you wanted to unsubscribe. Please follow the instructions in the email.','wp-mailster');
                 }

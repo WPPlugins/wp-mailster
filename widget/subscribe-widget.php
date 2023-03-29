@@ -58,6 +58,7 @@ class MstSubscribe_Widget extends WP_Widget {
 		if($subscriberType == 1){
             $hideSubscriberName = (isset($instance['hide_subscriber_name'])) ? $instance['hide_subscriber_name'] : "";
             $subscribeAdd2Group = (isset($instance['subscription_group_choice'])) ? $instance['subscription_group_choice'] : "";
+            $unsubscribeRemoveFromGroup = 0;
             $nameLabel = (isset($instance['subscriber_name'])) ? $instance['subscriber_name'] : "";
             $emailLabel = (isset($instance['subscriber_email'])) ? $instance['subscriber_email'] : "";
             $buttonTxt = (isset($instance['subscribe_button'])) ? $instance['subscribe_button'] : "";
@@ -68,6 +69,7 @@ class MstSubscribe_Widget extends WP_Widget {
 		} else {
 			$hideSubscriberName = 0;
 			$subscribeAdd2Group = 0;
+            $unsubscribeRemoveFromGroup = (isset($instance['unsubscription_group_choice'])) ? $instance['unsubscription_group_choice'] : "";
 			$nameLabel = '';
             $emailLabel = (isset($instance['unsubscriber_email'])) ? $instance['unsubscriber_email'] : "";
             $buttonTxt = (isset($instance['unsubscribe_button'])) ? $instance['unsubscribe_button'] : "";
@@ -102,6 +104,7 @@ class MstSubscribe_Widget extends WP_Widget {
 		$settings['suggestUserData'] = ($suggestUserData == 1);
 		$settings['enforceUserData'] = ($enforceUserData == 1);
 		$settings['subscribeAdd2Group'] = $subscribeAdd2Group;
+        $settings['unsubscribeRemoveFromGroup'] = $unsubscribeRemoveFromGroup;
 		$settings['nameLabel'] 			= $nameLabel;
 		$settings['emailLabel'] 		= $emailLabel;
 		$settings['digestChoiceLabel'] 	= $digestChoiceLabel;
@@ -137,6 +140,7 @@ class MstSubscribe_Widget extends WP_Widget {
         $formSessionInfo->errorTxt = $errorTxt;
         $formSessionInfo->captcha = $settings['captcha'];
         $formSessionInfo->subscribeAdd2Group = $subscribeAdd2Group;
+        $formSessionInfo->unsubscribeRemoveFromGroup = $unsubscribeRemoveFromGroup;
 
         $transientId = 'wpmst_subscribe_forms'.'_'.$formIdentifier;
         $log->debug('widget Store to transient '.$transientId.': '.print_r($formSessionInfo, true));
@@ -228,9 +232,9 @@ class MstSubscribe_Widget extends WP_Widget {
 				</select>
 			</p>
 			<p>
-				<?php //list choice
+				<?php // add2Group functionality
 				$groupModel = MstFactory::getGroupModel();
-				$groups = $groupModel->getAllGroupsForm();
+				$groups = $groupModel->getAllGroupsForm(true);
 				if ( isset( $instance[ 'subscription_group_choice' ] ) ) {
 					$selectedValue = $instance[ 'subscription_group_choice' ];
 				} else {
@@ -253,6 +257,32 @@ class MstSubscribe_Widget extends WP_Widget {
 					} ?>
 				</select>
 			</p>
+            <p>
+                <?php // removeFromGroup functionality
+                $groupModel = MstFactory::getGroupModel();
+                $groups = $groupModel->getAllGroupsForm(false, true);
+                if ( isset( $instance[ 'unsubscription_group_choice' ] ) ) {
+                    $selectedValue = $instance[ 'unsubscription_group_choice' ];
+                } else {
+                    $selectedValue = 0;
+                }
+                ?>
+                <label for="<?php echo $this->get_field_id( 'unsubscription_group_choice' ); ?>">
+                    <?php _e("Remove from group on unsubscription", 'wp-mailster'); ?>
+                </label>
+                <select name="<?php echo $this->get_field_name( 'unsubscription_group_choice' ); ?>" id="<?php echo $this->get_field_id( 'unsubscription_group_choice' ); ?>">
+                    <?php
+                    foreach($groups as $group) {
+                        $value = $group->value;
+                        $name = $group->list_choice;
+                        ?>
+                        <option value="<?php echo $value; ?>" <?php if( $value == $selectedValue ) { echo "selected='selected'"; } ?> >
+                            <?php echo $name; ?>
+                        </option>
+                        <?php
+                    } ?>
+                </select>
+            </p>
 			<p>
 				<?php //subscriber type
 				if ( isset( $instance[ 'captcha' ] ) ) {

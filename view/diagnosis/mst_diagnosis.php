@@ -165,8 +165,12 @@
 							echo 'imap_mime_header_decode (Test OK)';
 						}
 					}
-                    if($env->charsetConversionFunctionAvailable()){
-                        mstCheck_imap_mime_header_decode();
+                    if($env->imapExtensionInstalled()){
+                        if($env->charsetConversionFunctionAvailable()){
+                            mstCheck_imap_mime_header_decode();
+                        }
+                    }else{
+                ?><span class="notice inline notice-error"><?php _e('No PHP IMAP Extension installed! Please have your hosting provider enable the PHP IMAP Module for you.', 'wp-mailster'); ?></span><?php
                     }
 				?>
 				<br/>
@@ -182,7 +186,7 @@
             <td width="150px" style="text-align:right;"><?php _e( 'Timezone' ); ?>:</td>
             <td width="450px"><?php
                 try {
-                    $nowTime = new DateTime('now');
+                    $nowTime = new DateTime('now', new DateTimeZone('UTC'));
                     $timezoneTime = new DateTime('now', $dateUtils->getWpTimezone());
                     echo $nowTime->format('Y-m-d H:i:s') . ' (UTC)<br/>' . $timezoneTime->format('Y-m-d H:i:s') . ' (' . $dateUtils->getWpTimezone()->getName() . ')<br/>' . $dateUtils->formatDateAsConfigured() . ' (Local, Formatted)';
                 }catch(Exception $e){
@@ -202,6 +206,7 @@
 			<td width="450px"><?php echo $env->imapExtensionInstalled() ? __( 'Loaded', 'wp-mailster' ) : __( 'No', 'wp-mailster' ); ?></td>
 			<td>&nbsp;</td>
 		</tr>
+        <?php if($env->imapExtensionInstalled()): ?>
 		<tr>
 			<td width="150px" style="text-align:right;">&nbsp;</td>
 			<td width="450px"><?php echo __( 'Open mailbox timeout', 'wp-mailster' ) . ': ' . $mstConfig->getMailboxOpenTimeout() . ' (' . __( 'Global setting', 'wp-mailster' ) . ': ' .imap_timeout(IMAP_OPENTIMEOUT) . ')'; ?></td>
@@ -212,16 +217,19 @@
 			<td width="450px"><pre><?php echo $env->getImapVersion(); ?></pre></td>
 			<td>&nbsp;</td>
 		</tr>
+        <?php endif; ?>
 		<tr>
 			<td width="150px" style="text-align:right;"><?php _e( 'OpenSSL', 'wp-mailster' ); ?>:</td>
 			<td width="450px"><?php echo $env->openSSLExtensionInstalled() ? __( 'Loaded', 'wp-mailster' ) : __( 'No', 'wp-mailster' ); ?></td>
 			<td>&nbsp;</td>
 		</tr>
+        <?php if($env->openSSLExtensionInstalled()): ?>
 		<tr>
 			<td width="150px" style="text-align:right;">&nbsp;</td>
 			<td width="450px"><pre><?php echo $env->getOpenSSLVersion(); ?></pre></td>
 			<td>&nbsp;</td>
 		</tr>
+        <?php endif; ?>
 		<tr>
 			<td width="150px" style="text-align:right;vertical-align:top;"><?php _e( 'Statistics', 'wp-mailster' ); ?>:</td>
 			<td width="450px">
@@ -320,7 +328,7 @@
 			<td>&nbsp;</td>
 		</tr>
         <?php
-         $noConnCheck = intval($_GET['nocochk']);
+         $noConnCheck = intval(array_key_exists('nocochk', $_GET) ? $_GET['nocochk'] : 0);
         if($noConnCheck !== 1){ ?>
 		<tr>
 			<td width="150px" style="text-align:right;"><?php _e( 'Connection Check', 'wp-mailster' ); ?>:</td>
