@@ -51,7 +51,6 @@ class MstFactory
 						'Log'					=> 'app/Log',
                         'VersionMgmt'		   	=> 'app/VersionMgmt',
 						'Configuration'			=> 'conf/Configuration',
-						'ConfIO'				=> 'conf/ConfIO',
 						'Parameter'				=> 'conf/Parameter',
 						'AttachmentsUtils'		=> 'mail/AttachmentsUtils',
 						'DigestSender'			=> 'mail/DigestSender',
@@ -171,13 +170,6 @@ class MstFactory
 	public static function &getConfig(){
 		return self::getClassInstance('Configuration');
 	}
-
-	/**
-	 * @return MstConfIO
-	 */
-	public static function &getConfIO(){
-		return self::getClassInstance('ConfIO');
-	}	
 
 	/**
 	 * @return MstCacheUtils

@@ -5,7 +5,7 @@
  * Description: The Mailing List Plugin For WordPress
  * Author: brandtoss
  * Author URI: https://www.wpmailster.com
- * Version: 1.8.7.0
+ * Version: 1.8.8.0
  * License: GPL-2.0+
  * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
  * Requires at least: 5.3
@@ -183,7 +183,7 @@ class wpmst_mailster {
                 $log->info('mst_setup No wpmst_cfg_mailster_db_version');
                 mailster_install_or_update();
             }else{
-                $currentVersion = "1.8.7.0";
+                $currentVersion = "1.8.8.0";
                 $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
                 if(version_compare($dbVersion, $currentVersion, '<')){
                     $log->info('mst_setup DB version '.$dbVersion.' smaller than current version '.$currentVersion);
@@ -1614,8 +1614,8 @@ Archived Emails
         $noEmail = array('id'=>'no_email', 'msg'=> __( 'Please provide your email address', 'wp-mailster' ));
         $invalidEmail = array('id'=>'invalid_email', 'msg'=>__( 'Please provide a valid email address', 'wp-mailster' ));
         $noListChosen = array('id'=>'no_list', 'msg'=>__( 'You have no mailing list chosen', 'wp-mailster' ));
-        $unsubscribeIncative = array('id'=>'unsub_inactive', 'msg'=>__( 'Unsubscribing currently not possible', 'wp-mailster' ));
-        $notSubscribed = array('id'=>'unsub_inactive', 'msg'=>__( 'Email address is not subscribed', 'wp-mailster' ));
+        $unsubscribeInactive = array('id'=>'unsub_inactive', 'msg'=>__( 'Unsubscribing currently not possible', 'wp-mailster' ));
+        $notSubscribed = array('id'=>'not_subscribed', 'msg'=>__( 'Email address is not subscribed', 'wp-mailster' ));
         $captchaCodeWrong = array('id'=>'captcha_wrong', 'msg'=>__( 'The captcha code you entered was wrong, please try again', 'wp-mailster' ));
 
 
@@ -1694,7 +1694,7 @@ Archived Emails
             }else{
                 $errors = $errors + 1;
                 $log->debug('Cannot unsubscribe - unsubscribing is not allowed!');
-                $errorMsgs[] = $unsubscribeIncative;
+                $errorMsgs[] = $unsubscribeInactive;
             }
 
             if($res && $transientId){

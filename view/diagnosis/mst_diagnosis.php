@@ -110,11 +110,6 @@
 			<td width="450px"><?php echo ini_get('memory_limit'); ?> (<?php echo $fileUtils->getFileSizeStringForSizeInBytes(memory_get_peak_usage(true)); ?>)</td>
 			<td>&nbsp;</td>
 		</tr>
-		<tr>
-			<td width="150px" style="text-align:right;"><?php echo 'parse_ini_file'; ?>:</td>
-			<td width="450px"><?php echo function_exists('parse_ini_file') ? 'OK' : 'ERROR - parse_ini_file DISABLED!'; ?> </td>
-			<td>&nbsp;</td>
-		</tr>
         <tr>
             <td width="150px" style="text-align:right;"><?php echo 'iconv / mb_convert_encoding'; ?>:</td>
             <td width="450px"><?php echo $env->charsetConversionFunctionAvailable() ? 'OK' : ('ERROR - iconv / mb_convert_encoding not available!<br/>'.__("No charset conversion functionality available, please check system requirements", 'wp-mailster')); ?> </td>

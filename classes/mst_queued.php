@@ -137,11 +137,7 @@ class Mst_queued extends WP_List_Table {
 	 * @return mixed
 	 */
 	public function column_default( $item, $column_name ) {
-		switch ( $column_name ) {
-			default:
-				return $item[ $column_name ];
-				//return print_r( $item, true ); //Show the whole array for troubleshooting purposes
-		}
+        return esc_html($item[ $column_name ]);
 	}
 
 	/**
@@ -165,14 +161,14 @@ class Mst_queued extends WP_List_Table {
 	 * @return string
 	 */
 	function column_name( $item ) {
-		return $item["name"];
+		return esc_html($item["name"]);
 	}
 
 	function column_subject( $item ) {
 		global $wpdb;
 		$query = "SELECT subject FROM " . $wpdb->prefix . "mailster_mails WHERE id = " . $item['mail_id'];
 		$subject = $wpdb->get_var( $query );
-        $subject = (is_null($subject) || strlen($subject) == 0) ? '<em>'.__( '(No Subject)', 'wp-mailster' ).'</em>' : $subject;
+        $subject = (is_null($subject) || strlen($subject) == 0) ? '<em>'.__( '(No Subject)', 'wp-mailster' ).'</em>' : esc_html($subject);
         $edit_nonce = wp_create_nonce( 'mst_resend_archived' );
         $title = sprintf( '<a href="?page=mst_queued&subpage=details&sid=%s&_wpnonce=%s"><strong>' . $subject . '</strong></a>', absint( $item['mail_id'] ), $edit_nonce );
         return $title;

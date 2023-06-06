@@ -1371,7 +1371,7 @@ class MstMailUtils
 	
 	public static function hasLineLongerThan($str, $maxLineLength = 998){
 		$log = MstFactory::getLogger();
-		$arr = preg_split('/\R/', $str);
+		$arr = preg_split('/(*ANYCRLF)\R/', $str);
 		$log->debug('hasLineLongerThan() Text of length '.strlen($str).' is built of '.count($arr).' lines');
 		foreach($arr AS $line){
 			if(strlen($line) > $maxLineLength){
@@ -1396,15 +1396,25 @@ class MstMailUtils
 				$str = self::htmlWordwrapBySimpleReplace($str);
 				$log->debug('HTML Body after simple line splitting: '.$str);
 				$isLineTooLong = self::hasLineLongerThan($str, $maxLineLength);
-				$log->info('htmlWordwrapIfNeeded() HTML still contains line longer than '.$maxLineLength.' chars, do the complex HTML safe wordwrap');
+				$log->info('htmlWordwrapIfNeeded() HTML still contains line longer than '.$maxLineLength.' chars, do style tags splitting next');
 			}
+
+            if($isLineTooLong){
+                $log->debug('htmlWordwrapIfNeeded() Line (still) too long, now do splitting via style tags');
+                $log->debug('HTML Body before style tag splitting: '.$str);
+                $str = self::htmlWordwrapByWorkingInStyleTags($str, 0, 30, "\r\n", $maxLineLength);
+                $log->debug('HTML Body after style tag splitting: '.$str);
+                $isLineTooLong = self::hasLineLongerThan($str, $maxLineLength);
+                $log->info('htmlWordwrapIfNeeded() HTML still contains line longer than '.$maxLineLength.' chars, do the complex HTML safe wordwrap');
+            }
 			
 			if($isLineTooLong){
-				$log->debug('HTML Body before line splitting: '.$str);
+				$log->debug('HTML Body before complex line splitting: '.$str);
 				$str = self::htmlSafeWordwrapStr($str);
                 $log->info('htmlWordwrapIfNeeded() Done doing complex HTML safe wordwrap');
-				$log->debug('HTML Body after line splitting: '.$str);
+				$log->debug('HTML Body after complex line splitting: '.$str);
 			}
+
 		}else{
 			$log->debug('htmlWordwrapIfNeeded() HTML contains NO line longer than '.$maxLineLength.' chars');
 		}
@@ -1422,6 +1432,75 @@ class MstMailUtils
 		}
 		return false;
 	}
+
+    public static function htmlWordwrapByWorkingInStyleTags($str, $recursionCount=0, $maxRecursions=70, $wrapStr="\r\n", $maxLineLength = 998){
+        $log = MstFactory::getLogger();
+        $log->debug('htmlWordwrapByWorkingInStyleTags START with recursion '.$recursionCount);
+        $arr = preg_split('/(*ANYCRLF)\R/', $str);
+        foreach($arr AS $key => $line){
+            if(strlen($line) > $maxLineLength){
+                $log->debug('htmlWordwrapByWorkingInStyleTags need to work on line index '.$key);
+                $log->debug('htmlWordwrapByWorkingInStyleTags line before: '.$line);
+
+                if(preg_match_all('/style="(.*)"/U', $line, $matches, PREG_OFFSET_CAPTURE)){
+                    $log->debug('htmlWordwrapByWorkingInStyleTags Nr of found potential matches for splitting: '.count($matches[1]));
+                    $candidate = null;
+                    $bestPos = -1;
+                    foreach($matches[1] AS $k => $match){
+                        $str = $match[0];
+                        $ind = $match[1];
+
+                        $semiPos = strpos($str, ';'); // a style tag alone is not enough, we want to split after semicolon within style rules
+                        if($semiPos === false)
+                            continue; // no semicolon found, so not a real candidate for splitting
+
+                        if(($ind + $semiPos + 1) < $maxLineLength){
+                            // ok, we have a save candidate, now let us see if there is an even better one...
+                            while(($semiPos !== false) && (($ind + $semiPos + 1) < $maxLineLength)){
+                                $bestPos = $semiPos+1;
+                                $semiPos = strpos($str, ';', $bestPos); // see if there is another semicolon after the current best one
+                            }
+
+                            if(is_null($candidate) || (($candidate[1]+$candidate[2]) < ($ind + $bestPos))){
+                                $log->debug('htmlWordwrapByWorkingInStyleTags '.(is_null($candidate) ? 'First candidate: ' : 'New best candidate: ').'ind: '.$ind.', bestPos: '.$bestPos.' -> sum: '.($ind + $bestPos));
+                                $candidate = array($str, $ind, $bestPos);
+                            }
+                        }
+                    }
+                    $log->debug('htmlWordwrapByWorkingInStyleTags Done evaluating candidates');
+
+                    if($candidate){
+                        $log->debug('htmlWordwrapByWorkingInStyleTags Best candidate is ind: '.$candidate[1].', bestPos: '.$candidate[2].' -> sum: '.($candidate[1] + $candidate[2]));
+                        $log->debug('htmlWordwrapByWorkingInStyleTags line before: '.$line);
+                        $wrappedLine = substr_replace($line, $wrapStr, $candidate[1]+$candidate[2], 0);
+                        $log->debug('htmlWordwrapByWorkingInStyleTags line after.: '.$wrappedLine);
+                        $arr[$key] = $wrappedLine; // replace with better version
+                    }else{
+                        $log->debug('htmlWordwrapByWorkingInStyleTags None of the candidates found where usable in line index '.$key);
+                    }
+                }else{
+                    $log->debug('htmlWordwrapByWorkingInStyleTags No style-splitting candidates found in line index '.$key);
+                }
+
+            }
+        }
+
+        $wrappedStr = implode($wrapStr, $arr);
+        $isLineTooLong = self::hasLineLongerThan($wrappedStr, $maxLineLength);
+        if($isLineTooLong){
+            $log->debug('htmlWordwrapByWorkingInStyleTags After recursion '.$recursionCount.' line still too long');
+            if(($maxRecursions <= 0) || (($recursionCount+1) <= $maxRecursions) ){
+                $log->debug('htmlWordwrapByWorkingInStyleTags Queue next recursion...');
+                $wrappedStr = self::htmlWordwrapByWorkingInStyleTags($wrappedStr, $recursionCount+1, $maxRecursions, $wrapStr, $maxLineLength);
+            }else{
+                $log->debug('htmlWordwrapByWorkingInStyleTags Already done enough recursions, return');
+            }
+        }else{
+            $log->debug('htmlWordwrapByWorkingInStyleTags After recursion '.$recursionCount.' all lines within defined limit of '.$maxLineLength.', success!');
+        }
+
+        return $wrappedStr;
+    }
 	
 	/**
 	* Default regLineSize of 600 is well below the RFC2822 standard of 998 characters per line

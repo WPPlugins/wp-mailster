@@ -193,13 +193,7 @@ class Mst_mailing_lists extends WP_List_Table {
 	 * @return mixed
 	 */
 	public function column_default( $item, $column_name ) {
-		switch ( $column_name ) {
-			case 'name':
-				return $item[ $column_name ];
-			default:
-				return $item[ $column_name ];
-				//return print_r( $item, true ); //Show the whole array for troubleshooting purposes
-		}
+		return esc_html($item[ $column_name ]);
 	}
 
 	/**
@@ -252,7 +246,11 @@ class Mst_mailing_lists extends WP_List_Table {
 		$delete_nonce = wp_create_nonce( 'mst_delete_list' );
 		$edit_nonce = wp_create_nonce( 'mst_edit_list' );
 
-		$title = sprintf( '<a href="?page=%s&subpage=edit&lid=%s&_wpnonce=%s"><strong>' . $item["name"] . '</strong></a>', sanitize_text_field( $_REQUEST['page'] ), absint( $item['id'] ), $edit_nonce );
+		$title = sprintf(
+            '<a href="?page=%s&subpage=edit&lid=%s&_wpnonce=%s"><strong>' . esc_html($item["name"]) . '</strong></a>',
+            sanitize_text_field( $_REQUEST['page'] ), absint( $item['id'] ),
+            $edit_nonce
+        );
 
 		$activeThing = "";
 		if($item['active']) {

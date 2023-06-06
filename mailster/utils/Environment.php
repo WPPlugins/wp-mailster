@@ -40,10 +40,10 @@ class MstEnvironment
     }
 
 	public static function getImapVersion(){
-		$version = '';
+		$version = 'UNKNOWN';
 		if(MstEnvironment::imapExtensionInstalled()){
 			$phpInfo = MstEnvironment::getPHPInfoArray();
-            if(array_key_exists('imap', $phpInfo)){
+            if($phpInfo && array_key_exists('imap', $phpInfo)){
                 $imapInfo = $phpInfo['imap'];
                 if(is_array($imapInfo)){
                     $version = print_r($imapInfo, true);
@@ -56,10 +56,10 @@ class MstEnvironment
 	}
 	
 	public static function getOpenSSLVersion(){
-		$version = '';
+        $version = 'UNKNOWN';
 		if(MstEnvironment::openSSLExtensionInstalled()){
 			$phpInfo = MstEnvironment::getPHPInfoArray();
-            if(array_key_exists('openssl', $phpInfo)){
+            if($phpInfo && array_key_exists('openssl', $phpInfo)){
                 $openSSLInfo = $phpInfo['openssl'];
                 if(is_array($openSSLInfo)){
                     $version = print_r($openSSLInfo, true);
@@ -73,6 +73,9 @@ class MstEnvironment
 	}
 
 	public static function getPHPInfoArray(){
+        if(!function_exists('phpinfo')){
+            return null;
+        }
 		ob_start();
 		phpinfo(-1);		 
 		$pi = preg_replace(

@@ -1,5 +1,14 @@
 == Changelog ==
 
+= 1.8.8 =
+*Release Date - June 6th, 2023*
+
+*   [Bug Fix] When formatted HTML with very long lines are encountered, the automatic line splitting may run into issues. e.g. when formatted Text from Google Docs is copied into email body. This is now fixed.
+*   [Bug Fix] Fix subscriber module problem with PHP 8.1/8.2
+*   [Bug Fix] Anticipate problems with apostrophes and quotes characters being part of users' names and notes
+*   [Bug Fix] Do not log to PHP error log during installation
+*   [Bug Fix] Remove unneeded code, no need to require parse_ini_file function
+
 = 1.8.7 =
 *Release Date - March 29th, 2023*
 

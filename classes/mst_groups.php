@@ -144,7 +144,7 @@ class Mst_groups extends WP_List_Table {
 			'edit',
 			absint( $item['id'] ), 
 			$edit_nonce,
-			$item["name"]
+			esc_html($item["name"])
 		);
 
 		$actions = array(

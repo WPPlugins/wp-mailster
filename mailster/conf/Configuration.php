@@ -24,13 +24,6 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 	
 class MstConfiguration
 {
-
-	public static function getProperty($property, $default){
-		$propPath = self::_getConfigFilePath();
-		$confIO = MstFactory::getConfIO();
-		return $confIO->getProperty($propPath, $property, $default);
-	}	
-
 	public static function getKeepBlockedEmailsForDays() {
 		return get_option('wpmst_cfg_keep_blocked_mails_for_days', 30);
 	}

@@ -89,13 +89,7 @@ class Mst_group_members extends WP_List_Table {
 	 * @return mixed
 	 */
 	public function column_default( $item, $column_name ) {
-		switch ( $column_name ) {
-			case 'name':
-				return $item[ $column_name ];
-			default:
-				return $item[ $column_name ];
-				//return print_r( $item, true ); //Show the whole array for troubleshooting purposes
-		}
+        return esc_html($item[ $column_name ]);
 	}
 
 	/**
@@ -132,7 +126,7 @@ class Mst_group_members extends WP_List_Table {
 			'edit',
 			absint( $item['id'] ),
 			$edit_nonce,
-			$username
+			esc_html($username)
 		);
 
 		$actions = array(

@@ -23,16 +23,6 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 }		
 	class MstApplication
 	{
-
-		public static function getComponent($option = ''){
-			$comp = null;
-
-			error_log("trying to reach MstApplication->getComponent");
-            //get plugin details perhaps or simply leave this
-						
-			return $comp;
-		}
-				
 		public static function detectSystemProblems(){
 			$res = new stdClass();
 			$res->error = false;
@@ -59,7 +49,6 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
             $charSetConvAvail = $env->charsetConversionFunctionAvailable();
             $sslNeededInLists = $listUtils->isOpenSslNeededForActiveLists();
 			$logFileTooBig	= $log->isLogFile2Big($mstConf->getLogFileSizeWarningLevel()*1024*1024);
-			$parseIniFile	= function_exists('parse_ini_file');
 			
 			if ( $wpVersionOk < 0 ) {
 				$res->error = true;
@@ -81,9 +70,6 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
             }elseif(!$imapExtOk){
 				$res->error = true;
 				$res->errorMsg = __("PHP IMAP extension not installed, please check the minimum system requirements", 'wp-mailster');
-			}elseif(!$parseIniFile){
-				$res->error = true;
-				$res->errorMsg = __("parse_ini_file PHP function is disabled, please check system requirements", 'wp-mailster');
 			}elseif($logFileTooBig){
 				$res->error = true;
 				$res->warningOnly = true;

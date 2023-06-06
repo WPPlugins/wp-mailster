@@ -192,9 +192,6 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
                 $logPath = null;
                 $takeFileNameAsPath = true;
             }
-            if(!file_exists($filePath)){
-                error_log('File does not exist: '.$filePath);
-            }
             
 			return $fileUtils->fileWritable($logFileName, $logPath, $takeFileNameAsPath);
 		}

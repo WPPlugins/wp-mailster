@@ -2,7 +2,7 @@
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, group communication, mailman alternative, group email
 Tested up to: 6.2
-Stable tag: 1.8.7.0
+Stable tag: 1.8.8.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -64,9 +64,18 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 7. Mailing list settings, mail content
 8. Mailing list settings, list behaviour
 9. Manage your recipients (per list and/or via custom groups)
-10. Add members to your list (both WP users and users outside of WP are possible)
+10. Add members to your list (both WP users and users outside WP are possible)
 
 == Changelog ==
+
+= 1.8.8 =
+*Release Date - June 6th, 2023*
+
+*   [Bug Fix] When formatted HTML with very long lines are encountered, the automatic line splitting may run into issues. e.g. when formatted Text from Google Docs is copied into email body. This is now fixed.
+*   [Bug Fix] Fix subscriber module problem with PHP 8.1/8.2
+*   [Bug Fix] Anticipate problems with apostrophes and quotes characters being part of users' names and notes
+*   [Bug Fix] Do not log to PHP error log during installation
+*   [Bug Fix] Remove unneeded code, no need to require parse_ini_file function
 
 = 1.8.7 =
 *Release Date - March 29th, 2023*
@@ -145,6 +154,9 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 
 
 == Upgrade Notice ==
+= 1.8.8 =
+Text from Google Docs (or other formatted HTML) in email body does not produce issues, fix subscriber module problem with PHP 8.1/8.2, three other fixes
+
 = 1.8.7 =
 Add removeFromGroup option for unsubscribe forms, warn about system issues, default ordering improved, 5+ bug fixes
 
@@ -156,7 +168,3 @@ Fix sending issues: emails without TO + library include issue, add2Group paramet
 
 = 1.8.4 =
 UI improvements, fix charset conversion issue, PHP 8 fixes, language typos fixed
-
-= 1.8.3 =
-Stop using PHP session, introduce various filters, fix subscribe/unsubscribe form issues, fix license key validation
-

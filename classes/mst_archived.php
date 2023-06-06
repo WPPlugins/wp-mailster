@@ -146,11 +146,7 @@ class Mst_archived extends WP_List_Table {
 	 * @return mixed
 	 */
 	public function column_default( $item, $column_name ) {
-		switch ( $column_name ) {
-			default:
-				return $item[ $column_name ];
-				//return print_r( $item, true ); //Show the whole array for troubleshooting purposes
-		}
+        return esc_html($item[ $column_name ]);
 	}
 
 	/**
@@ -183,11 +179,13 @@ class Mst_archived extends WP_List_Table {
         $subject = $item["subject"];
         $subject = (is_null($subject) || strlen($subject) == 0) ? '<em>'.__( '(No Subject)', 'wp-mailster' ).'</em>' : $subject;
 
-
 		$actions = array();
-
 		if($item["no_content"] == 0){
-            $title = sprintf( '<a href="?page=mst_archived&subpage=details&sid=%s&_wpnonce=%s"><strong>' . $subject . '</strong></a>', absint( $item['id'] ), $edit_nonce );
+            $title = sprintf(
+                    '<a href="?page=mst_archived&subpage=details&sid=%s&_wpnonce=%s"><strong>' . esc_html($subject) . '</strong></a>',
+                    absint( $item['id'] ),
+                    $edit_nonce
+            );
             $actions['resend'] = sprintf(
                     '<a href="?page=mst_archived&subpage=resend&eid=%s&_wpnonce=%s">%s</a>',
                     absint( $item['id'] ),
@@ -195,7 +193,7 @@ class Mst_archived extends WP_List_Table {
                     __("Resend", 'wp-mailster')
                 );
         }else{
-            $title = '<strong title="'.__('Email content not archived', 'wp-mailster').'">' . $subject . '</strong>'; // no link for no email content
+            $title = '<strong title="'.__('Email content not archived', 'wp-mailster').'">' . esc_html($subject) . '</strong>'; // no link for no email content
         }
 
 		$actions['delete'] = sprintf(

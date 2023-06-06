@@ -257,7 +257,7 @@ class MstSubscriberPlugin
 		$noListChosen = __( 'You have no mailing list chosen', 'wp-mailster' );
 		$captchaCodeWrong = __( 'The captcha code you entered was wrong, please try again', 'wp-mailster' );
 		$notSubscribed = __( 'Email address is not subscribed', 'wp-mailster' );
-		$unsubscribeIncative = __( 'Unsubscribing currently not possible', 'wp-mailster' );
+		$unsubscribeInactive = __( 'Unsubscribing currently not possible', 'wp-mailster' );
 		
 		$errors = 0;
 		$myError = "";
@@ -376,7 +376,7 @@ class MstSubscriberPlugin
                         }
                     }else{ ?>
                         <div>
-                        <span class="<?php echo $cssPrefix; ?>error"><?php echo $unsubscribeIncative; ?></span>
+                        <span class="<?php echo $cssPrefix; ?>error"><?php echo $unsubscribeInactive; ?></span>
                         </div><?php
                     } ?>
                     <div class="unsubscribe-result" style="display:none;">
