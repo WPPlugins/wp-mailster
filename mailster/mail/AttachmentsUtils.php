@@ -209,7 +209,7 @@ class MstAttachmentsUtils
 	public static function getAttachmentsOfMail($mailId){
 		$log = MstFactory::getLogger();
 		global $wpdb;
-		$query = 'SELECT * from ' . $wpdb->prefix . 'mailster_attachments WHERE mail_id = \''.$mailId.'\'';
+		$query = 'SELECT * from ' . $wpdb->prefix . 'mailster_attachments WHERE mail_id = \''.$mailId.'\' ORDER BY id';
 		$attachs = $wpdb->get_results( $query );
 		return $attachs;
 	}
@@ -230,19 +230,22 @@ class MstAttachmentsUtils
 		$mail = $mailModel->getData();
 		if($mail->has_attachments == 1){
 			$log->debug('Mail ' . $mailId . ' has attachments, delete them');
-			$attachFolder = '';
+            $allAttachmentFolders = array();
+			$attachFolder = null;
+
 			$attachs = self::getAttachmentsOfMail($mailId);
-
             $uploads = wp_get_upload_dir();
-
             $log->debug('deleteAttachmentsOfMail attachs: '.print_r($attachs, true));
             $log->debug('deleteAttachmentsOfMail upload dir: '.print_r($uploads, true));
+
 			for($i=0; $i < count($attachs); $i++){
 				$attach = &$attachs[$i];
 				$filePath = $attach->filepath;
 				$fileName = $attach->filename;
-				$fname = $uploads['basedir']."/".$filePath."/".$fileName;
-				$attachFolder = $uploads['basedir']."/".$filePath;
+                $attachFolder = trailingslashit($uploads['basedir']).ltrim($filePath,'/\\');
+                $fname = trailingslashit($attachFolder).ltrim($fileName,'/\\');
+                $allAttachmentFolders[] = $attachFolder;
+
 				$log->debug('Work with attachment: ' . $fname .' (ID: '.$attach->id.')');
 				if(!is_dir($fname)){
 					if(file_exists($fname)){
@@ -277,19 +280,34 @@ class MstAttachmentsUtils
 				}
 			}
 
-			// try to delete directory that contained attachments
-			$filePath = $attachFolder;
-			if(is_dir($filePath)){
-				if(rmdir($filePath)){
-					$log->debug('attachment dir successfully deleted: ' . $filePath);
-				}else{
-					$log->error('attachment dir not deleted: ' . $filePath);
-				}
-			}
+            $parentAttachFolder = null;
+            foreach($allAttachmentFolders as $attachFolder){
+                // try to delete directory that contained attachments
+                if(is_dir($attachFolder)){
+                    if(rmdir($attachFolder)){
+                        $log->debug('attachment dir successfully deleted: ' . $attachFolder);
+                        if(basename($attachFolder) === '0'){ // because this could be something like /2023/03/s6j7t00s/0
+                            $log->debug('Go one up...');
+                            $parentAttachFolder = dirname($attachFolder); // go one level up
+                        }
+                    }else{
+                        $log->error('attachment dir not deleted: ' . $attachFolder);
+                    }
+                }else{
+                    $log->error('not a directory: ' . $attachFolder);
+                }
+            }
+            if($parentAttachFolder && is_dir($parentAttachFolder)){
+                $log->debug('PARENT attachment dir to deal with: ' . $parentAttachFolder);
+                if(rmdir($parentAttachFolder)){
+                    $log->debug('PARENT attachment dir successfully deleted: ' . $parentAttachFolder);
+                }else{
+                    $log->error('PARENT attachment dir not deleted: ' . $parentAttachFolder);
+                }
+            }
 		}else{
 			$log->debug('Mail ' . $mailId . ' has no attachments to delete');
 		}
-	}
-	
-	
+    }
+
 }

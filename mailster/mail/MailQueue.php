@@ -366,16 +366,18 @@ class MstMailQueue
 		$log = MstFactory::getLogger();
 		global $wpdb;
 
-		$log->debug('Enqueue mail ID '. $mailId . ' (thrread ID '.$threadId.') in digest ID ' . $digestId);
+		$log->debug('Enqueue mail ID '. $mailId . ' (thread ID '.$threadId.') in digest ID ' . $digestId);
 		$query = ' INSERT'
 				. ' INTO ' . $wpdb->prefix . 'mailster_digest_queue'
-				. ' (digest_id, mail_id, thread_id, digest_time)'
-				. ' VALUES'
-					. ' (\''. $digestId . '\','
+				. ' (id, digest_id, mail_id, thread_id, digest_time)'
+				. ' VALUES '
+                    . '( '
+                    . ' NULL,'
+					. ' \''. $digestId . '\','
 					. ' \''. $mailId . '\','
 					. ' \''. $threadId . '\',' // thread_id is here 0, but will be updated later as soon as mail gets a thread_id
 					. ' NOW()'
-				. ' )';
+				    . ' )';
         $log->debug('enqueueDigestMail() query: '.$query);
 		$errorMsg = '';
         $result = false;

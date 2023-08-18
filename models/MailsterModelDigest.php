@@ -240,33 +240,40 @@ require_once plugin_dir_path( __FILE__ )."../models/MailsterModel.php";
 		}
 		
 		function getNextSendDate($digestId, $digestFreq, $forceNewSendDate=false){
+            $log = MstFactory::getLogger();
+            $dbUtils = MstFactory::getDBUtils();
+            $currDigest = null;
+            $digestFreqChanged = false;
 			if($digestId) {
-				$dbUtils           = MstFactory::getDBUtils();
-				$currDigest        = $this->getDigest( $digestId );
-				$digestFreqChanged = $currDigest->digest_freq !== $digestFreq;
-				if ( $digestId <= 0 || $digestFreqChanged || is_null( $currDigest->next_send_date ) || $forceNewSendDate ) {
-					// new digest or digest frequency was changed
-					switch ( $digestFreq ) {
-						case MstConsts::DIGEST_NO_DIGEST:
-							return 'NULL';
-							break;
-						case MstConsts::DIGEST_DAILY:
-							return $dbUtils->getDateTimeTomorrowNextMidnight();
-							break;
-						case MstConsts::DIGEST_WEEKLY:
-							return $dbUtils->getDateTimeNextSundayMidnight();
-							break;
-						case MstConsts::DIGEST_MONTHLY:
-							return $dbUtils->getDateTimeThisMonthLastDayMidnight();
-							break;
-					}
-				} else {
-					// existing digest, digest frequency did not change -> no change necessary
-					return $currDigest->next_send_date;
-				}
-			} else {
-				return null;
-			}
+                $currDigest = $this->getDigest($digestId);
+                $digestFreqChanged = $currDigest->digest_freq !== $digestFreq;
+            }
+            if ( $digestId <= 0 || $digestFreqChanged || is_null( $currDigest->next_send_date ) || $forceNewSendDate ) {
+                // new digest or digest frequency was changed
+                $nextSendDate = 'NULL';
+                switch ( $digestFreq ) {
+                    case MstConsts::DIGEST_NO_DIGEST:
+                        $log->debug('getNextSendDate Digest disabled -> set to NULL');
+                        $nextSendDate = 'NULL';
+                        break;
+                    case MstConsts::DIGEST_DAILY:
+                        $nextSendDate = $dbUtils->getDateTimeTomorrowNextMidnight();
+                        $log->debug('getNextSendDate Daily digest -> tonight / next midnight is: '.$nextSendDate);
+                        break;
+                    case MstConsts::DIGEST_WEEKLY:
+                        $nextSendDate = $dbUtils->getDateTimeNextSundayMidnight();
+                        $log->debug('getNextSendDate Weekly digest -> next sunday at midnight is: '.$nextSendDate);
+                        break;
+                    case MstConsts::DIGEST_MONTHLY:
+                        $nextSendDate = $dbUtils->getDateTimeThisMonthLastDayMidnight();
+                        $log->debug('getNextSendDate Monthly digest -> last month day at midnight is: '.$nextSendDate);
+                        break;
+                }
+                return $nextSendDate;
+            } else {
+                $log->debug('getNextSendDate existing digest, digest frequency did not change -> no change necessary');
+                return $currDigest->next_send_date;
+            }
 		}
 		
 		function getDigest2ArticleDigests($listId){
@@ -332,8 +339,14 @@ require_once plugin_dir_path( __FILE__ )."../models/MailsterModel.php";
                 $data = (array)$data;
             }
 
+            $log->debug('MailsterModelDigest->store data: '
+                .print_r($data, true)."\r\n"
+                ."autoUpdateSendDate: ".($autoUpdateSendDate?'yes':'no'));
+
 			if($autoUpdateSendDate){
-				$data['next_send_date'] = $this->getNextSendDate($data['id'], $data['digest_freq']);
+				$updatedNextSendDate = $this->getNextSendDate($data['id'], $data['digest_freq']);
+                $log->debug('Updating next_send_date from '.(is_null($data['next_send_date']) ? 'NULL' : $data['next_send_date']).' to '.$updatedNextSendDate);
+                $data['next_send_date'] = $updatedNextSendDate;
 			}
 
 			$cleanedData = array();
@@ -344,7 +357,7 @@ require_once plugin_dir_path( __FILE__ )."../models/MailsterModel.php";
 			}
 
             if(!array_key_exists('id', $cleanedData) || $cleanedData['id'] === null || $cleanedData['id'] === 0 ){
-                // when no id is provided, we need to double check if there is already a digest with the same list_id/user_id/isCoreUser attributes
+                // when no id is provided, we need to double-check if there is already a digest with the same list_id/user_id/isCoreUser attributes
                 $existingDigests = $this->getData(true, $cleanedData['user_id'], $cleanedData['is_core_user'], $cleanedData['list_id']);
                 if($existingDigests && count($existingDigests) && $existingDigests[0] && property_exists($existingDigests[0], 'id')){
                     $cleanedData['id'] = $existingDigests[0]->id; // since there is already a matching digest, we will grab the digest ID to make sure the existing one is updated!
@@ -352,12 +365,16 @@ require_once plugin_dir_path( __FILE__ )."../models/MailsterModel.php";
             }
 
 			if($cleanedData['id'] && $cleanedData['id'] > 0 ){
+                $log->debug('MailsterModelDigest->store cleanedData to UPDATE: '.print_r($cleanedData, true));
 				$wpdb->update( $wpdb->prefix . 'mailster_digests', $cleanedData, array("id" => $cleanedData['id']) );
                 $digestId = $cleanedData['id'];
 			} else {
-				$wpdb->insert( $wpdb->prefix . 'mailster_digests', $cleanedData );
+                $log->debug('MailsterModelDigest->store cleanedData to INSERT: '.print_r($cleanedData, true));
+                $wpdb->insert( $wpdb->prefix . 'mailster_digests', $cleanedData );
                 $digestId = $wpdb->insert_id;
 			}
+
+            $log->debug('MailsterModelDigest->store return digestId '.$digestId);
 							
 			return $digestId;
 		}

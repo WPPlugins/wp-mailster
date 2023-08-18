@@ -1,5 +1,16 @@
 == Changelog ==
 
+= 1.8.9 =
+*Release Date - August 18th, 2023*
+
+*   [Bug Fix] submitTxt parameter works again for subscribe/unsubscribe shortcodes
+*   [Bug Fix] headerTxt parameter works again for subscribe/unsubscribe shortcodes
+*   [Bug Fix] Fix error 1406 Data too long for column references_to
+*   [Bug Fix] Fix WordPress database error: [Unknown column ‘published’ in ‘where clause’]
+*   [Bug Fix] When emails get deleted, no empty folders remain (where the attachments were stored in before they were deleted)
+*   [Bug Fix] Fix two bugs related to email digests that could prevent digests from being sent (Society & Enterprise edition)
+*   [Bug Fix] Avoid warnings with PHP 8.2
+
 = 1.8.8 =
 *Release Date - June 6th, 2023*
 

@@ -373,24 +373,24 @@ class MstMailUtils
                 if($blockedAddressParts->domain === '*' || $blockedAddressParts->domain === ''){
                     // blocked email address is defined as a wildcard like john@* or john@
                     // therefore, we only have to match the local part
-                    if($senderAddressParts->local === $blockedAddressParts->local){
+                    if(strtolower(trim($senderAddressParts->local)) === strtolower(trim($blockedAddressParts->local))){
                         $log->debug('isBlockedEmailAddress '.$senderAddress.' matches '.$blockedEmailAddress . ' (local part)');
                         return true; // local part match of email address and blocked email address
                     }
                 }
                 if($blockedAddressParts->local === '*' || $blockedAddressParts->local === ''){
-                    if($senderAddressParts->domain === $blockedAddressParts->domain){ // blocked email address is defined as a wildcard like *@mail.ru or @mail.ru
+                    if(strtolower(trim($senderAddressParts->domain)) === strtolower(trim($blockedAddressParts->domain))){ // blocked email address is defined as a wildcard like *@mail.ru or @mail.ru
                         $log->debug('isBlockedEmailAddress '.$senderAddress.' matches '.$blockedEmailAddress . ' (domain part)');
                         return true; // domain part match of email address and blocked email address
                     }
                     if($blockedAddressParts->tld === '*'){ // top-level-domain also defined as wildcard (e.g. *@example.*)
-                        if($senderAddressParts->host === $blockedAddressParts->host){
+                        if(strtolower(trim($senderAddressParts->host)) === strtolower(trim($blockedAddressParts->host))){
                             $log->debug('isBlockedEmailAddress '.$senderAddress.' matches '.$blockedEmailAddress . ' (host name part)');
                             return true; // host name match of email address and blocked email address
                         }
                     }
                     if($blockedAddressParts->host === '*'){ // host name also defined as wildcard (e.g. *@*.in)
-                        if($senderAddressParts->tld === $blockedAddressParts->tld){
+                        if(strtolower(trim($senderAddressParts->tld)) === strtolower(trim($blockedAddressParts->tld))){
                             $log->debug('isBlockedEmailAddress '.$senderAddress.' matches '.$blockedEmailAddress . ' (TLD part)');
                             return true; // top-level-domain match of email address and blocked email address
                         }

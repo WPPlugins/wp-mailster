@@ -57,12 +57,6 @@ require_once plugin_dir_path( __FILE__ )."../mailster/app/PluginUtils.php";
 						. ' FROM ' . $table_name ;						
 			$totalLists = $wpdb->get_var( $query );
 			
-			//count unpublished lists
-			$query = 'SELECT count( * ) AS unpublishedLists'
-						. ' FROM ' . $table_name
-						. ' WHERE published =\'0\'' ;
-			$unpublishedLists = $wpdb->get_var( $query );
-			
 			//count inactive lists									
 			$query = 'SELECT count( * ) AS inactiveLists'
 						. ' FROM ' . $table_name
@@ -70,7 +64,6 @@ require_once plugin_dir_path( __FILE__ )."../mailster/app/PluginUtils.php";
 			$inactiveLists = $wpdb->get_var( $query );
 
 			$data->totalLists 				= $totalLists;
-			$data->unpublishedLists 		= $unpublishedLists;
 			$data->inactiveLists 			= $inactiveLists;
 			
 			$pluginUtils = MstFactory::getPluginUtils();

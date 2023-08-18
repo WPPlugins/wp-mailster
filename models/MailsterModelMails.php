@@ -449,7 +449,6 @@ class MailsterModelMails extends MailsterModel
 		if (count( $cid )){
 			$log->debug('MailsterModelMails->delete, cid: '.print_r($cid, true));
             /** @var MailsterModelQueue $queueModel */
-             // TODO FIX IMPLEMENT MailsterModelQueue
             $queueModel = MstFactory::getQueueModel();
             $queueModel->deleteQueueEntriesOfMails($cid);
 

@@ -71,9 +71,9 @@ class mst_frontend_subscribe extends wpmst_mailster {
 
         $settings = (array)$scConfig;
         if($formType === 'subscribe'){
-            $subscriberPlugin->getSubscriberHtml($settings, $formIdentifier, false);
+            $subscriberPlugin->getSubscriberHtml($settings, $formIdentifier);
         }elseif($formType === 'unsubscribe'){
-            $subscriberPlugin->getUnsubscriberHtml($settings, $formIdentifier, false);
+            $subscriberPlugin->getUnsubscriberHtml($settings, $formIdentifier);
         }else{
             $log->warning('mst_view_subscribe generateForm invalid formType: '.$formType);
         }
@@ -105,7 +105,8 @@ class mst_frontend_subscribe extends wpmst_mailster {
         $scConfig->digestChoiceLabel = self::shortCodeParamString($atts, 'digestChoiceLabel', __('Digest', 'wp-mailster'));
         $scConfig->buttonTxt = self::shortCodeParamString($atts, 'buttonTxt', $buttonTxtDefault);
         $scConfig->headerTxt = self::shortCodeParamString($atts, 'headerTxt', $headerTxtDefault);
-        $scConfig->submitTxt = self::shortCodeParamString($atts, 'thankTxt', $submitTxtDefault);
+        // accept both thankTxt and submitTxt
+        $scConfig->submitTxt = self::shortCodeParamString($atts, 'thankTxt', self::shortCodeParamString($atts, 'submitTxt', $submitTxtDefault));
         $scConfig->errorTxt = self::shortCodeParamString($atts, 'errorTxt', $errorTxtDefault);
         $scConfig->submitConfirmTxt = self::shortCodeParamString($atts, 'submitConfirmTxt', $submitConfirmTxtDefault);
         $scConfig->captcha = self::shortCodeParamString($atts, 'captcha', null);

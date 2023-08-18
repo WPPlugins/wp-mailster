@@ -28,7 +28,7 @@ $digest->digestFreqStr = null;
 $digest->summaryStr = null;
 
 if( isset( $_POST['user_action'] ) ) { //if form is submitted
-    $log->debug('digest saved, POST: '.print_r($_POST, true));
+    $log->debug('digest dialog save done, POST: '.print_r($_POST, true));
     $digest->id = intval($_POST['id']);
     if($digest->id){
         $digest = $digestModel->getDigest($digest->id);
@@ -189,7 +189,8 @@ $log->debug('digest_mgmt digest: '.print_r($digest, true));
                     <tr>
                         <th class="title"><?php echo __("Subject", 'wp-mailster'); ?></th>
                         <th><?php echo __("Date", 'wp-mailster'); ?></th>
-                        <th><?php echo __("ID", 'wp-mailster'); ?></th>
+                        <th><?php echo __("Mail ID", 'wp-mailster'); ?></th>
+                        <th><?php echo __("ID", 'wp-mailster') . ' (' . __("Queue", 'wp-mailster') .')'; ?></th>
                     </tr>
                     </thead>
                     <tbody>
@@ -202,13 +203,14 @@ $log->debug('digest_mgmt digest: '.print_r($digest, true));
                             <td><?php echo $digestMail->mail_subject; ?></td>
                             <td><?php echo $digestMail->digest_time; ?></td>
                             <td><?php echo $digestMail->mail_id; ?></td>
+                            <td><?php echo $digestMail->id; ?></td>
                         </tr>
                         <?php
                         $k = 1 - $k;
                     }
                     if(count($digestMailQueue) == 0){ ?>
                         <tr>
-                            <td colspan="2"><?php echo __("Queue empty", 'wp-mailster'); ?></td>
+                            <td colspan="4"><?php echo __("Queue empty", 'wp-mailster'); ?></td>
                         </tr>
                     <?php
                     }
@@ -216,7 +218,7 @@ $log->debug('digest_mgmt digest: '.print_r($digest, true));
                     </tbody>
                     <tfoot>
                     <tr>
-                        <td colspan="2">&nbsp;</td>
+                        <td colspan="4">&nbsp;</td>
                     </tr>
                     </tfoot>
                 </table>

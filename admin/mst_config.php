@@ -413,10 +413,12 @@ function mailster_setupInitialDatabaseIfNeeded(){
 	$table_name = $wpdb->prefix . "mailster_digest_queue";
 	$sql =
     "CREATE TABLE IF NOT EXISTS $table_name (
+      id int(11) NOT NULL AUTO_INCREMENT,
       digest_id int(11) NOT NULL,
       mail_id int(11) NOT NULL,
       thread_id int(11) NOT NULL,
-      digest_time timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      digest_time timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      PRIMARY KEY  (id)
     ) $charset_collate;";
     $wpdb->query($sql);
 
@@ -473,7 +475,7 @@ function mailster_remove_cc_addressing(){
 function wpmst_update_db_check(){
     $log = MstFactory::getLogger();
     $dbUtils = MstFactory::getDBUtils();
-    $currentVersion = '1.8.8.0';
+    $currentVersion = '1.8.9.0';
     $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
     $legacyDbOption = get_option('mailster_db_version', '47.11');
     $dbVersion = get_option('wpmst_cfg_mailster_db_version');
@@ -486,6 +488,7 @@ function wpmst_update_db_check(){
     $attachsTbl		= $wpdb->prefix.'mailster_attachments';
     $oa_attachsTbl  = $wpdb->prefix.'mailster_oa_attachments';
     $subscripTbl    = $wpdb->prefix.'mailster_subscriptions';
+    $digestQueueTbl = $wpdb->prefix.'mailster_digest_queue';
 
     if(is_null($dbVersion) || $dbVersion === ''){
         $log->info('wpmst_update_db_check We do not have current db version at hand, consider it version 1.0.0 to run through all updates');
@@ -500,7 +503,7 @@ function wpmst_update_db_check(){
         if($legacyDbOption !== '47.11'){
             $log->info('wpmst_update_db_check Run updates for 1.5.10 (DB version: '.$dbVersion.') -> legacy options to new options');
             $legacyOptions = array();
-            $legacyOptions[] = array('mailster_db_version', '1.8.8.0');
+            $legacyOptions[] = array('mailster_db_version', '1.8.9.0');
             $legacyOptions[] = array('license_key', '');
             $legacyOptions[] = array('current_version', 'free');
             $legacyOptions[] = array('version_license', 'free');
@@ -612,6 +615,10 @@ function wpmst_update_db_check(){
             $res[] = $dbUtils->addColIfNotExists($subscripTbl,	'remove_from_group', 	    'int(11) DEFAULT 0',	'add2group');
             $res[] = $dbUtils->addColIfNotExists($mailsTbl,	    'content_type', 		    'VARCHAR(191) NULL',	'has_attachments');
             $res[] = $dbUtils->addColIfNotExists($oa_mailsTbl,	'content_type', 		    'VARCHAR(191) NULL',	'has_attachments');
+        }
+
+        if(version_compare($dbVersion, "1.8.9", "<")){
+            $res[] = $dbUtils->addColIfNotExists($digestQueueTbl,	'id',  'int(11) NOT NULL PRIMARY KEY AUTO_INCREMENT',	'digest_time');
         }
 
         if(version_compare($dbVersion, $currentVersion, "<")){ // dummy DB update

@@ -1,8 +1,8 @@
 === WP Mailster ===
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, group communication, mailman alternative, group email
-Tested up to: 6.2
-Stable tag: 1.8.8.0
+Tested up to: 6.3
+Stable tag: 1.8.9.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,6 +67,17 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 10. Add members to your list (both WP users and users outside WP are possible)
 
 == Changelog ==
+
+= 1.8.9 =
+*Release Date - August 18th, 2023*
+
+*   [Bug Fix] submitTxt parameter works again for subscribe/unsubscribe shortcodes
+*   [Bug Fix] headerTxt parameter works again for subscribe/unsubscribe shortcodes
+*   [Bug Fix] Fix error 1406 Data too long for column references_to
+*   [Bug Fix] Fix WordPress database error: [Unknown column ‘published’ in ‘where clause’]
+*   [Bug Fix] When emails get deleted, no empty folders remain (where the attachments were stored in before they were deleted)
+*   [Bug Fix] Fix two bugs related to email digests that could prevent digests from being sent (Society & Enterprise edition)
+*   [Bug Fix] Avoid warnings with PHP 8.2
 
 = 1.8.8 =
 *Release Date - June 6th, 2023*
@@ -154,6 +165,9 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 
 
 == Upgrade Notice ==
+= 1.8.9 =
+Subscribe/unsubscribe shortcode fixes, fix 1406 error, fix digests problems
+
 = 1.8.8 =
 Text from Google Docs (or other formatted HTML) in email body does not produce issues, fix subscriber module problem with PHP 8.1/8.2, three other fixes
 
@@ -165,6 +179,3 @@ Fix PHP include problem related to library Html2Text in free edition as well, se
 
 = 1.8.5 =
 Fix sending issues: emails without TO + library include issue, add2Group parameter works, deal with collation issues
-
-= 1.8.4 =
-UI improvements, fix charset conversion issue, PHP 8 fixes, language typos fixed

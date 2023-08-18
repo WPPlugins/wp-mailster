@@ -607,7 +607,7 @@ class MstThreadUtils
 		return $references;
 	}
 
-    public static function shortenReferencesIfNeeded($references, $referencesLengthLimit=255){
+    public static function shortenReferencesIfNeeded($references, $referencesLengthLimit=191){
         $log = MstFactory::getLogger();
 
         if(strlen($references) >= $referencesLengthLimit){
