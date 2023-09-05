@@ -970,7 +970,14 @@ class MstMailingListMailbox
         }
 
         if($moderationNeeded){
-            if($this->mList->mod_approve_recipients > 0){
+            $modUtils = MstFactory::getModerationUtils();
+            $isEmailAddressFromModerator = $modUtils->isEmailAddressOneOfTheModerators($senderInfo->email, $this->mList);
+            if($isEmailAddressFromModerator){
+                $log->debug('isMailToBeModerated: Sender is (one of the) moderator(s), no moderation necessary');
+                $moderationNeeded = false;
+            }
+
+            if($moderationNeeded && ($this->mList->mod_approve_recipients > 0)){
                 $log->debug('isMailToBeModerated: Auto-approve recipients, check whether sender is a recipient...');
                 $mstRecipients = MstFactory::getRecipients();
                 $isRecipient = $mstRecipients->isRecipient($this->mList->id, $senderInfo->email);
@@ -982,7 +989,7 @@ class MstMailingListMailbox
                 }
             }
 
-            if($this->mList->mod_approve_group > 0){
+            if($moderationNeeded && ($this->mList->mod_approve_group > 0)){
                 $log->debug('isMailToBeModerated: Auto-approve members of group ID '.$this->mList->mod_approve_group_id.', check whether sender is a member...');
                 if($senderInfo->user_found){
                     if($userGroupsModel->isUserInGroup($senderInfo->user_id, $senderInfo->is_core_user, $this->mList->mod_approve_group_id)){

@@ -159,6 +159,17 @@ class MstModerationUtils
         return $recipients;
     }
 
+    public static function isEmailAddressOneOfTheModerators($email, $mList){
+        $email = strtolower(trim($email));
+        $modRequestRecipients = self::getModerationRequestRecipients($mList);
+        foreach($modRequestRecipients AS $modRequestRecipient){
+            if(strtolower(trim($modRequestRecipient->email)) === $email){
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static function approveMail($mailId, $enqueueMail = true, $mail = null, $mList = null){
         $log = MstFactory::getLogger();
         $mailUtils = MstFactory::getMailUtils();

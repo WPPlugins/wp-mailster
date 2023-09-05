@@ -1388,15 +1388,15 @@ class MstMailUtils
 		$maxLineLength = 998; // RFC2822 says lines MUST not be longer than 998 characters
 		$isLineTooLong = self::hasLineLongerThan($str, $maxLineLength);
 		if($isLineTooLong){
-			$log->info('htmlWordwrapIfNeeded() HTML contains line longer than '.$maxLineLength.' chars, do HTML safe wordwrap');
+			$log->debug('htmlWordwrapIfNeeded() HTML contains line longer than '.$maxLineLength.' chars, do HTML safe wordwrap');
 						
 			if(!self::doesStrContainHtmlSafeWordwrapCriticalTags($str)){
-				$log->info('htmlWordwrapIfNeeded() Does not contain HTML safe wordwrap critical tags, therefore do simple replace');
+				$log->debug('htmlWordwrapIfNeeded() Does not contain HTML safe wordwrap critical tags, therefore do simple replace');
 				$log->debug('HTML Body before simple line splitting: '.$str);
 				$str = self::htmlWordwrapBySimpleReplace($str);
 				$log->debug('HTML Body after simple line splitting: '.$str);
 				$isLineTooLong = self::hasLineLongerThan($str, $maxLineLength);
-				$log->info('htmlWordwrapIfNeeded() HTML still contains line longer than '.$maxLineLength.' chars, do style tags splitting next');
+				$log->debug('htmlWordwrapIfNeeded() HTML still contains line longer than '.$maxLineLength.' chars, do style tags splitting next');
 			}
 
             if($isLineTooLong){
@@ -1405,15 +1405,24 @@ class MstMailUtils
                 $str = self::htmlWordwrapByWorkingInStyleTags($str, 0, 30, "\r\n", $maxLineLength);
                 $log->debug('HTML Body after style tag splitting: '.$str);
                 $isLineTooLong = self::hasLineLongerThan($str, $maxLineLength);
-                $log->info('htmlWordwrapIfNeeded() HTML still contains line longer than '.$maxLineLength.' chars, do the complex HTML safe wordwrap');
+                $log->debug('htmlWordwrapIfNeeded() HTML still contains line longer than '.$maxLineLength.' chars, do the complex HTML safe wordwrap');
             }
 			
 			if($isLineTooLong){
 				$log->debug('HTML Body before complex line splitting: '.$str);
 				$str = self::htmlSafeWordwrapStr($str);
-                $log->info('htmlWordwrapIfNeeded() Done doing complex HTML safe wordwrap');
+                $log->debug('htmlWordwrapIfNeeded() Done doing complex HTML safe wordwrap');
 				$log->debug('HTML Body after complex line splitting: '.$str);
-			}
+
+                $isLineTooLong = self::hasLineLongerThan($str, $maxLineLength);
+            }
+
+            if($isLineTooLong){
+                $log->warning('htmlWordwrapIfNeeded() AFTER ALL DONE - HTML still contains line longer than '.$maxLineLength.' chars');
+                $log->info('HTML AFTER ALL DONE: '.$str);
+            }else{
+                $log->debug('htmlWordwrapIfNeeded() Success, no more lines longer than '.$maxLineLength.' chars');
+            }
 
 		}else{
 			$log->debug('htmlWordwrapIfNeeded() HTML contains NO line longer than '.$maxLineLength.' chars');

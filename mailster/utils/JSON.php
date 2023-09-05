@@ -754,7 +754,17 @@ class MstJSON
     public static function isError($data, $code = null)
     {
         if (class_exists('PEAR')) {
-            return PEAR::isError($data, $code);
+            if (!is_a($data, 'PEAR_Error')) {
+                return false;
+            }
+
+            if (is_null($code)) {
+                return true;
+            } elseif (is_string($code)) {
+                return $data->getMessage() == $code;
+            }
+
+            return $data->getCode() == $code;
         } elseif(is_object($data)
             && (get_class($data) == 'services_mstjson_error' || is_subclass_of($data, 'services_mstjson_error'))
         ) {

@@ -1,5 +1,11 @@
 == Changelog ==
 
+= 1.8.10 =
+*Release Date - September 4th, 2023*
+
+*   [Bug Fix] Fix for: Non-static method PEAR::isError() cannot be called statically
+*   [Bug Fix] When moderation is active, the list administrators (serving as moderators) should not need to approve their own messages to the list
+
 = 1.8.9 =
 *Release Date - August 18th, 2023*
 
