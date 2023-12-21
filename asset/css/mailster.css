@@ -62,7 +62,7 @@ table.wp-list-table.widefat thead tr th.column-has_attachments,
 table.wp-list-table.widefat tfoot tr th.column-has_attachments,
 table.wp-list-table.widefat tbody tr td.column-has_attachments
 {
-	width:min-content;
+	width: max-content;
 	white-space: nowrap;
 	padding-right: 10px;
 }

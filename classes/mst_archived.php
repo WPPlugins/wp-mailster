@@ -181,10 +181,13 @@ class Mst_archived extends WP_List_Table {
 
 		$actions = array();
 		if($item["no_content"] == 0){
-            $title = sprintf(
-                    '<a href="?page=mst_archived&subpage=details&sid=%s&_wpnonce=%s"><strong>' . esc_html($subject) . '</strong></a>',
+            $title = (
+                sprintf(
+                    '<a href="?page=mst_archived&subpage=details&sid=%s&_wpnonce=%s">',
                     absint( $item['id'] ),
                     $edit_nonce
+                )
+                .'<strong>' . esc_html($subject) . '</strong></a>'
             );
             $actions['resend'] = sprintf(
                     '<a href="?page=mst_archived&subpage=resend&eid=%s&_wpnonce=%s">%s</a>',

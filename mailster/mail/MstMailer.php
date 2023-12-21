@@ -38,7 +38,16 @@ if(version_compare($wp_version,'5.5', '>=') ){
     require_once ABSPATH . WPINC . '/class-phpmailer.php';
 }
 
-require_once plugin_dir_path( __FILE__ ) . '../../library/idna_convert/mstIdna_convert.class.php';
+$idnaConvertFolder = plugin_dir_path( __FILE__ ) . '../lib/idna-convert/';
+require_once $idnaConvertFolder . 'EncodingHelper.php';
+require_once $idnaConvertFolder . 'NamePrepDataInterface.php';
+require_once $idnaConvertFolder . 'NamePrepData.php';
+require_once $idnaConvertFolder . 'NamePrepData2003.php';
+require_once $idnaConvertFolder . 'UnicodeTranscoderInterface.php';
+require_once $idnaConvertFolder . 'UnicodeTranscoder.php';
+require_once $idnaConvertFolder . 'PunycodeInterface.php';
+require_once $idnaConvertFolder . 'Punycode.php';
+require_once $idnaConvertFolder . 'IdnaConvert.php';
 
 class MstMailer extends PHPMailer
 {
@@ -193,12 +202,22 @@ class MstMailer extends PHPMailer
 	 */
 	public static function toPunycode($utfString)
 	{
-		$idn = new mst_idna_convert;
-
-		return $idn->encode($utfString);
+        $punycode = $utfString; // fall-back
+		$idn = new Algo26\IdnaConvert\IdnaConvert();
+        try{
+            $punycode = $idn->encode($utfString);
+        }catch(Exception $e){
+            $log = MstFactory::getLogger();
+            $log->warning('toPunycode (1st try) Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage(). ', string: ' . $utfString);
+            try{
+                $utf8Version = \Algo26\IdnaConvert\EncodingHelper::toUtf8($utfString);
+                $punycode = $idn->encode($utf8Version);
+            }catch(Exception $e){
+                $log->error('toPunycode (2nd try) Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage(). ', orig string: ' . $utfString . ', utf8 string: ' . $utf8Version);
+            }
+        }
+        return $punycode;
 	}
-	
-	
 
 	/**
 	 * Use SMTP for sending the email

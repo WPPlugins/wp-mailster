@@ -70,8 +70,8 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
                          $mstV = MstFactory::getV()->getProductName(true);
                          global $wp_version;
                          $log->debug($mstV . ' running on WordPress ' . $wp_version);
-                         $nrRetrievedMessages = $retrieverObj->retrieveMailsOfActiveMailingLists($this->minDuration, $this->execEnd);
-                         $log->debug('Retrieved '.$nrRetrievedMessages. ' mails in this plugin run', MstConsts::LOGENTRY_PLUGIN);
+                         list($nrRetrievedMessages, $nrLists) = $retrieverObj->retrieveMailsOfActiveMailingLists($this->minDuration, $this->execEnd);
+                         $log->debug('Retrieved '.$nrRetrievedMessages. ' mails from '.$nrLists.' lists in this plugin run', MstConsts::LOGENTRY_PLUGIN);
 
                          update_option("wpmst_cfg_last_exec_retrieve", time());
 

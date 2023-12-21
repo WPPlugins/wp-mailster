@@ -257,11 +257,9 @@ if($data){
 						<div style="width:99%; border:1px solid darkgrey; background-color:white; color:black;">
 							<?php
 							if(is_null($data->html) || strlen(trim($data->html))<1){
-								$body =  nl2br($data->body);
-								$content = $body;
+								$content = nl2br(htmlentities($data->body));
 							}else{
-								$content = $data->html;
-								$content = $mailUtils->replaceContentIdsWithAttachments($content, $attachs);
+								$content = $mailUtils->replaceContentIdsWithAttachments($data->html, $attachs);
 							}
 							echo $content;
 							?>

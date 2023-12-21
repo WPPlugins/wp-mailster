@@ -197,10 +197,13 @@ class Mst_servers extends WP_List_Table {
 		$edit_nonce = wp_create_nonce( 'mst_edit_server' );
 
 		$name = $item['server_host'] . ':' . $item['server_port'] . ' (' . strtoupper($item['protocol']) . ')';
-		$title = sprintf(
-            '<a href="?page=%s&amp;subpage=edit&sid=%s&_wpnonce=%s"><strong>' . esc_html($name) . '</strong></a>',
-            sanitize_text_field( $_REQUEST['page'] ), absint( $item['id'] ),
-            $edit_nonce
+		$title = (
+            sprintf(
+                '<a href="?page=%s&amp;subpage=edit&sid=%s&_wpnonce=%s">',
+                sanitize_text_field( $_REQUEST['page'] ), absint( $item['id'] ),
+                $edit_nonce
+            )
+            . '<strong>' . esc_html($name) . '</strong></a>'
         );
 
 		$actions = array(

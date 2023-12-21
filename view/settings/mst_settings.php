@@ -146,7 +146,7 @@ jQuery(document).ready(function() {
             array(),
             false,
             false,
-            ''
+            'spacer-bottom'
 		);
         $this->mst_display_truefalse_field( __("DMARC: adjust sender settings", 'wp-mailster'),
             'wpmst_cfg_dmarc_adjust_for_policy_reject_providers',

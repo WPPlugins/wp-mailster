@@ -56,7 +56,7 @@ class MstMailSender
 		$mailCount = count($mailList);
         $nrEmailsSent = 0;
 		if($mailCount > 0){
-			$log->debug('Mail Count to send: ' . $mailCount, MstConsts::LOGENTRY_MAIL_SEND);
+			$log->debug('Mail count to send: ' . $mailCount, MstConsts::LOGENTRY_MAIL_SEND);
 			for($i = 0; $i < $mailCount; $i++) {
 				$log->debug('Time left: ' . ($execEnd - time()) . ' for sending mails (execEnd: ' . $execEnd . ', minDuration: ' . $minDuration . ')', MstConsts::LOGENTRY_MAIL_SEND);	
 				if(($execEnd - time()) > $minDuration){		
@@ -245,7 +245,7 @@ class MstMailSender
 						$log->debug('*** Start SMTP debug ***', MstConsts::LOGENTRY_MAIL_SEND);
 						$mail2send->SMTPDebug = 2;
 					}
-                    $exceptionErrorMsg = '';
+                    $exceptionErrorMsg = null;
 					try {
                         $mail2send->Send();
                     } catch (RuntimeException $e) {
@@ -256,22 +256,38 @@ class MstMailSender
 					}
 					
 					$error	= $mail2send->IsError();
-					$this->processSendResults($error, $mail, $recipients, $maxSendAttempts);	
-					if($error == true) { // send errors?
-						$errorMsg  = 'Sending of mail ' . $mail->id . ' failed!';
-						$errorMsg .= ' Last error: '. $mail2send->ErrorInfo;
-						$log->error($errorMsg, MstConsts::LOGENTRY_MAIL_SEND);
+					$this->processSendResults($error, $mail, $recipients, $maxSendAttempts);
+                    if(!is_null($exceptionErrorMsg)){
+                        $log->error('Exception sending mail ' . $mail->id . ': '.$exceptionErrorMsg, MstConsts::LOGENTRY_MAIL_SEND);
+                    }else{
+                        $exceptionErrorMsg = '';
+                    }
+
+					if($error) { // send errors?
+						$loggingMsg  = '*** CAUGHT_SEND_ERROR ***';
+                        $loggingMsg .= "\r\n";
+                        $loggingMsg .= 'Sending of mail ' . $mail->id . ' failed!';
+                        $loggingMsg .= "\r\n";
+                        $loggingMsg .= ' Last error: '. $mail2send->ErrorInfo;
+                        $loggingMsg .= "\r\n";
+                        $loggingMsg .= $exceptionErrorMsg;
+                        $log->error($loggingMsg, MstConsts::LOGENTRY_MAIL_SEND);
+
+                        $errorMsg = 'Sending of mail ' . $mail->id . ' failed!';
+                        $errorMsg .= ' Last error: '. $mail2send->ErrorInfo;
+                        $errorMsg .= $exceptionErrorMsg;
+
                         $log->error('Email was: '.print_r($mail2send, true), MstConsts::LOGENTRY_MAIL_SEND);
 										
 						// ####### TRIGGER NEW EVENT #######
 						$mstEvents = MstFactory::getEvents();
-						$mstEvents->sendError($mail->id, $errorMsg . $exceptionErrorMsg);
+						$mstEvents->sendError($mail->id, $errorMsg);
 						// #################################
 						
 						// ####### SAVE SEND EVENT  ########
 						$sendEvents = MstFactory::getSendEvents();
 						$mailSendErrorCount = $mstQueue->getErrorCountOfMail($mail->id);
-						$sendEvents->mailSendError($mail->id, $recipsJson, $errorMsg . $exceptionErrorMsg, $mailSendErrorCount, $maxSendAttempts);
+						$sendEvents->mailSendError($mail->id, $recipsJson, $errorMsg, $mailSendErrorCount, $maxSendAttempts);
 						// #################################
 
 						$this->writeSendStatistics($mail, true); // record as attempt only
@@ -851,6 +867,7 @@ class MstMailSender
             $mail2send->ClearAllRecipients();
             $mail2send->From = $mList->list_mail; // not $mail->from_email because of PHPMAILER_FROM_FAILED error
             if($mList->use_cms_mailer != '1') {
+                $log->debug('getListMailTmpl Using SMTP');
                 if(property_exists($mail2send, 'SMTPAutoTLS')){
                     $mail2send->SMTPAutoTLS = false; // disable opportunistic TLS to not run into situations where this is not possible leading to a failed send attempt
                 }
@@ -860,6 +877,8 @@ class MstMailSender
                                     $mList->mail_out_pw,
                                     $mList->mail_out_use_secure,
                                     $mList->mail_out_port);
+            }else{
+                $log->debug('getListMailTmpl Using CMS Mailer');
             }
             if(property_exists($mail2send, 'Debugoutput')){
                 $mailerVersion = null;
@@ -870,7 +889,6 @@ class MstMailSender
                 }elseif(defined('MstMailer::VERSION')){
                     $mailerVersion = MstMailer::VERSION;
                 }
-                $log = MstFactory::getLogger();
                 $mail2send->Debugoutput = function($str, $level) use ($mailerVersion, $log) {
                     if(method_exists($log, 'debug')){
                         $vStr = is_null($mailerVersion) ? '(unknown)' : '(v'.$mailerVersion.')';

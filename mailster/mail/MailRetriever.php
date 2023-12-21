@@ -45,7 +45,7 @@ class MstMailRetriever
 				break;
 			}
 		}
-        return $nrRetrievedMessages;
+        return array($nrRetrievedMessages, $nrLists);
 	}
 	
 	function retrieveMailsOfMailingList($mList, $minDuration, $execEnd){

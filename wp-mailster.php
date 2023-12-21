@@ -5,7 +5,7 @@
  * Description: The Mailing List Plugin For WordPress
  * Author: brandtoss
  * Author URI: https://www.wpmailster.com
- * Version: 1.8.10.0
+ * Version: 1.8.11.0
  * License: GPL-2.0+
  * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
  * Requires at least: 5.3
@@ -183,7 +183,7 @@ class wpmst_mailster {
                 $log->info('mst_setup No wpmst_cfg_mailster_db_version');
                 mailster_install_or_update();
             }else{
-                $currentVersion = "1.8.10.0";
+                $currentVersion = "1.8.11.0";
                 $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
                 if(version_compare($dbVersion, $currentVersion, '<')){
                     $log->info('mst_setup DB version '.$dbVersion.' smaller than current version '.$currentVersion);
@@ -1992,10 +1992,6 @@ add_shortcode( 'mst_unsubscribe', array( 'mst_frontend_subscribe', 'mst_unsubscr
 function wpmst_admin_notice() {
     $cfgCurrentVersion = 'free';
     $cfgVersionLicense = get_option('wpmst_cfg_version_license');
-    if(class_exists('MstFactory')){
-        $log = MstFactory::getLogger();
-        $log->log('wpmst_admin_notice wpmst_cfg_version_license = '.$cfgVersionLicense.', curr installed version = '.$cfgCurrentVersion);
-    }
     if(($cfgVersionLicense == 'free' || $cfgVersionLicense == '') && $cfgCurrentVersion != 'free') {
         if(class_exists('MstFactory')){
             $log = MstFactory::getLogger();

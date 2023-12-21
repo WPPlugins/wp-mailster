@@ -1,5 +1,13 @@
 == Changelog ==
 
+= 1.8.11 =
+*Release Date - December 21st, 2023*
+*   [Improvement] CSV import also supports file with only emails (no name column)
+*   [Improvement] Do not create Microsoft and Google default connections because of missing OAUTH2 support
+*   [Bug Fix] Avoid error "Prohibited input U+00000081" and update idna-convert library
+*   [Bug Fix] Fix issue where special characters in subject break user interface (list of archived emails, list of queued emails)
+*   [Bug Fix] Bounce emails containing email addresses in angle brackets are showing the addresses in the email archive email details view
+
 = 1.8.10 =
 *Release Date - September 4th, 2023*
 

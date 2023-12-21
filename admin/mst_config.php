@@ -475,7 +475,7 @@ function mailster_remove_cc_addressing(){
 function wpmst_update_db_check(){
     $log = MstFactory::getLogger();
     $dbUtils = MstFactory::getDBUtils();
-    $currentVersion = '1.8.10.0';
+    $currentVersion = '1.8.11.0';
     $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
     $legacyDbOption = get_option('mailster_db_version', '47.11');
     $dbVersion = get_option('wpmst_cfg_mailster_db_version');
@@ -503,7 +503,7 @@ function wpmst_update_db_check(){
         if($legacyDbOption !== '47.11'){
             $log->info('wpmst_update_db_check Run updates for 1.5.10 (DB version: '.$dbVersion.') -> legacy options to new options');
             $legacyOptions = array();
-            $legacyOptions[] = array('mailster_db_version', '1.8.10.0');
+            $legacyOptions[] = array('mailster_db_version', '1.8.11.0');
             $legacyOptions[] = array('license_key', '');
             $legacyOptions[] = array('current_version', 'free');
             $legacyOptions[] = array('version_license', 'free');
@@ -803,12 +803,12 @@ function createAndUpdateDefaultEmailProviderSettings(){
 	$res = array();
 	$res[] = createUpdateEmailProviderSetting(1, MstServerSettings::getAOLInbox());
 	$res[] = createUpdateEmailProviderSetting(2, MstServerSettings::getAOLSMTP());
-	$res[] = createUpdateEmailProviderSetting(3, MstServerSettings::getGoogleMailInbox());
-	$res[] = createUpdateEmailProviderSetting(4, MstServerSettings::getGoogleMailSMTP());
+	//$res[] = createUpdateEmailProviderSetting(3, MstServerSettings::getGoogleMailInbox());
+	//$res[] = createUpdateEmailProviderSetting(4, MstServerSettings::getGoogleMailSMTP());
 	$res[] = createUpdateEmailProviderSetting(5, MstServerSettings::getOneComInbox());
 	$res[] = createUpdateEmailProviderSetting(6, MstServerSettings::getOneComSMTP());
-	$res[] = createUpdateEmailProviderSetting(7, MstServerSettings::getOutlookInbox());
-	$res[] = createUpdateEmailProviderSetting(8, MstServerSettings::getOutlookSMTP());
+	//$res[] = createUpdateEmailProviderSetting(7, MstServerSettings::getOutlookInbox());
+	//$res[] = createUpdateEmailProviderSetting(8, MstServerSettings::getOutlookSMTP());
 	$res[] = createUpdateEmailProviderSetting(9, MstServerSettings::getYahooInbox());
 	$res[] = createUpdateEmailProviderSetting(10, MstServerSettings::getYahooSMTP());
 	return $res;

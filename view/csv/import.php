@@ -99,6 +99,7 @@
 			$filePointer = @fopen( $filePath, "r" );
 			if ( $filePointer ) {
 				$i = 0;
+                $users = array();
                 $log->debug( 'Got file handle of file ' . $filePath );
 				$log->debug( 'Working with delimiter: ' . $delimiter );
 				while ( ( $data = fgetcsv( $filePointer, 500, $delimiter ) ) !== false ) {
@@ -111,9 +112,10 @@
                     }
 					if ( ! is_null( $data ) ) {
 						$log->debug( 'Data No ' . $i . ' #cols: ' . count( $data ) );
-						if ( isset( $data[0] ) && isset( $data[1] ) ) {
-							$firstEnc  = mb_detect_encoding( $data[0] . ' ', 'UTF-8, ISO-8859-1, ISO-8859-15' );
-							$secondEnc = mb_detect_encoding( $data[1] . ' ', 'UTF-8, ISO-8859-1, ISO-8859-15' );
+                        if(isset($data[0]) && (isset($data[1]) || (strtolower($dataorder) === 'email_only')))	{
+                            $users[$i] = array();
+
+                            $firstEnc  = mb_detect_encoding( $data[0] . ' ', 'UTF-8, ISO-8859-1, ISO-8859-15' );
 							if ( $firstEnc == 'UTF-8' ) {
 								$first = utf8_decode( $data[0] );
 								if ( substr( $first, 0, 1 ) == '?' ) {
@@ -122,19 +124,29 @@
 							} else {
 								$first = mb_convert_encoding( $data[0], 'UTF-8', $firstEnc );
 							}
-							if ( $secondEnc == 'UTF-8' ) {
-								$second = utf8_decode( $data[1] );
-							} else {
-								$second = mb_convert_encoding( $data[1], 'UTF-8', $secondEnc );
-							}
+
+                            if(isset($data[1])){
+                                $secondEnc = mb_detect_encoding( $data[1] . ' ', 'UTF-8, ISO-8859-1, ISO-8859-15' );
+                                if ( $secondEnc == 'UTF-8' ) {
+                                    $second = utf8_decode( $data[1] );
+                                } else {
+                                    $second = mb_convert_encoding( $data[1], 'UTF-8', $secondEnc );
+                                }
+                            }else{
+                                $second = ''; // we don't have a second entry
+                            }
+
 							$first  = htmlentities( $first );
 							$second = htmlentities( $second );
-							if ( strtolower( $dataorder ) == 'name_del_email' ) {
+                            if(strtolower($dataorder) === 'email_only'){
+                                $email = $first;
+                                $name = $second;
+                            }elseif ( strtolower( $dataorder ) == 'name_del_email' ) {
 								$name  = $first;
 								$email = $second;
 							} else {
+                                $email = $first;
 								$name  = $second;
-								$email = $first;
 							}
 							if ( is_email( $email ) && $mailUtils->isValidEmail( $email ) ) {
 								$users[ $i ]['name']  = $name;
@@ -337,31 +349,46 @@
 				}
 				$lineParts = explode($foundDelimiter, $testLine);
                 $firstEmailCandidate = $lineParts[0];
-                $secondEmailCandidate = $lineParts[1];
                 $log->debug('detectCSVformat firstEmailCandidate: '.$firstEmailCandidate);
-                $log->debug('detectCSVformat secondEmailCandidate: '.$secondEmailCandidate);
-
                 $firstCmsCheck = $mailer->validateAddress($firstEmailCandidate);
                 $firstMstCheck = $mailUtils->isValidEmail($firstEmailCandidate);
 
-                $secondCmsCheck = $mailer->validateAddress($secondEmailCandidate);
-                $secondMstCheck = $mailUtils->isValidEmail($secondEmailCandidate);
+                if(count($lineParts) > 1){
+                    $secondEmailCandidate = $lineParts[1];
+                    $log->debug('detectCSVformat secondEmailCandidate: '.$secondEmailCandidate);
+                    $secondCmsCheck = $mailer->validateAddress($secondEmailCandidate);
+                    $secondMstCheck = $mailUtils->isValidEmail($secondEmailCandidate);
+                }else{
+                    $secondEmailCandidate = null;
+                    $log->debug('detectCSVformat secondEmailCandidate NONE, i.e. no second column');
+                    $secondCmsCheck = $secondMstCheck = false;
+                }
 
                 $log->debug('detectCSVformat result 1st CMS: '.$firstCmsCheck);
                 $log->debug('detectCSVformat result 1st Mst: '.$firstMstCheck);
                 $log->debug('detectCSVformat result 2nd CMS: '.$secondCmsCheck);
                 $log->debug('detectCSVformat result 2nd Mst: '.$secondMstCheck);
 
-                if($firstCmsCheck || $firstMstCheck){
-					$foundDataorder = 'email_del_name';
-					$foundFormat = true;
-                    $log->debug('detectCSVformat Found format with ordering: '.$foundDataorder);
-				}elseif($secondCmsCheck || $secondMstCheck){
-					$foundDataorder = 'name_del_email';
-					$foundFormat = true;
-                    $log->debug('detectCSVformat Found format with ordering: '.$foundDataorder);
-				}else{
-                    $log->debug('detectCSVformat Was not able to find data ordering with line: '.$testLine);
+                if($secondEmailCandidate){
+                    if($firstCmsCheck || $firstMstCheck){
+                        $foundDataorder = 'email_del_name';
+                        $foundFormat = true;
+                        $log->debug('detectCSVformat Found format with ordering: '.$foundDataorder);
+                    }elseif($secondCmsCheck || $secondMstCheck){
+                        $foundDataorder = 'name_del_email';
+                        $foundFormat = true;
+                        $log->debug('detectCSVformat Found format with ordering: '.$foundDataorder);
+                    }else{
+                        $log->debug('detectCSVformat Was not able to find data ordering with line: '.$testLine);
+                    }
+                }else{
+                    if($firstCmsCheck || $firstMstCheck){
+                        $foundDataorder = 'email_only';
+                        $foundFormat = true;
+                        $log->debug('detectCSVformat Found format with ordering: '.$foundDataorder);
+                    }else{
+                        $log->debug('detectCSVformat Was not able to find data ordering with line: '.$testLine);
+                    }
                 }
 			}
 		
@@ -610,6 +637,13 @@
 										<label for="email_del_name"><?php _e( 'Email [delimiter] Name', 'wp-mailster' ); ?></label>
 									</td>
 								</tr>
+                                <tr style="display:none;" class="manualformat">
+                                    <td width="100px" colspan="2">&nbsp;</td>
+                                    <td width="200px">
+                                        <input type="radio" name="dataorder" value="email_only" id="email_only" />
+                                        <label for="email_only"><?php _e( 'Email (without name)', 'wp-mailster' ); ?></label>
+                                    </td>
+                                </tr>
 								<?php
 							} else {
 								?>

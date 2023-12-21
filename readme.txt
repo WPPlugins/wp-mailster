@@ -1,8 +1,8 @@
 === WP Mailster ===
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, group communication, mailman alternative, group email
-Tested up to: 6.3
-Stable tag: 1.8.10.0
+Tested up to: 6.4
+Stable tag: 1.8.11.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,14 @@ So to sum up: if you run many lists and have many users that are largely managed
 
 == Changelog ==
 
+= 1.8.11 =
+*Release Date - December 21st, 2023*
+*   [Improvement] CSV import also supports file with only emails (no name column)
+*   [Improvement] Do not create Microsoft and Google default connections because of missing OAUTH2 support
+*   [Bug Fix] Avoid error "Prohibited input U+00000081" and update idna-convert library
+*   [Bug Fix] Fix issue where special characters in subject break user interface (list of archived emails, list of queued emails)
+*   [Bug Fix] Bounce emails containing email addresses in angle brackets are showing the addresses in the email archive email details view
+
 = 1.8.10 =
 *Release Date - September 4th, 2023*
 
@@ -148,7 +156,7 @@ So to sum up: if you run many lists and have many users that are largely managed
 *   [Improvement] Warn about system incompatibility issues (like missing PHP IMAP extensions)
 *   [Improvement] Default order lists, users and names by name
 *   [Bug Fix] Fix timezone issue for email received and forwarded timestamps
-*   [Bug Fix] Fix for iPhone embedded images/fotos
+*   [Bug Fix] Fix for iPhone embedded images/photos
 *   [Bug Fix] Fix: date parts (like month names) are translated
 *   [Bug Fix] User interface for adding mailing list(s) is now tabbed again
 *   [Bug Fix] User interface (select list of group users) works correctly after new group was created
@@ -218,6 +226,9 @@ So to sum up: if you run many lists and have many users that are largely managed
 
 
 == Upgrade Notice ==
+= 1.8.11 =
+CSV import supports email-only files, No more Microsoft/Google default connections, avoid "Prohibited input U+00000081" error, fix several user interface issues
+
 = 1.8.10 =
 Fix for "Non-static method PEAR::isError() cannot be called statically" issue
 
@@ -229,7 +240,4 @@ Text from Google Docs (or other formatted HTML) in email body does not produce i
 
 = 1.8.7 =
 Add removeFromGroup option for unsubscribe forms, warn about system issues, default ordering improved, 5+ bug fixes
-
-= 1.8.6 =
-Fix PHP include problem related to library Html2Text in free edition as well, sender connection check works again
 

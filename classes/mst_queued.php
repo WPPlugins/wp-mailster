@@ -170,8 +170,7 @@ class Mst_queued extends WP_List_Table {
 		$subject = $wpdb->get_var( $query );
         $subject = (is_null($subject) || strlen($subject) == 0) ? '<em>'.__( '(No Subject)', 'wp-mailster' ).'</em>' : esc_html($subject);
         $edit_nonce = wp_create_nonce( 'mst_resend_archived' );
-        $title = sprintf( '<a href="?page=mst_queued&subpage=details&sid=%s&_wpnonce=%s"><strong>' . $subject . '</strong></a>', absint( $item['mail_id'] ), $edit_nonce );
-        return $title;
+        return (sprintf( '<a href="?page=mst_queued&subpage=details&sid=%s&_wpnonce=%s">', absint( $item['mail_id'] ), $edit_nonce ) . '<strong>' . $subject . '</strong></a>');
 	}
 	/**
 	 *  Associative array of columns
