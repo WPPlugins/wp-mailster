@@ -2,7 +2,7 @@
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, group communication, mailman alternative, group email
 Tested up to: 6.4
-Stable tag: 1.8.11.0
+Stable tag: 1.8.12.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -69,7 +69,7 @@ Your server needs the PHP IMAP extension installed, otherwise WP Mailster can no
 If that is not possible you need to use a different webhoster providing a more suitable environment.
 Please note that it does not matter whether you want to use IMAP or POP3 for accessing the mailing list inbox. You need the extension in both cases, it is not specific to the IMAP protocol.
 
-= Why do I get "Connection refused" or "Network is unreachable" messages although I use the correct mailbox settings? =
+= Why do I get "Connection refused" or "Network is unreachable" messages, although I use the correct mailbox settings? =
 In most situations this connection errors show up when your webhoster (where WordPress/WP Mailster is installed) is blocking outgoing connections such as connection attempts to 3rd party email servers. This is done to avoid spam sending.
 Please contact your webhoster, so they configure their firewall to allow you to send emails.
 
@@ -114,6 +114,12 @@ So to sum up: if you run many lists and have many users that are largely managed
 10. Add members to your list (both WP users and users outside WP are possible)
 
 == Changelog ==
+
+= 1.8.12 =
+*Release Date - February 1st, 2024*
+*   [Bug Fix] Fix reCaptcha (v2 is still used)
+*   [Bug Fix] Fix multiple PHP warnings
+*   [Bug Fix] Fix multiple PHP deprecation messages (Deprecated: Creation of dynamic property)
 
 = 1.8.11 =
 *Release Date - December 21st, 2023*
@@ -190,42 +196,12 @@ So to sum up: if you run many lists and have many users that are largely managed
 *   [Bug Fix] Do not show current date/time in send timestamp column when sending was not done
 *   [Bug Fix] Fix some language typos
 
-= 1.8.3 =
-*Release Date - October 20th, 2022*
-
-*   [Improvement] For address mode = TO (single recipient per email), pre-fill email address in unsubscribe links
-*   [Improvement] Stop using $_SESSION to avoid problems with WP health check etc.
-*   [Improvement] Introduce various filters for altering the subscribe/unsubscribe endpoints headers, text and buttons
-*   [Improvement] Introduce filter wpmailster_email_processing_attachment_default_filename to override default attachment filename (mst_no_filename) if needed
-*   [Bug Fix] Subscribe and unsubscribe dialogs can now be translated
-*   [Bug Fix] Fixed unsubscribe problem: when for one email address, there is a both a WordPress and a WP Mailster user, both get unsubscribed
-*   [Bug Fix] License key can be saved in WP Mailster settings if ad-hoc check/validation fails
-*   [Bug Fix] Change license backend callbacks to be executed server side (to avoid issues with CSP / Content Security Policy blocking in browsers)
-*   [Bug Fix] Remove several PHP notices
-
-= 1.8.2 =
-*Release Date - August 23rd, 2022*
-
-*   [Improvement] Store log file now in wp-content/uploads/wp-mailster directory to avoid problems on plugin updates/upgrades/downgrades
-*   [Bug Fix] mst_emails shortcode's list ID (lid) filter works again
-*   [Bug Fix] Goodbye/welcome messages were not sent in some situations where admin changed list memberships
-*   [Bug Fix] Support special characters in passwords (slash, "/", was missing)
-
-= 1.8.1 =
-*Release Date - July 27th, 2022*
-
-*   [Improvement] Update minimal system requirements to WP 5.3 (from 4.3) and PHP 5.6 (from 5.5)
-*   [Bug Fix] Storing of attachments with long MIME subtypes (e.g. MS Office formats like docx format with: VND.OPENXMLFORMATS-OFFICEDOCUMENT.WORDPROCESSINGML.DOCUMENT) is supported and will not crash mail retrieving
-*   [Bug Fix] Fix issues managing users with apostrophe in their names (like O'Neil)
-*   [Bug Fix] Fix issues recording send events for users with apostrophe in their names
-*   [Bug Fix] Omit PHP warnings like "DOMDocument::loadHTML(): Tag o:p invalid in Entity"
-*   [Bug Fix] Fix issue with timestamps not taking WP timezone settings into account
-*   [Bug Fix] A "mail not forwarded" event not being sent out (due to random reasons) will not stop handling of mailing list mails (not cause email loop)
-*   [Bug Fix] Failure to open the log file will not crash the process
-
 
 
 == Upgrade Notice ==
+= 1.8.12 =
+Fix reCaptcha (v2), avoid multiple PHP warnings and deprecation messages
+
 = 1.8.11 =
 CSV import supports email-only files, No more Microsoft/Google default connections, avoid "Prohibited input U+00000081" error, fix several user interface issues
 
@@ -237,7 +213,4 @@ Subscribe/unsubscribe shortcode fixes, fix 1406 error, fix digests problems
 
 = 1.8.8 =
 Text from Google Docs (or other formatted HTML) in email body does not produce issues, fix subscriber module problem with PHP 8.1/8.2, three other fixes
-
-= 1.8.7 =
-Add removeFromGroup option for unsubscribe forms, warn about system issues, default ordering improved, 5+ bug fixes
 

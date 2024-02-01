@@ -301,7 +301,7 @@ class MstSubscribe_Widget extends WP_Widget {
 					</option>
 					<?php $value = MstConsts::CAPTCHA_ID_RECAPTCHA_V2; ?>
 					<option value="<?php echo $value; ?>" <?php if( $value === $selectedValue ) { echo "selected='selected'"; } ?> >
-						<?php _e('Recaptcha', 'wp-mailster'); ?>
+						<?php _e('Recaptcha v2', 'wp-mailster'); ?>
 					</option>
 					<?php $value = MstConsts::CAPTCHA_ID_MATH; ?>
 					<option value="<?php echo $value; ?>" <?php if( $value === $selectedValue ) { echo "selected='selected'"; } ?> >

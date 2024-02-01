@@ -5,7 +5,7 @@
  * Description: The Mailing List Plugin For WordPress
  * Author: brandtoss
  * Author URI: https://www.wpmailster.com
- * Version: 1.8.11.0
+ * Version: 1.8.12.0
  * License: GPL-2.0+
  * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
  * Requires at least: 5.3
@@ -39,12 +39,24 @@ global $wpdb;
 $wpdb->show_errors(true);
 
 class wpmst_mailster {
+    public $WPMST_PLUGIN_BASENAME;
+    public $WPMST_PLUGIN_DIR;
+    public $WPMST_PLUGIN_FILE;
+    public $WPMST_PLUGIN_DIR_URL;
+    public $WPMST_PLUGIN_URL;
+
 	private $table_name,$user_table;
 
 	public $mailingLists_obj;
 	public $server_obj;
 	public $groups_obj;
 	public $users_obj;
+    public $queued_obj;
+    public $archive_obj;
+    public $mailster_users;
+    public $mailster_groups;
+    public $mailster_group_users;
+    public $mailster_lists;
    
     public function __construct( $file_path ){
     	$this->wpmst_define_data( $file_path );
@@ -183,7 +195,7 @@ class wpmst_mailster {
                 $log->info('mst_setup No wpmst_cfg_mailster_db_version');
                 mailster_install_or_update();
             }else{
-                $currentVersion = "1.8.11.0";
+                $currentVersion = "1.8.12.0";
                 $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
                 if(version_compare($dbVersion, $currentVersion, '<')){
                     $log->info('mst_setup DB version '.$dbVersion.' smaller than current version '.$currentVersion);

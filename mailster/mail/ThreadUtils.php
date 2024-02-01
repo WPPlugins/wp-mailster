@@ -1,6 +1,6 @@
 <?php
 	/**
-	 * @copyright (C) 2016 - 2023 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -266,7 +266,6 @@ class MstThreadUtils
 				. ' WHERE list_id =\'' . $listId . '\''
 				. ' AND message_id = \'' . $msgId . '\'';
 		
-		
 		$error = false;
 		$errorMsg = '';
         try {
@@ -333,7 +332,7 @@ class MstThreadUtils
 			$error = false;
 			$errorMsg = '';
             try {
-                $res = $wpdb->get_results( $query );
+                $res = $wpdb->get_row( $query );
             } catch (Exception $e) {
                 $error = true;
                 $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();

@@ -1,7 +1,7 @@
 <?php
 
 	/**
-	 * @copyright (C) 2016 - 2023 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -104,18 +104,20 @@ class MstConfiguration
 		return $mailFormat;
 	}
 	
-	public static function getDateFormat() {		
-		$dateFormat = trim( get_option('wpmst_cfg_mail_date_format') );
+	public static function getDateFormat() {
+        $defaultFormat = get_option('date_format', 'd/m/Y') . " " . get_option('time_format', 'H:i:s');
+		$dateFormat = trim( get_option('wpmst_cfg_mail_date_format', $defaultFormat) );
 		if( is_null($dateFormat) || strlen( $dateFormat ) < 1 ) {
-			$dateFormat = get_option('date_format', 'd/m/Y') . " " . get_option('time_format', 'H:i:s');
+			$dateFormat = $defaultFormat;
 		}
 		return $dateFormat;
 	}
 	
 	public static function getDateFormatWithoutTime() {
-		$dateFormat = trim( get_option('wpmst_cfg_mail_date_format_without_time') );
-		if ( strlen( $dateFormat ) < 1 ) {
-			$dateFormat = get_option('date_format', 'd/m/Y');
+        $defaultFormat = get_option('date_format', 'd/m/Y');
+		$dateFormat = trim( get_option('wpmst_cfg_mail_date_format_without_time', $defaultFormat) );
+		if ( is_null($dateFormat) || strlen( $dateFormat ) < 1 ) {
+			$dateFormat = $defaultFormat;
 		}
 		return $dateFormat;
 	}
@@ -137,7 +139,6 @@ class MstConfiguration
         }
         return false;
     }
-
 	
 	public static function isUndoLineWrapping(){	
 		if ( get_option('wpmst_cfg_undo_line_wrapping') > 0 ) {
@@ -268,21 +269,16 @@ class MstConfiguration
 		$keys[ 'private' ] = get_option('wpmst_cfg_recaptcha2_private_key', '');
 		return $keys;
 	}
-	
-	public static function getRecaptchaParamString() { // no longer needed (was for reCAPTCHA v1)
-		$theme = 'red';
-		$lang = 'en';
-		$paramStr =  "theme : '" . $theme . "', lang :'" . $lang . "'";			
-		return $paramStr;
-	}
 
     public static function getRecaptchaTheme(){
         return get_option('wpmst_cfg_recaptcha_theme', 'light');
     }
 
     public static function adjustSettingsForDMARC_Providers(){
-	    $adjustSettings = (get_option('wpmst_cfg_dmarc_adjust_for_policy_reject_providers', 1) > 0);
-        return $adjustSettings;
+	    if(get_option('wpmst_cfg_dmarc_adjust_for_policy_reject_providers', 1) > 0){
+            return true;
+        }
+        return false;
     }
 
     public static function getDMARC_Providers(){

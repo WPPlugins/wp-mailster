@@ -126,7 +126,6 @@ function mailster_setupInitialDatabaseIfNeeded(){
       goodbye_msg_admin int(11) DEFAULT '0',
       allow_digests tinyint(1) DEFAULT '0',
       front_archive_access tinyint(1) DEFAULT '0',
-      mail_content text,
       PRIMARY KEY  (id)
     ) $charset_collate;";
     $wpdb->query($sql);
@@ -475,7 +474,7 @@ function mailster_remove_cc_addressing(){
 function wpmst_update_db_check(){
     $log = MstFactory::getLogger();
     $dbUtils = MstFactory::getDBUtils();
-    $currentVersion = '1.8.11.0';
+    $currentVersion = '1.8.12.0';
     $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
     $legacyDbOption = get_option('mailster_db_version', '47.11');
     $dbVersion = get_option('wpmst_cfg_mailster_db_version');
@@ -503,7 +502,7 @@ function wpmst_update_db_check(){
         if($legacyDbOption !== '47.11'){
             $log->info('wpmst_update_db_check Run updates for 1.5.10 (DB version: '.$dbVersion.') -> legacy options to new options');
             $legacyOptions = array();
-            $legacyOptions[] = array('mailster_db_version', '1.8.11.0');
+            $legacyOptions[] = array('mailster_db_version', '1.8.12.0');
             $legacyOptions[] = array('license_key', '');
             $legacyOptions[] = array('current_version', 'free');
             $legacyOptions[] = array('version_license', 'free');
@@ -619,6 +618,10 @@ function wpmst_update_db_check(){
 
         if(version_compare($dbVersion, "1.8.9", "<")){
             $res[] = $dbUtils->addColIfNotExists($digestQueueTbl,	'id',  'int(11) NOT NULL PRIMARY KEY AUTO_INCREMENT',	'digest_time');
+        }
+
+        if(version_compare($dbVersion, "1.8.12", "<")){
+            $res[] = $dbUtils->deleteColIfExists($listsTbl, 'mail_content');
         }
 
         if(version_compare($dbVersion, $currentVersion, "<")){ // dummy DB update

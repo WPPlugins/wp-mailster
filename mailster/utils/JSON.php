@@ -1,6 +1,6 @@
 <?php
 	/**
-	 * @copyright (C) 2016 - 2023 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -115,6 +115,7 @@ if(!defined('MST_SERVICES_JSON_SUPPRESS_ERRORS')){
  */
 class MstJSON
 {
+    public $use;
 
     public function __construct($use = 0) {
         $this->use = $use;

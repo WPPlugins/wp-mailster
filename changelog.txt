@@ -1,5 +1,11 @@
 == Changelog ==
 
+= 1.8.12 =
+*Release Date - February 1st, 2024*
+*   [Bug Fix] Fix reCaptcha (v2 is still used)
+*   [Bug Fix] Fix multiple PHP warnings
+*   [Bug Fix] Fix multiple PHP deprecation messages (Deprecated: Creation of dynamic property)
+
 = 1.8.11 =
 *Release Date - December 21st, 2023*
 *   [Improvement] CSV import also supports file with only emails (no name column)

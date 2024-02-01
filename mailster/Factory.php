@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2016 - 2023 Holger Brandt IT Solutions
+ * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
  * @license GNU/GPL, see license.txt
  * WP Mailster is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License 2
@@ -27,6 +27,7 @@ class MstFactory
 	private $classMapping = array();
 	private $prefix = 'Mst';
 	private $basePath = 'mailster';
+    private $scriptMapping = array();
 
 	/** Private constructor -> no direct class instantiation */
 	private function __construct() {}
@@ -78,7 +79,7 @@ class MstFactory
 						'Utils'					=> 'utils/Utils'
 					);
 				}									
-				if(empty($factory->scriptMapping))
+				if(count($factory->scriptMapping) < 1)
 				{
 					$factory->scriptMapping = array(
 						'lib_mathcaptcha'	=> 'lib/mathcaptcha/MathCaptcha',

@@ -1,7 +1,7 @@
 <?php
 
 	/**
-	 * @copyright (C) 2016 - 2023 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -24,13 +24,13 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 	class MstVersionMgmt
 	{
         const MST_PT_NAME = 'WP Mailster Free';
-        const MST_PT_DATE = 'December 2023';
+        const MST_PT_DATE = 'February 2024';
 
         const MST_PT_TOP = '1';
         const MST_PT_SUB = '8';
-        const MST_PT_FIX = '11';
+        const MST_PT_FIX = '12';
         const MST_PT_BET = '-';
-        const MST_PT_BLD = '249';
+        const MST_PT_BLD = '250';
 
 		const MST_FT_REC_OCT    = '62';
         const MST_FT_MLT_OCT    = '3';

@@ -3,7 +3,7 @@
 		die('These are not the droids you are looking for.');
 	}
 	/**
-	 * @copyright (C) 2016 - 2023 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
