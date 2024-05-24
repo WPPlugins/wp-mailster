@@ -17,14 +17,13 @@
  * or see http://www.gnu.org/licenses/.
  */
 
-	if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
-		die( 'These are not the droids you are looking for.' );
-	}
-if ( ! class_exists( 'WP_List_Table' ) ) {
-	require_once( ABSPATH . 'wp-admin/includes/class-wp-list-table.php' );
+if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
+    die( 'These are not the droids you are looking for.' );
 }
 
-class Mst_queued extends WP_List_Table {
+require_once(__DIR__ . '/mst_wp_list_table.php');
+
+class Mst_queued extends Mst_WP_List_Table {
 
 	/** Class constructor */
 	public function __construct() {

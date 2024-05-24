@@ -462,6 +462,17 @@ class MstMailUtils
         return $addressParts;
     }
 
+    public static function shortenSubjectIfNeeded($subject, $maxLength=255){
+        if($subject && (strlen($subject) > $maxLength)){
+            $log = MstFactory::getLogger();
+            $log->info('shortenSubjectIfNeeded subject has length of '.strlen($subject).', will be shortened to '.$maxLength);
+            $log->info('shortenSubjectIfNeeded Subject before modification: '.$subject);
+            $subject = substr($subject, 0, $maxLength);
+            $log->info('shortenSubjectIfNeeded Subject after modification: '.$subject);
+        }
+        return $subject;
+    }
+
 	public static function checkMailWithWordsToFilter($mail){
 		$containsBadWords = false;
 		$body = $mail->body;

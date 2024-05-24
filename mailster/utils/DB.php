@@ -35,41 +35,38 @@ class MstDB extends wpdb
             // strip_invalid_text_from_query() can perform queries, so we need
             // to flush again, just to make sure everything is clear.
             $this->flush();
-            if ( $stripped_query !== $query || $forceOwnQueryExec ) {
+            if ( ($stripped_query !== $query) || $forceOwnQueryExec ) {
                 $log->error('MstDB->query() Stripped query different');
                 $log->error('MstDB->query() Orig Query: '.$query);
                 $log->error('MstDB->query() Stripped Q: '.$stripped_query);
                 if($executeQueryIfStripped || $forceOwnQueryExec){
                     $log->debug('MstDB->query() Execute query anyhow!');
                     $this->last_query = $query;
-                    if ( $this->use_mysqli ) {
-                        $this->result = @mysqli_query( $this->dbh, $query );
-                    } else {
-                        $this->result = @mysql_query( $query, $this->dbh );
-                    }
-                    // MySQL server has gone away, try to reconnect.
-                    $mysql_errno = 0;
                     if ( ! empty( $this->dbh ) ) {
-                        if ( $this->use_mysqli ) {
-                            if ( $this->dbh instanceof mysqli ) {
-                                $mysql_errno = mysqli_errno( $this->dbh );
-                            } else {
-                                // $dbh is defined, but isn't a real connection.
-                                // Something has gone horribly wrong, let's try a reconnect.
-                                $mysql_errno = 2006;
-                            }
-                        } else {
-                            if ( is_resource( $this->dbh ) ) {
-                                $mysql_errno = mysql_errno( $this->dbh );
-                            } else {
-                                $mysql_errno = 2006;
-                            }
-                        }
+                        $this->result = mysqli_query( $this->dbh, $query );
+                    }
+                    ++$this->num_queries;
+
+                    // Database server has gone away, try to reconnect.
+                    $mysql_errno = 0;
+
+                    if ( $this->dbh instanceof mysqli ) {
+                        $mysql_errno = mysqli_errno( $this->dbh );
+                    } else {
+                        /*
+                         * $dbh is defined, but isn't a real connection.
+                         * Something has gone horribly wrong, let's try a reconnect.
+                         */
+                        $mysql_errno = 2006;
                     }
 
-                    if ( empty( $this->dbh ) || 2006 == $mysql_errno ) {
+                    $log->debug('MstDB->query() Try to reconnect');
+                    if ( empty( $this->dbh ) || 2006 === $mysql_errno ) {
                         if ( $this->check_connection() ) {
-                            $this->_do_query( $query );
+                            if ( ! empty( $this->dbh ) ) {
+                                $this->result = mysqli_query( $this->dbh, $query );
+                            }
+                            ++$this->num_queries;
                         } else {
                             $this->insert_id = 0;
                             return false;
@@ -77,21 +74,14 @@ class MstDB extends wpdb
                     }
 
                     // If there is an error then take note of it.
-                    if ( $this->use_mysqli ) {
-                        if ( $this->dbh instanceof mysqli ) {
-                            $this->last_error = mysqli_error( $this->dbh );
-                        } else {
-                            $this->last_error = __( 'Unable to retrieve the error message from MySQL' );
-                        }
+                    if ( $this->dbh instanceof mysqli ) {
+                        $this->last_error = mysqli_error( $this->dbh );
                     } else {
-                        if ( is_resource( $this->dbh ) ) {
-                            $this->last_error = mysql_error( $this->dbh );
-                        } else {
-                            $this->last_error = __( 'Unable to retrieve the error message from MySQL' );
-                        }
+                        $this->last_error = __( 'Unable to retrieve the error message from MySQL' );
                     }
 
                     if ( $this->last_error ) {
+                        $log->error('MstDB->query() Last error: '.$this->last_error);
                         // Clear insert_id on a subsequent failed insert.
                         if ( $this->insert_id && preg_match( '/^\s*(insert|replace)\s/i', $query ) ) {
                             $this->insert_id = 0;
@@ -104,41 +94,31 @@ class MstDB extends wpdb
                     if ( preg_match( '/^\s*(create|alter|truncate|drop)\s/i', $query ) ) {
                         $return_val = $this->result;
                     } elseif ( preg_match( '/^\s*(insert|delete|update|replace)\s/i', $query ) ) {
-                        if ( $this->use_mysqli ) {
-                            $this->rows_affected = mysqli_affected_rows( $this->dbh );
-                        } else {
-                            $this->rows_affected = mysql_affected_rows( $this->dbh );
-                        }
-                        // Take note of the insert_id
+                        $this->rows_affected = mysqli_affected_rows( $this->dbh );
+
+                        // Take note of the insert_id.
                         if ( preg_match( '/^\s*(insert|replace)\s/i', $query ) ) {
-                            if ( $this->use_mysqli ) {
-                                $this->insert_id = mysqli_insert_id( $this->dbh );
-                            } else {
-                                $this->insert_id = mysql_insert_id( $this->dbh );
-                            }
+                            $this->insert_id = mysqli_insert_id( $this->dbh );
                         }
-                        // Return number of rows affected
+
+                        // Return number of rows affected.
                         $return_val = $this->rows_affected;
                     } else {
                         $num_rows = 0;
-                        if ( $this->use_mysqli && $this->result instanceof mysqli_result ) {
+
+                        if ( $this->result instanceof mysqli_result ) {
                             while ( $row = mysqli_fetch_object( $this->result ) ) {
                                 $this->last_result[ $num_rows ] = $row;
-                                $num_rows++;
-                            }
-                        } elseif ( is_resource( $this->result ) ) {
-                            while ( $row = mysql_fetch_object( $this->result ) ) {
-                                $this->last_result[ $num_rows ] = $row;
-                                $num_rows++;
+                                ++$num_rows;
                             }
                         }
 
-                        // Log number of rows the query returned
-                        // and return number of rows selected
+                        // Log and return the number of rows selected.
                         $this->num_rows = $num_rows;
                         $return_val     = $num_rows;
                     }
 
+                    $log->debug('MstDB->query() return_val: '.$return_val);
                     return $return_val;
                 }else{
                     $log->debug('MstDB->query() Do not execute non-stripped query');

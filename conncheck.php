@@ -13,7 +13,7 @@ function conncheck_callback() {
 	$log	= MstFactory::getLogger();
     /** @var MailsterModelServer $serverModel */
     $serverModel = MstFactory::getServerModel();
-	$resultArray = array();
+	$resultObj = new stdClass();
 	$res = __("Connection Check called", 'wp-mailster');
 	$mailSettingsLink = 'https://wpmailster.com/doc/mail-provider-settings';
 	$ajaxParams =sanitize_text_field($_POST['mtrAjaxData']);
@@ -109,6 +109,24 @@ function conncheck_callback() {
             $mail2send->SMTPAutoTLS = false;
         }
 
+        if(property_exists($mail2send, 'Debugoutput')){
+            $mailerVersion = null;
+            if(property_exists($mail2send, 'Version')){
+                $mailerVersion = $mail2send->Version;
+            }elseif(defined(get_class($mail2send).'::VERSION')){
+                $mailerVersion = $mail2send::VERSION;
+            }elseif(defined('MstMailer::VERSION')){
+                $mailerVersion = MstMailer::VERSION;
+            }
+            $mail2send->Debugoutput = function($str, $level) use ($mailerVersion, $log) {
+                if(method_exists($log, 'debug')){
+                    $vStr = is_null($mailerVersion) ? '(unknown)' : '(v'.$mailerVersion.')';
+                    $mailerLogEntry = rtrim("DEBUG PHPMAILER $vStr\t$level\t$str");
+                    $log->debug($mailerLogEntry);
+                }
+            };
+        }
+
 		if($use_cms_mailer !== '1')
 		{
 			$mail2send->From  = $out_email;
@@ -121,29 +139,20 @@ function conncheck_callback() {
 		$mail2send->Body = nl2br(htmlentities($body));
 		$mail2send->AltBody = $body;
 
-        ob_start(); // activate output buffering
-
         $exceptionErrorMsg = '';
-        $smtpDebugOutput = '';
         $sendOk = false;
+
+        if($mail2send->Mailer == 'smtp'){
+            $mail2send->SMTPDebug = 2;
+        }
+
         try{
             $mail2send->AddAddress($admin_email, $list_name . ' ' . __("Admin", 'wp-mailster'));
             $mail2send->addReplyTo($out_email);
-
-            if($mail2send->Mailer == 'smtp'){
-                $mail2send->SMTPDebug = 2;
-            }
             $sendOk = $mail2send->Send();
-
         } catch (Exception $e) {
             $exceptionErrorMsg = ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
         }
-
-        $smtpDebugOutput = ob_get_contents();
-        if (ob_get_level()) {
-            ob_end_clean();  // deactivate output buffering
-        }
-        $smtpDebugOutput = ' SMTP Debug Output: ' . $smtpDebugOutput;
 
 		if( true === $sendOk ) {
 			$res = __("Sender settings OK", 'wp-mailster') . ".\n";
@@ -154,13 +163,15 @@ function conncheck_callback() {
 			$res = __("Errors while sending a test mail to mailing list admin", 'wp-mailster') . ' ';
 			$res .= '(' . $admin_email . ').' . "\n" . __("Connection NOT ok. Check your settings!", 'wp-mailster') ."\n\n";
 			$res .= __("Errors", 'wp-mailster') . ":\n".$exceptionErrorMsg;
-            $res .= $smtpDebugOutput;
 		}		
 	}
-	
-	$resultArray['checkresult'] = $res;				
-	$jsonStr  = $mstUtils->jsonEncode($resultArray);
-	echo "[" . $jsonStr . "]";	
+
+    //MstFactory::getLogger()->debug('conncheck res: '.$res);
+	$resultObj->checkresult = $res;
+    //MstFactory::getLogger()->debug('conncheck obj: '.print_r($resultObj, true));
+    $json = json_encode($resultObj);
+    //MstFactory::getLogger()->debug('conncheck json: '.$json);
+    echo $json;
 	wp_die(); // this is required to terminate immediately and return a proper response
 }
 
@@ -198,8 +209,7 @@ function getInboxStatus_callback() {
 	$resultArray['res'] = $res;
 	$resultArray['mailboxStatus'] = $mailboxStatus;
 	$resultArray['mailboxStatusText'] = $mailboxStatusText;
-	$jsonStr  = $mstUtils->jsonEncode($resultArray);
-	echo "[" . $jsonStr . "]";
+	echo json_encode($resultArray);
 	wp_die(); 
 }
 
@@ -230,9 +240,8 @@ function removeFirstMailFromMailbox_callback(){
 		
 	$res = ($res ? 'true' : 'false');
 	
-	$resultArray['res'] = $res;			
-	$jsonStr  = $mstUtils->jsonEncode($resultArray);
-	echo "[" . $jsonStr . "]";	
+	$resultArray['res'] = $res;
+    echo json_encode($resultArray);
 	wp_die();
 }
 
@@ -263,9 +272,8 @@ function removeAllMailsFromMailbox_callback(){
 		
 	$res = ($res ? 'true' : 'false');
 	
-	$resultArray['res'] = $res;			
-	$jsonStr  = $mstUtils->jsonEncode($resultArray);
-	echo "[" . $jsonStr . "]";	
+	$resultArray['res'] = $res;
+	echo json_encode($resultArray);
 	wp_die();
 }
 
@@ -284,9 +292,8 @@ function removeAllMailsInSendQueue_callback(){
 		
 	$res = ($res ? 'true' : 'false');
 	
-	$resultArray['res'] = $res;			
-	$jsonStr  = $mstUtils->jsonEncode($resultArray);
-	echo "[" . $jsonStr . "]";	
+	$resultArray['res'] = $res;
+    echo json_encode($resultArray);
 	wp_die();
 }
 
@@ -304,8 +311,7 @@ function unlockMailingList_callback(){
 	$res = $listUtils->unlockMailingList($listId);
 	$res = ($res ? 'true' : 'false');
 	
-	$resultArray['res'] = $res;			
-	$jsonStr  = $mstUtils->jsonEncode($resultArray);
-	echo "[" . $jsonStr . "]";	
+	$resultArray['res'] = $res;
+    echo json_encode($resultArray);
 	wp_die();
 }

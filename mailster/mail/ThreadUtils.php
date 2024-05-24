@@ -581,8 +581,8 @@ class MstThreadUtils
 		$log->debug('Removing mailster message references...');
 		$foundMailsterThreadReference = false;
         $mstRef = null;
-		
-		if(strlen($references) > 0){
+
+        if(!is_null($references) && (strlen($references) > 0)){
 			$refArr = explode(' ', $references);
 			for($i=0; $i < count($refArr); $i++){
 				$ref = $refArr[$i];
@@ -653,6 +653,8 @@ class MstThreadUtils
                 $finalRefArray[] = $backEntries[$i];
             }
             $newRefStr = trim(implode(' ', $finalRefArray));
+            $log->debug('shortenReferencesIfNeeded before shorting: '.$references);
+            $log->debug('shortenReferencesIfNeeded after shorting: '.$newRefStr);
         }else{
             $log->debug('shortenReferencesIfNeeded: Shorting not needed');
             $newRefStr = $references;

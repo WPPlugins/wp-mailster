@@ -67,6 +67,25 @@ table.wp-list-table.widefat tbody tr td.column-has_attachments
 	padding-right: 10px;
 }
 
+.safari table.wp-list-table.widefat thead tr th.column-id,
+.safari table.wp-list-table.widefat tfoot tr th.column-id,
+.safari table.wp-list-table.widefat tbody tr td.column-id,
+.safari table.wp-list-table.widefat thead tr th.column-fwd_errors,
+.safari table.wp-list-table.widefat tfoot tr th.column-fwd_errors,
+.safari table.wp-list-table.widefat tbody tr td.column-fwd_errors,
+.safari table.wp-list-table.widefat thead tr th.column-fwd_completed,
+.safari table.wp-list-table.widefat tfoot tr th.column-fwd_completed,
+.safari table.wp-list-table.widefat tbody tr td.column-fwd_completed,
+.safari table.wp-list-table.widefat thead tr th.column-has_attachments,
+.safari table.wp-list-table.widefat tfoot tr th.column-has_attachments,
+.safari table.wp-list-table.widefat tbody tr td.column-has_attachments
+{
+	width: 30px;
+	min-width: max-content;
+	white-space: nowrap;
+	padding-right: 10px;
+}
+
 /* start tabs css */
 .ui-widget-content{
     border:0px;

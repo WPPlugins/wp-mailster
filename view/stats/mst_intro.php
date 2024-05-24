@@ -103,7 +103,8 @@ $showSystemDiagnosis = '?page=wpmst_mailster_intro&subpage=diagnosis&nocochk=1';
 				$pluginUtils = MstFactory::getPluginUtils();
 				$dateUtils = MstFactory::getDateUtils();
 				?>
-				<h3><?php _e("Plugin Activity", 'wp-mailster'); ?> <a href="#" id="resetTimer"><?php _e("Reset", 'wp-mailster'); ?></a> </h3>
+				<h3><?php _e("Plugin Activity", 'wp-mailster'); ?> <a href="#" id="resetTimer"><?php _e("Reset", 'wp-mailster'); ?></a><div tabindex="-1" id="progressIndicator1" style="display:inline; margin:5px; padding-right:20px;min-height:30px;width:30px;">&nbsp;</div></h3>
+
 				<ul>
 					<li><?php _e("Next check", 'wp-mailster'); ?> <?php echo $data->nextRetrieveRun; ?> </li>
 					<li><?php _e("Next sending", 'wp-mailster'); ?> <?php echo $data->nextSendRun; ?> </li>

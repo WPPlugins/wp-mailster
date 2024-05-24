@@ -1,8 +1,8 @@
 === WP Mailster ===
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, group communication, mailman alternative, group email
-Tested up to: 6.4
-Stable tag: 1.8.12.0
+Tested up to: 6.5
+Stable tag: 1.8.14.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,14 @@ So to sum up: if you run many lists and have many users that are largely managed
 
 == Changelog ==
 
+= 1.8.14 =
+*Release Date - May 24th, 2024*
+*   [Improvement] Automatically shorten (too) long subjects, current max length: 191 characters
+*   [Bug Fix] Fix email character display/modification issues with Baltic encoding
+*   [Bug Fix] Fix backend email archive view (and other admin list views) for Safari
+*   [Bug Fix] Fix some rare cases where email was not saved to database
+*   [Bug Fix] Fix multiple PHP warnings
+
 = 1.8.12 =
 *Release Date - February 1st, 2024*
 *   [Bug Fix] Fix reCaptcha (v2 is still used)
@@ -184,21 +192,12 @@ So to sum up: if you run many lists and have many users that are largely managed
 *   [Bug Fix] Ability to deal with charset collation differences (between WP users and WP Mailster database tables)
 *   [Bug Fix] Avoid PHP warnings in PHP 8.1
 
-= 1.8.4 =
-*Release Date - January 9th, 2023*
-
-*   [Improvement] Better warn about non-supported special characters in the mailing list password(s)
-*   [Improvement] UI improvements (show attachment indicator in email archive, explain fwd errors/completed indicators)
-*   [Improvement] Add list name in List-Subscribe / List-Unsubscribe headers (subject lines)
-*   [Bug Fix] Fix issue when no iconv functionality is available for charset conversion
-*   [Bug Fix] Fix PHP errors (PHP 8)
-*   [Bug Fix] Saving WP user's lists/groups will not cause incorrect error message
-*   [Bug Fix] Do not show current date/time in send timestamp column when sending was not done
-*   [Bug Fix] Fix some language typos
-
 
 
 == Upgrade Notice ==
+= 1.8.14 =
+Shorten long subjects, fix Baltic encoding issues, fix admin user interface for Safari, fix email saving issues
+
 = 1.8.12 =
 Fix reCaptcha (v2), avoid multiple PHP warnings and deprecation messages
 
@@ -210,7 +209,4 @@ Fix for "Non-static method PEAR::isError() cannot be called statically" issue
 
 = 1.8.9 =
 Subscribe/unsubscribe shortcode fixes, fix 1406 error, fix digests problems
-
-= 1.8.8 =
-Text from Google Docs (or other formatted HTML) in email body does not produce issues, fix subscriber module problem with PHP 8.1/8.2, three other fixes
 

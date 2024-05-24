@@ -1,12 +1,29 @@
 <?php
-	if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
-		die( 'These are not the droids you are looking for.' );
-	}
-if ( ! class_exists( 'WP_List_Table' ) ) {
-	require_once( ABSPATH . 'wp-admin/includes/class-wp-list-table.php' );
+/**
+ * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
+ * @license GNU/GPL, see license.txt
+ * WP Mailster is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License 2
+ * as published by the Free Software Foundation.
+ *
+ * WP Mailster is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with WP Mailster; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA
+ * or see http://www.gnu.org/licenses/.
+ */
+
+if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
+    die( 'These are not the droids you are looking for.' );
 }
 
-class Mst_archived extends WP_List_Table {
+require_once(__DIR__ . '/mst_wp_list_table.php');
+
+class Mst_archived extends Mst_WP_List_Table {
 
 	/** Class constructor */
 	public function __construct() {
@@ -287,10 +304,10 @@ class Mst_archived extends WP_List_Table {
     }
 
     function column_has_attachments($item){
-        $attachImg = '';
+        $attachImg = '&nbsp;';
         if(intval($item['has_attachments']) > 0){
             $mstImgPath =  plugins_url( '/asset/images/', dirname(__FILE__) );
-            $attachImg = '<img src="' . $mstImgPath . '16-attachment.png" title="' .__( 'Has attachments', 'wp-mailster' ) .'" class="mailster_has_attach" /><span class="mailster_has_attach">&nbsp;</span>';
+            $attachImg = '<span class="mailster_has_attach" title="' .__( 'Has attachments', 'wp-mailster' ) .'">📎</span>';
         }
         return $attachImg;
     }
@@ -304,7 +321,7 @@ class Mst_archived extends WP_List_Table {
 		$columns = array(
 			'cb'      => '<input type="checkbox" />',
             'subject'    => __( 'Subject', 'wp-mailster' ),
-            'has_attachments' => '',
+            'has_attachments' => '📎',
 			'from_name'    => __( 'From Name', 'wp-mailster' ),
 			'from_email'    => __( 'From Email', 'wp-mailster' ),
 			'receive_timestamp'    => __( 'Date', 'wp-mailster' ),

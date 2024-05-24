@@ -1,5 +1,13 @@
 == Changelog ==
 
+= 1.8.14 =
+*Release Date - May 24th, 2024*
+*   [Improvement] Automatically shorten (too) long subjects, current max length: 191 characters
+*   [Bug Fix] Fix email character display/modification issues with Baltic encoding
+*   [Bug Fix] Fix backend email archive view (and other admin list views) for Safari
+*   [Bug Fix] Fix some rare cases where email was not saved to database
+*   [Bug Fix] Fix multiple PHP warnings
+
 = 1.8.12 =
 *Release Date - February 1st, 2024*
 *   [Bug Fix] Fix reCaptcha (v2 is still used)

@@ -110,8 +110,8 @@ class MstMailQueue
             }
 			
         } catch (Exception $e) {
-            $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage().', last error: '.$mstDB->last_error . ", query: " . $mstDB->last_query;
             $result = false;
+            $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage().', last error: '.$mstDB->last_error . ", query: " . $mstDB->last_query;
             $log->error('saveAndEnqueueMail() exception: '.$errorMsg);
         }
 		$mailId = $mstDB->insert_id;
@@ -476,7 +476,9 @@ class MstMailQueue
                 $errorMsg = $mstDB->last_error;
             }
         } catch (Exception $e) {
+            $result = false;
             $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $log->error('saveNonQueueMail() exception: '.$errorMsg);
         }
 		$mail->id = $mstDB->insert_id;
 

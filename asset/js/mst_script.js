@@ -85,13 +85,9 @@ jQuery(document).ready(function() {
 			'mtrAjaxData': data2send     // We pass php values differently!
 		};
 	    jQuery.post(ajaxurl, data, function(response) {
-			var resultData = eval(response)[0];
-			if(resultData){
-				jQuery('#getInboxStatusProgressIndicator').removeClass('mtrActivityIndicator');
-				var resultObject = eval(response)[0];
-
-				jQuery('#tool_info_display').html(resultObject.mailboxStatusText);
-
+			jQuery('#getInboxStatusProgressIndicator').removeClass('mtrActivityIndicator');
+			if(response){
+				jQuery('#tool_info_display').html(response.mailboxStatusText);
 			}else{
 				alert("Could not complete ajax request");
 			}
@@ -108,12 +104,12 @@ jQuery(document).ready(function() {
 			'mtrAjaxData': data2send     // We pass php values differently!
 		};
 	    jQuery.post(ajaxurl, data, function(response) {
-		    var resultData = eval(response)[0];
-			if(resultData){
-				var resultObject = eval(response)[0];
-				if(resultObject.res == 'true'){
-					jQuery('#removeFirstMailLinkProgressIndicator').removeClass('mtrActivityIndicator');	
-					alert('Deleted first email in inbox' );	
+			jQuery('#removeFirstMailLinkProgressIndicator').removeClass('mtrActivityIndicator');
+			if(response){
+				if(response.res == 'true'){
+					alert('Deleted first email in inbox' );
+				}else{
+					alert('No email deleted');
 				}
 			}else{
 				alert("Could not complete ajax request");
@@ -130,12 +126,13 @@ jQuery(document).ready(function() {
 			'action': 'removeAllMailsFromMailbox',
 			'mtrAjaxData': data2send     // We pass php values differently!
 		};
-	    jQuery.post(ajaxurl, data, function(resultData){
-			if(resultData){
-				var resultObject = eval(resultData)[0];
-				if(resultObject.res == 'true'){
-					jQuery('#removeAllMailsLinkProgressIndicator').removeClass('mtrActivityIndicator');	
+	    jQuery.post(ajaxurl, data, function(response){
+			jQuery('#removeAllMailsLinkProgressIndicator').removeClass('mtrActivityIndicator');
+			if(response){
+				if(response.res == 'true'){
 					alert('Deleted all emails in inbox');	
+				}else{
+					alert('No emails deleted');
 				}
 			}else{
 				alert("Could not complete ajax request");
@@ -151,12 +148,13 @@ jQuery(document).ready(function() {
 			'action': 'removeAllMailsInSendQueue',
 			'mtrAjaxData': data2send     // We pass php values differently!
 		};
-	    jQuery.post(ajaxurl, data, function(resultData){
-			if(resultData){
-				var resultObject = eval(resultData)[0];
-				if(resultObject.res == 'true'){
-					jQuery('#removeAllMailsInSendQueueProgressIndicator').removeClass('mtrActivityIndicator');	
+	    jQuery.post(ajaxurl, data, function(response){
+			jQuery('#removeAllMailsInSendQueueProgressIndicator').removeClass('mtrActivityIndicator');
+			if(response){
+				if(response.res == 'true'){
 					alert('Removed all emails in the send queue');	
+				}else{
+					alert('No emails removed from send queue');
 				}
 			}else{
 				alert("Could not complete ajax request");
@@ -172,14 +170,13 @@ jQuery(document).ready(function() {
 			'action': 'unlockMailingList',
 			'mtrAjaxData': data2send     // We pass php values differently!
 		};
-	    jQuery.post(ajaxurl, data, function(resultData){
-	    	console.log('res');
-	    	console.log(resultData);
-	    	if(resultData){
-		        var resultObject = eval(resultData)[0];
-				if(resultObject.res == 'true'){
-	       			jQuery('#unlockMailingListProgressIndicator').removeClass('mtrActivityIndicator');	
+	    jQuery.post(ajaxurl, data, function(response){
+			jQuery('#unlockMailingListProgressIndicator').removeClass('mtrActivityIndicator');
+	    	if(response){
+				if(response.res == 'true'){
 					alert('Unlocked mailing list');
+				}else{
+					alert('Mailing list NOT unlocked');
 				}
 	        } else {
 	         	alert("Could not complete ajax request");
@@ -229,7 +226,8 @@ jQuery(document).ready(function() {
 		};
 		// We can also pass the url value separately from ajaxurl for front end AJAX implementations
 		jQuery.post(ajaxurl, data, function(response) {
-			var resultObject = eval(response)[0];
+			console.log(response);
+			var resultObject = JSON.parse(response);
 			jQuery('#progressIndicator1').removeClass('mtrActivityIndicator');
 	    	alert(resultObject.checkresult);
 		});
@@ -255,7 +253,8 @@ jQuery(document).ready(function() {
 		jQuery('#progressIndicator2').addClass('mtrActivityIndicator');
 		// We can also pass the url value separately from ajaxurl for front end AJAX implementations
 		jQuery.post(ajaxurl, data, function(response) {
-			var resultObject = eval(response)[0];
+			console.log(response);
+			var resultObject = JSON.parse(response);
 			jQuery('#progressIndicator2').removeClass('mtrActivityIndicator');
 			alert(resultObject.checkresult);
 		});
@@ -399,11 +398,10 @@ jQuery(document).ready(function() {
 			'mtrAjaxData': data2send
 		};
 		// We can also pass the url value separately from ajaxurl for front end AJAX implementations
-		jQuery.post(ajaxurl, data, function(resultData){ 
-			if(resultData){
-				var resultObject = eval(resultData)[0];
-				jQuery('#progressIndicator1').removeClass('mtrActivityIndicator');
-				jQuery('#timeResetContainer').text(resultObject.checkresult);
+		jQuery.post(ajaxurl, data, function(response){
+			jQuery('#progressIndicator1').removeClass('mtrActivityIndicator');
+			if(response){
+				jQuery('#timeResetContainer').text(response.checkresult);
 				location.reload();
 			}else{ 
 				alert('Could not complete ajax request');

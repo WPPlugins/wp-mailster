@@ -193,22 +193,28 @@ class MstConverterUtils{
                 if($charset !== "UTF-8"){
                     if($charset === "ISO-8859-2"){ // German, Bosnian, Croatian, Polish, Czech, ...
                         $log->debug('encodeText: Convert ISO-8859-2 to UTF-8...');
-                        $text = self::iconv_Wrapper("ISO-8859-2", "UTF-8//TRANSLIT", $text);
+                        $text = self::iconv_Wrapper($charset, "UTF-8//TRANSLIT", $text);
                     }elseif($charset === "ISO-8859-7"){ // Greek
                         $log->debug('encodeText: Convert ISO-8859-7 to UTF-8...');
-                        $text = self::iconv_Wrapper("ISO-8859-7", "UTF-8//TRANSLIT", $text);
+                        $text = self::iconv_Wrapper($charset, "UTF-8//TRANSLIT", $text);
                     }elseif($charset === "ISO-2022-JP"){ // Japanese
                         $log->debug('encodeText: Convert ISO-2022-JP to UTF-8...');
-                        $text = self::iconv_Wrapper("ISO-2022-JP", "UTF-8//TRANSLIT", $text);
+                        $text = self::iconv_Wrapper($charset, "UTF-8//TRANSLIT", $text);
                     }elseif($charset === "ISO-8859-13"){ // Baltic
                         $log->debug('encodeText: Convert ISO-8859-13 to UTF-8...');
-                        $text = self::iconv_Wrapper("ISO-8859-13", "UTF-8//TRANSLIT", $text);
-                    }elseif($charset === "WINDOWS-1252"){ // Windows
+                        $text = self::iconv_Wrapper($charset, "UTF-8//TRANSLIT", $text);
+                    }elseif($charset === "WINDOWS-1251"){ // Windows 1251 (Russian, Ukrainian, Bulgarian)
+                        $log->debug('encodeText: Convert WINDOWS-1251 to UTF-8...');
+                        $text = self::iconv_Wrapper($charset, "UTF-8//TRANSLIT", $text);
+                    }elseif($charset === "WINDOWS-1252"){ // Windows 1252 (Western European)
                         $log->debug('encodeText: Convert WINDOWS-1252 to UTF-8...');
-                        $text = self::iconv_Wrapper("WINDOWS-1252", "UTF-8//TRANSLIT", $text);
+                        $text = self::iconv_Wrapper($charset, "UTF-8//TRANSLIT", $text);
+                    }elseif($charset === "WINDOWS-1257"){ // Windows 1257 (Baltic)
+                        $log->debug('encodeText: Convert WINDOWS-1257 to UTF-8...');
+                        $text = self::iconv_Wrapper($charset, "UTF-8//TRANSLIT", $text);
                     }elseif($charset === "US-ASCII"){ // US-ASCII does not really need a conversion since it is a direct UTF-8 subset, but do it for the laughs
                         $log->debug('encodeText: Convert US-ASCII to UTF-8...');
-                        $text = self::iconv_Wrapper("US-ASCII", "UTF-8//TRANSLIT", $text);
+                        $text = self::iconv_Wrapper($charset, "UTF-8//TRANSLIT", $text);
                     }else{
                         $log->debug('encodeText: Encoding with decode_qprint');
                         $text = MstConverterUtils::decode_qprint($text);

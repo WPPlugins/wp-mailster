@@ -102,7 +102,8 @@ class MstFileUtils
 	}
 	
 	public static function getFileSizeOfFile($filePath){
-		return self::getFileSizeStringForSizeInBytes(filesize($filePath));
+        $fileSize = file_exists($filePath) ? filesize($filePath) : 0;
+        return self::getFileSizeStringForSizeInBytes($fileSize);
 	}
 	
 }

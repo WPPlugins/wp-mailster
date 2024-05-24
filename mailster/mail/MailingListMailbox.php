@@ -392,21 +392,22 @@ class MstMailingListMailbox
 			$mailSizeInKBytes = floor($mail->size_in_bytes/1024); // bytes to kBytes
 			if($mailSizeInKBytes >= 1024){ // larger than 1 MB
 				$mailSizeInMegaBytes = floor($mailSizeInKBytes/1024);
-				$log->debug('Mail "'.$mail->subject.'" has a size of '.$mailSizeInMegaBytes.' MB!');
+                $logMsg = 'Mail (list ID: ' . $this->mList->id . ') "'.$mail->subject.'" has a size of '.$mailSizeInMegaBytes.' MB!';
+				$log->debug($logMsg);
 				if($mailSizeInMegaBytes >= 3){ // larger than 3 MB
-					$log->info('Mail "'.$mail->subject.'" has a size of '.$mailSizeInMegaBytes.' MB!');
+					$log->info($logMsg);
 				}
 				if($mailSizeInMegaBytes >= 10){ // larger than 10 MB
-					$log->warning('Mail "'.$mail->subject.'" has a size of '.$mailSizeInMegaBytes.' MB!');
+					$log->warning($logMsg);
 				}
                 if($mailSizeInMegaBytes >= 20){ // larger than 20 MB
-                    $log->error('Mail "'.$mail->subject.'" has a size of '.$mailSizeInMegaBytes.' MB!');
+                    $log->error($logMsg);
                 }
 			}else{
-				$log->debug('Mail "'.$mail->subject.'" is small with a size of '.$mailSizeInKBytes.' kBytes');
+				$log->debug('Mail (list ID: ' . $this->mList->id . ') "'.$mail->subject.'" is small with a size of '.$mailSizeInKBytes.' kBytes');
 			}
 		}else{
-			$log->debug('No size info for mail "'.$mail->subject.'"');
+			$log->debug('No size info for mail "'.$mail->subject.'" (list ID: ' . $this->mList->id . ')');
 		}
 		
 		$content = $this->getBodyAndAttachmentsOfMail($nr, $mail);
@@ -488,12 +489,17 @@ class MstMailingListMailbox
             $log->info('Mail "'.$mail->subject.'" of list '.$this->mList->name . ' (id: ' . $this->mList->id . ') needs to be put into moderation');
         }
 
-		$mail->sender_dmarc_relevant = $mailUtils->isSentFromDMARC_PolicyRejectProvider($mail->from_email);
+		$mail->sender_dmarc_relevant = 0;
+        if($mailUtils->isSentFromDMARC_PolicyRejectProvider($mail->from_email)){
+            $mail->sender_dmarc_relevant = 1;
+        }
 		
 		// try to remove all mail modifications that were applied previously
 		// -> only when this is an answer to a mail that was processed with Mailster 			
 		$mail 	= $mailUtils->undoSubjectModifications($mail, $this->mList);			  
 		$mail 	= $mailUtils->undoMailBodyModifications($mail, $this->mList);
+
+        $mail->subject = $mailUtils->shortenSubjectIfNeeded($mail->subject);
 
 		$mail->references_to_orig = $mail->references_to; // backup references
 		// Clean up empty or incomplete references

@@ -142,7 +142,7 @@ class MstMailSender
 		$sendEvents->sendingRunStarted($mail->id, $mailster_trigger_source, $sessionId);
 		// #################################
 		
-		$maxSendAttempts 	= $mList->max_send_attempts > 0 ? $mList->max_send_attempts : 3;
+		$maxSendAttempts 	= $mList->max_send_attempts > 0 ? $mList->max_send_attempts : 5;
 		$nrBCC 				= $mList->bcc_count > 0 ? $mList->bcc_count : 10;
 
 		$nrRecipients = 1;
@@ -294,6 +294,9 @@ class MstMailSender
 						$sendError = true;
 					}else{
 						$log->debug('Sending of mail ' . $mail->id . ' ok', MstConsts::LOGENTRY_MAIL_SEND);
+                        if(method_exists($mail2send, 'getLastMessageID')){
+                            $log->debug('lastMessageID: '. $mail2send->getLastMessageID());
+                        }
 						// ####### SAVE SEND EVENT  ########
 						$sendEvents = MstFactory::getSendEvents();
 						$sendEvents->mailSendOk($mail->id);
@@ -710,18 +713,19 @@ class MstMailSender
 					$mailSizeInKBytes = floor($fileSize/1024); // bytes to kBytes
 					if($mailSizeInKBytes >= 1024){ // larger than 1 MB
 						$mailSizeInMegaBytes = floor($mailSizeInKBytes/1024);
-						$log->debug('Mail "'.$mail->subject.'" attachment '.$newFilename.' has a size of '.$mailSizeInMegaBytes.' MB!', MstConsts::LOGENTRY_MAIL_SEND);
+                        $logMsg = 'Mail (list ID: ' . $mail->list_id . ') "'.$mail->subject.'" attachment '.$newFilename.' has a size of '.$mailSizeInMegaBytes.' MB!';
+						$log->debug($logMsg, MstConsts::LOGENTRY_MAIL_SEND);
 						if($mailSizeInMegaBytes >= 3){ // larger than 3 MB
-							$log->info('Mail " attachment '.$newFilename.' has a size of '.$mailSizeInMegaBytes.' MB!', MstConsts::LOGENTRY_MAIL_SEND);
+							$log->info($logMsg, MstConsts::LOGENTRY_MAIL_SEND);
 						}
 						if($mailSizeInMegaBytes >= 10){ // larger than 10 MB
-							$log->warning('Mail "'.$mail->subject.' attachment '.$newFilename.' has a size of '.$mailSizeInMegaBytes.' MB!', MstConsts::LOGENTRY_MAIL_SEND);
+							$log->warning($logMsg, MstConsts::LOGENTRY_MAIL_SEND);
 						}
 						if($mailSizeInMegaBytes >= 20){ // larger than 20 MB
-							$log->error('Mail "'.$mail->subject.' attachment '.$newFilename.' has a size of '.$mailSizeInMegaBytes.' MB!', MstConsts::LOGENTRY_MAIL_SEND);
+							$log->error($logMsg, MstConsts::LOGENTRY_MAIL_SEND);
 						}
 					}else{
-						$log->debug('Mail "'.$mail->subject.' attachment '.$newFilename.' is small with a size of '.$mailSizeInKBytes.' kBytes', MstConsts::LOGENTRY_MAIL_SEND);
+						$log->debug('Mail (list ID: ' . $mail->list_id . ') "'.$mail->subject.'" attachment '.$newFilename.' is small with a size of '.$mailSizeInKBytes.' kBytes', MstConsts::LOGENTRY_MAIL_SEND);
 					}
 				}
 			}else{

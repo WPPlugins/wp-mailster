@@ -40,19 +40,19 @@ if( $lid ) { ?>
 				<a id="removeAllMailsInSendQueue" href="#"><?php _e("Remove all emails in the send queue", 'wp-mailster'); ?></a>
 			</td>
 		</tr>
-		<?php 
+		<?php
+        $hideUnlock = 'display:none;';
 		$listUtils = MstFactory::getMailingListUtils();
 		if( ($lid > 0) && ($listUtils->isListLocked($lid)) ){
+            $hideUnlock = '';
+        }
 		?>
-		<tr>
+		<tr style="<?php echo $hideUnlock; ?>">
 			<td width="10px"><div tabindex="-1" id="unlockMailingListProgressIndicator" style="display:inline; margin:5px; padding-right:20px;min-height:30px;width:30px;">&nbsp;</div></td>
 			<td>
 				<a id="unlockMailingList" href="#"><?php _e( 'Unlock mailing list', 'wp-mailster' ); ?></a>
 			</td>
 		</tr>
-		<?php 
-		}
-		?>
 		<tr>
 			<td colspan="2">
 				<pre id="tool_info_display"></pre>
