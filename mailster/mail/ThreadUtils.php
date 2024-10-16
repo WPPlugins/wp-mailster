@@ -124,7 +124,7 @@ class MstThreadUtils
         		array( "%d" )
         	);
         } catch (Exception $e) {
-            $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('Updating of references failed, ' . $errorMsg);
             return false;
         }
@@ -152,7 +152,7 @@ class MstThreadUtils
         		array( "%d" )
         	);
         } catch (Exception $e) {
-            $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
         }
 		if( false === $result ) {
 			$log->error('updateMailWithThreadId Step #1 - Updating of Thread ID failed, ' . $errorMsg . ' ' .$wpdb->last_error );
@@ -170,7 +170,7 @@ class MstThreadUtils
         		array( "%d" )
         	);
         } catch (Exception $e) {
-            $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
         }
 		if( false === $result ) {
 			$log->error('updateMailWithThreadId Step #2 - Updating of Thread ID failed, ' . $errorMsg. ' ' .$wpdb->last_error. ' in query '. $wpdb->last_query );
@@ -188,7 +188,7 @@ class MstThreadUtils
         		array( "%d" )
         	);
         } catch (Exception $e) {
-            $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
         }
 		if( false === $result ){
 			$log->error('updateMailWithThreadId Step #3 - Updating of Thread ID failed, ' . $errorMsg. ' ' .$wpdb->last_error. ' in query '. $wpdb->last_query );
@@ -209,7 +209,7 @@ class MstThreadUtils
             $res = $wpdb->get_results( $query );
         } catch (Exception $e) {
             $error = true;
-            $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('Search for similar subject failed, '.$errorMsg);
             return null;
         }
@@ -272,7 +272,7 @@ class MstThreadUtils
             $res = $wpdb->get_row( $query );
         } catch (Exception $e) {
             $error = true;
-            $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('Search for message id failed, '.$errorMsg);
             return false;
         }
@@ -302,7 +302,7 @@ class MstThreadUtils
             $res = $wpdb->get_row( $query );
         } catch (Exception $e) {
             $error = true;
-            $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('Search for same in-reply-to failed, '.$errorMsg);
             return false;
         }
@@ -335,7 +335,7 @@ class MstThreadUtils
                 $res = $wpdb->get_row( $query );
             } catch (Exception $e) {
                 $error = true;
-                $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                 $log->error('Search for same in-reply-to failed, '.$errorMsg);
                 return false;
             }
@@ -411,7 +411,7 @@ class MstThreadUtils
         try {
             $result = $wpdb->query( $query );
         } catch (Exception $e) {
-            $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
         }
 		$threadId = $wpdb->insert_id; 
 		if($threadId < 1){

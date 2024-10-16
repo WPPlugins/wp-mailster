@@ -151,7 +151,7 @@ function conncheck_callback() {
             $mail2send->addReplyTo($out_email);
             $sendOk = $mail2send->Send();
         } catch (Exception $e) {
-            $exceptionErrorMsg = ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $exceptionErrorMsg = ' Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
         }
 
 		if( true === $sendOk ) {

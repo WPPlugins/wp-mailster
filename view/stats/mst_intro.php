@@ -18,7 +18,7 @@ global $wp_version;
 
 $mstApp = MstFactory::getApplication();
 $systemProblems = $mstApp->detectSystemProblems();
-$showSystemDiagnosis = '?page=wpmst_mailster_intro&subpage=diagnosis&nocochk=1';
+$showSystemDiagnosis = '?page=wpmst_mailster_intro&subpage=diagnosis';
 ?>
 
 <?php

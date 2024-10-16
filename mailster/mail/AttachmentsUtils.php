@@ -184,7 +184,7 @@ class MstAttachmentsUtils
 			try {
 				$result = $wpdb->query( $query ); // update cache version/state
 			} catch (Exception $e) {
-				$errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+				$errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                 $log->error('Inserting of attachment failed, error: ' . $errorMsg);
                 $log->error('Query was: ' . $query);
 			}
@@ -273,7 +273,7 @@ class MstAttachmentsUtils
 					try {
 						$result = $wpdb->query( $query );
 					} catch (Exception $e) {
-						$errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+						$errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
 						$log->error('deleteAttachmentsOfMail Failed to delete attachment DB entry of attachment ID: '.$attach->id.', error: ' . $errorMsg);
 						return false;
 					}

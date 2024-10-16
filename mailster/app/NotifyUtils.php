@@ -51,7 +51,7 @@
 			try {
                 $mail->addReplyTo($replyTo[0], $replyTo[1]);
             } catch (Exception $e) {
-                $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                $exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                 $log->error('getNotifyMailTmpl addReplyTo for '.print_r($replyTo, true).' caused exception: '.$exceptionErrorMsg);
             }
 			$mail->FromName = 'WP Mailster';
@@ -67,7 +67,7 @@
 				try{
 				    $mail->AddAddress($recip->email, $recip->name); // add all recipients of this notify
                 } catch (Exception $e) {
-                    $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                    $exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                     $log->error('getNotifyMailTmpl AddAdress for recipient '.$recip->email.' (name: '.$recip->name.') caused exception: '.$exceptionErrorMsg);
                 }
 			}
@@ -95,7 +95,7 @@
 			try{
 				$mail->addReplyTo($replyTo[0], $replyTo[1]);
             } catch (Exception $e) {
-                $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                $exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                 $log->error('getSenderNotifyMailTmpl addReplyTo for '.print_r($replyTo, true).' caused exception: '.$exceptionErrorMsg);
             }
 			$mail->FromName = 'WP Mailster';
@@ -106,7 +106,7 @@
 			 try{
 			    $mail->AddAddress($senderEmail, $senderName); // add all recipients of this notify
             } catch (Exception $e) {
-                $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                $exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                 $log->error('getSenderNotifyMailTmpl AddAdress for recipient '.$senderEmail.' (name: '.$senderName.') caused exception: '.$exceptionErrorMsg);
             }
 			
@@ -196,7 +196,7 @@
                     	array("%d")
                     	);
                 } catch (Exception $e) {
-                    $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                    $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                     $log->error('Updating of notification failed, errorMsg: ' . $errorMsg.', query was: '.$query);
                     return false;
                 }
@@ -232,7 +232,7 @@
                 try {
                     $wpdb->query( $query );
                 } catch (Exception $e) {
-                    $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                    $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                 }
 				
 				$notifyId = $wpdb->insert_id; 

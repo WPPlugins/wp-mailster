@@ -203,7 +203,7 @@ class MstRecipients
         try {
             $result = $wpdb->get_results( $query );
         } catch (Exception $e) {
-            $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
         }
 		if($wpdb->last_error || $errorMsg){
 			$log->error('Recipients::recipients -> '.$errorMsg);

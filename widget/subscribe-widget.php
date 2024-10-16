@@ -686,4 +686,4 @@ class MstSubscribe_Widget extends WP_Widget {
 
 		return $instance;
 	}
-} // class Prices_Watch
+}

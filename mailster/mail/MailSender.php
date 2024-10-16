@@ -167,6 +167,8 @@ class MstMailSender
 		$sendEvents = MstFactory::getSendEvents();
 		$remainingRecipCount = $mstQueue->getNumberOfQueueEntriesForMail($mail->id);
 		$mailSendErrorCount = $mstQueue->getErrorCountOfMail($mail->id);
+        $log->debug('remainingRecipCount (mail ID '.$mail->id.') before sending: '.$remainingRecipCount);
+        $log->debug('mailSendErrorCount (mail ID '.$mail->id.') before sending: '.$mailSendErrorCount);
 		$sendEvents->mailPrepared($mail->id, $remainingRecipCount, $mailSendErrorCount);
 		// #################################
 				
@@ -222,6 +224,8 @@ class MstMailSender
 					$sendEvents = MstFactory::getSendEvents();
 					$remainingRecipCount = $mstQueue->getNumberOfQueueEntriesForMail($mail->id);
 					$mailSendErrorCount = $mstQueue->getErrorCountOfMail($mail->id);
+                    $log->debug('remainingRecipCount (mail ID '.$mail->id.'): '.$remainingRecipCount);
+                    $log->debug('mailSendErrorCount (mail ID '.$mail->id.'): '.$mailSendErrorCount);
 					$toRecips = array_merge($this->to, $this->to_general);
 					$ccRecips = array_merge($this->cc, $this->cc_general);
 					$bccRecips = array_merge($this->bcc, $this->bcc_general);
@@ -248,8 +252,8 @@ class MstMailSender
                     $exceptionErrorMsg = null;
 					try {
                         $mail2send->Send();
-                    } catch (RuntimeException $e) {
-                        $exceptionErrorMsg = ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                    } catch (Exception $e) {
+                        $exceptionErrorMsg = ' Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                     }
                     if($isDebugMode && $mail2send->Mailer == 'smtp'){
 						$log->debug('*** Stop SMTP debug ***', MstConsts::LOGENTRY_MAIL_SEND);
@@ -338,7 +342,7 @@ class MstMailSender
 				$sendEvents->sendingFinished($mail->id, $mailSendErrorCount);
 				// #################################
 			}else{
-				$log->debug('There are still recipients in the queue, probably locked ones', MstConsts::LOGENTRY_MAIL_SEND);
+				$log->debug('There are still recipients in the queue, probably locked ones. #In queue: '.$recipsInQueue, MstConsts::LOGENTRY_MAIL_SEND);
 			}
 		}		
 		// ####### SAVE SEND EVENT  ########
@@ -616,7 +620,7 @@ class MstMailSender
                 $mail2send->AddAddress(trim($mList->list_mail), trim(str_replace(',', ' ', $mList->name)));
                 $log->debug('BCC addressing: Added List address ' . trim($mList->list_mail) . ' as To recipient...', MstConsts::LOGENTRY_MAIL_SEND);
             } catch (Exception $e) {
-                $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                $exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                 $log->error('prepareMail BCC AddAdress for '.trim($mList->list_mail).' (name: '.trim(str_replace(',', ' ', $mList->name)).') caused exception: '.$exceptionErrorMsg);
             }
 			$recipInfoArr = array("email" => trim($mList->list_mail), "name" =>  trim(str_replace(',', ' ', $mList->name)));
@@ -632,7 +636,7 @@ class MstMailSender
                             $mail2send->AddAddress(trim($origToRecip->email), trim(str_replace(',', ' ', $origToRecip->name)));
                             $log->debug('Orig. Header addressing: Added Original TO recipient ' . trim($origToRecip->email) . ' as To recipient...', MstConsts::LOGENTRY_MAIL_SEND);
                         } catch (Exception $e) {
-                            $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                            $exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                             $log->error('prepareMail AddAdress for orig recipient '.trim($origToRecip->email).' (name: '.trim(str_replace(',', ' ', $origToRecip->name)).') caused exception: '.$exceptionErrorMsg);
                         }
 						$recipInfoArr = array("email" => trim($origToRecip->email), "name" =>  trim(str_replace(',', ' ', $origToRecip->name)));
@@ -666,7 +670,7 @@ class MstMailSender
 				// only in the cases where exact one address should be the reply-to destination
 				$mail2send->addReplyTo($replyTo[0], $replyTo[1]);
 			} catch (Exception $e) {
-				$exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+				$exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
 				$log->error('prepareMail addReplyTo for'.print_r($replyTo, true).' caused exception: '.$exceptionErrorMsg);
 			}
 		}
@@ -745,7 +749,7 @@ class MstMailSender
 				try{
 					$mail2send->AddAttachment($filePath, $newFilename, 'base64', $typeStr . $params);
 				} catch (Exception $e) {
-					$exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+					$exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
 					$log->error('prepareAttachments adding attachment: ' . $newFilename . ', type: ' . $typeStr . ', params: ' . $params . ' (path: ' . $filePath . ') caused exception: '.$exceptionErrorMsg);
 				}
 			}elseif($attach->disposition == MstConsts::DISPOSITION_TYPE_INLINE){
@@ -772,7 +776,7 @@ class MstMailSender
 				try {
                     $mail2send->AddEmbeddedImage($filePath, $contentId, $inlineFilename, 'base64', $typeStr . $params, $disposition);
 				} catch (Exception $e) {
-					$exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+					$exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
 					$log->error('prepareAttachments AddEmbeddedImage content id: ' . $contentId  . ', type: ' . $typeStr . ' (' . $filePath . ') caused exception: '.$exceptionErrorMsg);
 				}
 			}
@@ -817,7 +821,7 @@ class MstMailSender
                         $recipientMail->AddAddress($recipient->email, $recipient->name);
                         $this->to[] = $recipInfoArr;
                     } catch (Exception $e) {
-                        $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                        $exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                         $log->error('prepareMail4Recipients AddAddress for recipient '.$recipient->email.' (name: '.$recipient->name.') caused exception: '.$exceptionErrorMsg);
                     }
 				}elseif($mList->addressing_mode == MstConsts::ADDRESSING_MODE_BCC){
@@ -826,7 +830,7 @@ class MstMailSender
                         $recipientMail->AddBCC($recipient->email, $recipient->name);
                         $this->bcc[] = $recipInfoArr;
                     } catch (Exception $e) {
-                        $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                        $exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                         $log->error('prepareMail4Recipients AddBCC for recipient '.$recipient->email.' (name: '.$recipient->name.') caused exception: '.$exceptionErrorMsg);
                     }
 				}
@@ -850,16 +854,21 @@ class MstMailSender
 	
 	function processSendResults($error, $mail, $recipients, $maxSendAttempts){
 		$log = MstFactory::getLogger();
-		$log->debug('MailSender->processSendResults');
-		$mstQueue = MstFactory::getMailQueue();
-		$recipCount = count($recipients);
+        $log->debug('MailSender->processSendResults');
+        $mstQueue = MstFactory::getMailQueue();
+        $recipCount = count($recipients);
+        if($error){ // send errors?
+            $log->debug('MailSender->processSendResults -> incrementError for '.$recipCount.' recipients');
+        }else{
+            $log->debug('MailSender->processSendResults -> removeMailFromQueue for '.$recipCount.' recipients');
+        }
 		for($i=0; $i < $recipCount; $i++){
 			$recipient = &$recipients[$i];
-			if($error == false) { // send errors?
-				$mstQueue->removeMailFromQueue($mail->id, $recipient->email);
-			}else{	
-				$mstQueue->incrementError($mail->id, $recipient->email, $maxSendAttempts);											
-			}	
+			if($error){ // send errors?
+                $mstQueue->incrementError($mail->id, $recipient->email, $maxSendAttempts);
+			}else{
+                $mstQueue->removeMailFromQueue($mail->id, $recipient->email);
+			}
 		}	
 	}
 	
@@ -902,7 +911,7 @@ class MstMailSender
                 };
             }
         } catch (Exception $e) {
-            $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('getListMailTmpl caused exception: '.$exceptionErrorMsg);
             $log->error('getListMailTmpl used as From: '.$mList->list_mail);
             if($mList->use_cms_mailer != '1') {
@@ -926,16 +935,16 @@ class MstMailSender
 		try {
 			$mail2send->addReplyTo(trim($mList->list_mail), trim(str_replace(',', ' ', $mList->name)));
 			$mail2send->AddAddress(trim($mList->admin_mail), trim(str_replace(',', ' ', $mList->name)) . ' Admin');
-		} catch (RuntimeException $e) {
-            $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+		} catch (Exception $e) {
+            $exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('MailSender::sendMail2ListAdmin error during preparation: '.$exceptionErrorMsg);
         }
 		$mail2send->setSubject($subject);
 		$mail2send->setBody($body);							
 		try {
             $mail2send->Send();
-        } catch (RuntimeException $e) {
-            $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+        } catch (Exception $e) {
+            $exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('MailSender::sendMail2ListAdmin error during sending: '.$exceptionErrorMsg);
             $log->error('Email was: '.print_r($mail2send, true));
         }

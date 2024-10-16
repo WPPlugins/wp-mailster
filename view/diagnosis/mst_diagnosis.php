@@ -322,20 +322,4 @@
 			</td>
 			<td>&nbsp;</td>
 		</tr>
-        <?php
-         $noConnCheck = intval(array_key_exists('nocochk', $_GET) ? $_GET['nocochk'] : 0);
-        if($noConnCheck !== 1){ ?>
-		<tr>
-			<td width="150px" style="text-align:right;"><?php _e( 'Connection Check', 'wp-mailster' ); ?>:</td>
-			<td width="450px">
-				<pre><?php
-						require_once('mst_inbox_test.php');
-					?>
-				</pre>
-			</td>
-			<td>&nbsp;</td>
-		</tr>
-        <?php
-        }
-        ?>
 	</table>

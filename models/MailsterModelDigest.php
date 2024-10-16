@@ -396,7 +396,7 @@ require_once plugin_dir_path( __FILE__ )."../models/MailsterModel.php";
                     try {
                         $result = $wpdb->get_results( $query );
                     } catch (Exception $e) {
-                        $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                        $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                         $this->setError($errorMsg, 'delete');
                     }
 					if(!$result) {
@@ -409,7 +409,7 @@ require_once plugin_dir_path( __FILE__ )."../models/MailsterModel.php";
                     try {
                         $result = $wpdb->get_results( $query );
                     } catch (Exception $e) {
-                        $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                        $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                         $this->setError($errorMsg, 'delete');
                     }
 					if(!$result) {

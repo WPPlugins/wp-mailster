@@ -383,7 +383,7 @@ class MailsterModelMails extends MailsterModel
         try {
             $result = $wpdb->query( $query );
         } catch (Exception $e) {
-            $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
         }
         $deleteOldAttachments = true;
         if(false === $result) {
@@ -399,7 +399,7 @@ class MailsterModelMails extends MailsterModel
         try {
             $result = $this->$wpdb->query( $query );
         } catch (Exception $e) {
-            $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
         }
         $deleteOldMails = true;
         if(false === $result) {
@@ -417,7 +417,7 @@ class MailsterModelMails extends MailsterModel
             try {
                 $result = $wpdb->query( $query );
             } catch (Exception $e) {
-                $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             }
             if(false === $result) {
                 $log->error('moveEmailsToOfflineArchive: Error deleting old attachments: '.$errorMsg);
@@ -429,7 +429,7 @@ class MailsterModelMails extends MailsterModel
             try {
                 $result = $wpdb->query( $query );
             } catch (Exception $e) {
-                $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             }
             if(false === $result) {
                 $log->error('moveEmailsToOfflineArchive: Error deleting old emails: '.$errorMsg);
@@ -472,7 +472,7 @@ class MailsterModelMails extends MailsterModel
             try {
                 $result = $wpdb->query( $query );
             } catch (Exception $e) {
-                $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                 $this->setError($errorMsg, 'delete');
             }
 			if(false === $result) {

@@ -14,15 +14,27 @@ if($requestId){
 $transientId = 'mst_frontend_unsub_confirm'.'_'.$requestId;
 $unsubInfo = get_transient($transientId);
 
+if(class_exists('MstFactory')){
+    $log = MstFactory::getLogger();
+}else{
+    $log = null;
+}
 if($unsubscribeFormNeeded){
     showUnsubscribeDialog($requestId, $unsubInfo);
 }elseif($notSubscribed) {
-    $log = MstFactory::getLogger();
-    $log->debug('Unsubscribing failed, hash was not correct');
+    if($log){
+        $log->warning('Unsubscribing failed, hash was not correct, display Email address is not subscribed. Request was: '.print_r($_REQUEST, true));
+    }
     fail(__('Email address is not subscribed', 'wp-mailster'));
 }elseif($unsubscribeFailed){
+    if($log){
+        $log->warning('Unsubscription failed. Request was: '.print_r($_REQUEST, true));
+    }
     fail(__('Unsubscription failed', 'wp-mailster'));
 }elseif($unsubscribeCompletedOk){
+    if($log){
+        $log->debug('Unsubscription completed / successful');
+    }
     success();
 }
 

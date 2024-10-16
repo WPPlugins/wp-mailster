@@ -1,5 +1,12 @@
 == Changelog ==
 
+= 1.8.15 =
+*Release Date - October 16th, 2024*
+*   [Improvement] Improve error handling and logging
+*   [Improvement] Add selected logging about queue status and actions
+*   [Improvement] WordPress 6.6 compatibility (marker)
+*   [Bug Fix] Remove no longer relevant code
+
 = 1.8.14 =
 *Release Date - May 24th, 2024*
 *   [Improvement] Automatically shorten (too) long subjects, current max length: 191 characters

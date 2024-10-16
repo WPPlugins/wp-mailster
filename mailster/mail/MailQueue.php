@@ -160,7 +160,7 @@ class MstMailQueue
                 $log->error('Resetting of mail status failed');
             }
         } catch (Exception $e) {
-            $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('Resetting of mail status failed, exception: '.$e->getMessage());
         }
 	}
@@ -384,7 +384,7 @@ class MstMailQueue
         try {
         	$result = $wpdb->query( $query );
         } catch (Exception $e) {
-            $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('enqueueDigestMail exception: '.$errorMsg);
         }
 		$newId = $wpdb->insert_id;
@@ -477,7 +477,7 @@ class MstMailQueue
             }
         } catch (Exception $e) {
             $result = false;
-            $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('saveNonQueueMail() exception: '.$errorMsg);
         }
 		$mail->id = $mstDB->insert_id;
@@ -530,18 +530,18 @@ class MstMailQueue
 	
 	public static function removeAllRecipientsOfMailFromQueue($mailId){
 		$log = MstFactory::getLogger();
-		$log->debug('removeAllRecipientsOfMailFromQueue: removing all queue entries of mail with id ' . $mailId);
 		global $wpdb;		
 		$query = 'DELETE FROM  ' . $wpdb->prefix . 'mailster_queued_mails'
 				. ' WHERE mail_id = \'' . $mailId . '\'';
-		$result	 = $wpdb->query($query);		
+        $res	= $wpdb->query($query);
+        $log->debug('removeAllRecipientsOfMailFromQueue: removing all queue entries of mail with id ' . $mailId.' -> '.$res);
+        return $res;
 	}
 	
 	public static function removeMailFromQueue($mailId, $email){
 		$log = MstFactory::getLogger();
-		$log->debug('removeMailFromQueue: removing mail with id ' . $mailId . ' and recipient: ' . $email);
-		global $wpdb;	
-		return $wpdb->delete(
+		global $wpdb;
+        $res = $wpdb->delete(
 			$wpdb->prefix . 'mailster_queued_mails',
 			array( 
 				'mail_id' => $mailId,
@@ -549,6 +549,8 @@ class MstMailQueue
 			),
 			array( '%d', "%s" )
 		);
+        $log->debug('removeMailFromQueue: removing mail id ' . $mailId . ' / email: ' . $email.' -> '.$res);
+        return $res;
 	}
 
     public static function clearQueue(){
@@ -594,7 +596,7 @@ class MstMailQueue
             $log->debug('removeDigestMailsFromQueue: affected rows when removing queue mails of digest with id ' . $digest->id . ' : '.$affRows.' rows');
         } catch (Exception $e) {
             $log->error('removeDigestMailsFromQueue: query: '.$query);
-            $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('removeDigestMailsFromQueue error: '.$errorMsg);
             return false;
         }
@@ -803,19 +805,18 @@ class MstMailQueue
 		$query = ' SELECT m.*'
 				. ' FROM ' . $wpdb->prefix . 'mailster_mails m'
 				. ' WHERE m.list_id in ('
-					. ' SELECT id'
-					. ' FROM ' . $wpdb->prefix . 'mailster_lists' 
-					. ' WHERE active =\'1\' )'
+					. ' SELECT iml.id'
+					. ' FROM ' . $wpdb->prefix . 'mailster_lists iml'
+					. ' WHERE iml.active =\'1\' )'
 				. ' AND m.fwd_completed =\'0\''				
-				. ' AND bounced_mail = \'0\''
-				. ' AND blocked_mail = \'0\''
-            	. ' AND moderation_status >= \'0\''
+				. ' AND m.bounced_mail = \'0\''
+				. ' AND m.blocked_mail = \'0\''
+            	. ' AND m.moderation_status >= \'0\''
 				. ' AND m.fwd_errors < (' 
-					. ' SELECT max_send_attempts'
+					. ' SELECT l.max_send_attempts'
 					. ' FROM ' . $wpdb->prefix . 'mailster_lists l' 
 					. ' WHERE m.list_id = l.id LIMIT 1)'
 				. ' ORDER BY m.receive_timestamp';
-		
 		$mails = $wpdb->get_results( $query );
 		return $mails;	
 	}
@@ -826,15 +827,14 @@ class MstMailQueue
 				. ' FROM ' . $wpdb->prefix . 'mailster_mails m'
 				. ' WHERE m.list_id =\'' . $listId . '\''
 				. ' AND m.fwd_completed =\'0\''				
-				. ' AND bounced_mail = \'0\''
-				. ' AND blocked_mail = \'0\''
-            	. ' AND moderation_status >= \'0\''
+				. ' AND m.bounced_mail = \'0\''
+				. ' AND m.blocked_mail = \'0\''
+            	. ' AND m.moderation_status >= \'0\''
 				. ' AND m.fwd_errors < (' 
-					. ' SELECT max_send_attempts'
+					. ' SELECT l.max_send_attempts'
 					. ' FROM ' . $wpdb->prefix . 'mailster_lists l' 
 					. ' WHERE m.list_id = l.id LIMIT 1)'
-				. ' ORDER BY m.receive_timestamp';		
-		
+				. ' ORDER BY m.receive_timestamp';
 		$mails = $wpdb->get_results( $query );
 		return $mails;	
 	}

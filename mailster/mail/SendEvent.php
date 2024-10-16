@@ -133,7 +133,7 @@ class MstSendEvent
 	            . ' )';
 	        $result = $wpdb->query( $query );
         } catch (Exception $e) {
-            $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
         }
 		if(false === $result){
 			$log->error('storeEvent: Failed to store send event: ' . $eventStr . ', error was: ' . $errorMsg);
@@ -362,7 +362,7 @@ class MstSendEvent
             try {
                 $result = $wpdb->query( $query );
             } catch (Exception $e) {
-                $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                 $log->error('deleteSendReportOfMails Failed to delete send reports of these mails: '.$mailIdsStr.', error: ' . $errorMsg);
                 return false;
             }
@@ -379,7 +379,7 @@ class MstSendEvent
         try {
 		    $result = $wpdb->query( $query );
         } catch (Exception $e) {
-            $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('deleteSendReportOfMail Failed to delete send reports of mail ID: '.$mailId.', error: ' . $errorMsg);
             return false;
         }
@@ -408,7 +408,7 @@ class MstSendEvent
         		array("%d")
         	);
         } catch (Exception $e) {
-            $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('Updating of send report flag failed, ' . $errorMsg);
         }
 	}

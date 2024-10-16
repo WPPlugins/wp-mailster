@@ -165,7 +165,7 @@ class MstDigestSender
             try{
 				$sendOk = $digestMail->Send();
 			}catch(Exception $e){
-				$runTimeError = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+				$runTimeError = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
 			}
             if($isDebugMode && $digestMail->Mailer == 'smtp'){
                 $log->debug('*** Stop SMTP debug ***', MstConsts::LOGENTRY_MAIL_SEND);

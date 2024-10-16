@@ -151,7 +151,7 @@ class MstSubscribeUtils
 		try {
             $mail->addReplyTo($replyTo[0], $replyTo[1]);
         } catch (Exception $e) {
-            $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('sendWelcomeOrGoodbyeSubscriberMsg addReplyTo for '.print_r($replyTo, true).' caused exception: '.$exceptionErrorMsg);
         }
 		$mail->FromName = $mList->name;
@@ -170,7 +170,7 @@ class MstSubscribeUtils
         try {
             $sendOk = $mail->Send(); // send notification
         } catch (Exception $e) {
-            $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('sendWelcomeOrGoodbyeSubscriberMsg error: '.$exceptionErrorMsg);
             $log->error('Email was: '.print_r($mail, true));
         }
@@ -502,7 +502,7 @@ class MstSubscribeUtils
 		try {
 			$mail->addReplyTo($replyTo[0], $replyTo[1]);
 		} catch (Exception $e) {
-			$exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+			$exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
 			$log->error('sendDoubleOptInRelatedEmail addReplyTo for '.print_r($replyTo, true).' caused exception: '.$exceptionErrorMsg);
 		}
 		$mail->FromName = $mList->name;
@@ -511,7 +511,7 @@ class MstSubscribeUtils
 		try {
 		    $mail->AddAddress($email, $name);
         } catch (Exception $e) {
-            $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('sendDoubleOptInRelatedEmail AddAdress for recipient '.$email.' (name: '.$name.') caused exception: '.$exceptionErrorMsg);
         }
 		$mail->setSubject($subject);
@@ -521,8 +521,8 @@ class MstSubscribeUtils
 		
 		try {
             $mail->Send();  // send notification
-        } catch (RuntimeException $e) {
-            $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+        } catch (Exception $e) {
+            $exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('sendDoubleOptInRelatedEmail error: '.$exceptionErrorMsg);
             $log->error('Email was: '.print_r($mail, true));
         }

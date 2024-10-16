@@ -140,7 +140,7 @@ class MstDBUtils
             try {
                 $result = $wpdb->query( $query );
             } catch (Exception $e) {
-                $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                 $log->error('Error while changing collation from ' . $field . ' to ' . $newCollation . ' in ' . $tableName . ', Message: ' . $errorMsg);
                 $log->error('Query was: '.$query);
                 return -1;
@@ -189,7 +189,7 @@ class MstDBUtils
         try {
             $result = $wpdb->query( $query );
         } catch (Exception $e) {
-            $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('failed: deleteCol for table '.$tblName.' and col '.$col.': '.$errorMsg);
             $log->error('Query was: '.$query);
             return false;
@@ -229,7 +229,7 @@ class MstDBUtils
         try {
             $result = $wpdb->get_var( $query );
         } catch (Exception $e) {
-            $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('failed: getTableRowCount for table '.$tblName.': '.$errorMsg);
             $log->error('Query was: '.$query);
             return -1;
@@ -274,7 +274,7 @@ class MstDBUtils
             try {
                 $result = $wpdb->query( $query );
             } catch (Exception $e) {
-                $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                 $log->error('Error while altering default of ' . $col . ' of table ' . $table . ' to: ' . $newDefault);
                 $log->error('Exception: '.$e->getMessage());
                 $log->error('Query was: '.$query);
@@ -313,7 +313,7 @@ class MstDBUtils
             try {
                 $result = $wpdb->query( $query );
             } catch (Exception $e) {
-                $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                 $log->error('Error while adding ' . $col . ' to ' . $table . ', Message: ' . $errorMsg);
                 $log->error('Query was: '.$query);
                 return -1;
@@ -431,7 +431,7 @@ class MstDBUtils
             try {
                 $result = $wpdb->query( $query );
             } catch (Exception $e) {
-                $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                 $log->error('Error while renaming ' . $oldName . ' to ' . $newName . ' in ' . $table . ', Message: ' . $errorMsg);
                 $log->error('Query was: '.$query);
                 return -1;
@@ -477,7 +477,7 @@ class MstDBUtils
             try {
                 $result = $wpdb->query( $query );
             } catch (Exception $e) {
-                $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                 $log->error('Error while creating index ' . $indexName . ' in ' . $table . ', columns: ' . print_r($cols, true) . ', Message: ' . $errorMsg);
                 $log->error('Query was: '.$query);
                 return -1;

@@ -34,8 +34,8 @@ class MstModerationUtils
         $mailer = self::getModerationRequestMailTmpl($mail, $mList);
         try {
             $mailer->Send();  // send notification
-        } catch (RuntimeException $e) {
-            $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+        } catch (Exception $e) {
+            $exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('MstModerationUtils::sendRequestForModeration error: '.$exceptionErrorMsg);
             $log->error('Email was: '.print_r($mailer, true));
         }
@@ -110,7 +110,7 @@ class MstModerationUtils
         try {
             $mailer->addReplyTo($replyTo[0], $replyTo[1]);
         } catch (Exception $e) {
-            $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('getModerationRequestMailTmpl addReplyTo for '.print_r($replyTo, true).' caused exception: '.$exceptionErrorMsg);
         }
 
@@ -127,7 +127,7 @@ class MstModerationUtils
             try{
                 $mailer->AddAddress($recip->email, $recip->name); // add all recipients of this notify
             } catch (Exception $e) {
-                $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                $exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                 $log->error('getModerationRequestMailTmpl AddAdress for recipient '.$recip->email.' (name: '.$recip->name.') caused exception: '.$exceptionErrorMsg);
             }
         }
@@ -264,7 +264,7 @@ class MstModerationUtils
                 return true;
             }
         } catch (Exception $e) {
-            $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('updateModerationStatus: exception: ' . $errorMsg);
         }
         return false;
@@ -291,8 +291,8 @@ class MstModerationUtils
         $mailer = self::getSenderNotificationMailTemplate($subject, $body, $mail, $mList);
         try {
             $mailer->Send();  // send notification
-        } catch (RuntimeException $e) {
-            $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+        } catch (Exception $e) {
+            $exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('MstModerationUtils::notifySenderOfModerationOfMail error: '.$exceptionErrorMsg);
             $log->error('Email was: '.print_r($mailer, true));
         }
@@ -323,8 +323,8 @@ class MstModerationUtils
         $mailer = self::getSenderNotificationMailTemplate($subject, $body, $mail, $mList);
         try {
             $mailer->Send();  // send notification
-        } catch (RuntimeException $e) {
-            $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+        } catch (Exception $e) {
+            $exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('MstModerationUtils::notifySenderOfApprovedMail error: '.$exceptionErrorMsg);
             $log->error('Email was: '.print_r($mailer, true));
         }
@@ -354,8 +354,8 @@ class MstModerationUtils
         $mailer = self::getSenderNotificationMailTemplate($subject, $body, $mail, $mList);
         try {
             $mailer->Send();  // send notification
-        } catch (RuntimeException $e) {
-            $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+        } catch (Exception $e) {
+            $exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('MstModerationUtils::notifySenderOfRejectedMail error: '.$exceptionErrorMsg);
             $log->error('Email was: '.print_r($mailer, true));
         }
@@ -383,7 +383,7 @@ class MstModerationUtils
         try {
             $mailer->addReplyTo($replyTo[0], $replyTo[1]);
         } catch (Exception $e) {
-            $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('getSenderNotificationMailTemplate addReplyTo for '.print_r($replyTo, true).' caused exception: '.$exceptionErrorMsg);
         }
 
@@ -397,7 +397,7 @@ class MstModerationUtils
         try{
             $mailer->AddAddress($mail->from_email, $mail->from_name); // add all recipients of this notify
         } catch (Exception $e) {
-            $exceptionErrorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('getSenderNotificationMailTemplate AddAdress for recipient '.$mail->from_email.' (name: '.$mail->from_name.') caused exception: '.$exceptionErrorMsg);
         }
 

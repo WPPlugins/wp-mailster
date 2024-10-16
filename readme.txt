@@ -1,8 +1,8 @@
 === WP Mailster ===
 Contributors: brandtoss, svelon
-Tags: mailing list, listserv, discussion list, group communication, mailman alternative, group email
-Tested up to: 6.5
-Stable tag: 1.8.14.0
+Tags: mailing list, listserv, discussion list, mailman alternative, group email
+Tested up to: 6.6
+Stable tag: 1.8.15.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,13 @@ So to sum up: if you run many lists and have many users that are largely managed
 
 == Changelog ==
 
+= 1.8.15 =
+*Release Date - October 16th, 2024*
+*   [Improvement] Improve error handling and logging
+*   [Improvement] Add selected logging about queue status and actions
+*   [Improvement] WordPress 6.6 compatibility (marker)
+*   [Bug Fix] Remove no longer relevant code
+
 = 1.8.14 =
 *Release Date - May 24th, 2024*
 *   [Improvement] Automatically shorten (too) long subjects, current max length: 191 characters
@@ -195,6 +202,9 @@ So to sum up: if you run many lists and have many users that are largely managed
 
 
 == Upgrade Notice ==
+= 1.8.15 =
+Improve error handling and logging, code cleanup, WP 6.6 compatibility
+
 = 1.8.14 =
 Shorten long subjects, fix Baltic encoding issues, fix admin user interface for Safari, fix email saving issues
 
@@ -206,7 +216,4 @@ CSV import supports email-only files, No more Microsoft/Google default connectio
 
 = 1.8.10 =
 Fix for "Non-static method PEAR::isError() cannot be called statically" issue
-
-= 1.8.9 =
-Subscribe/unsubscribe shortcode fixes, fix 1406 error, fix digests problems
 

@@ -56,7 +56,7 @@
 					array("%d")
 				); // update cache version/state
             } catch (Exception $e) {
-                $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+                $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             }
 			if(false === $result){
 				$log->error('Updating of cache version for list ' . $listId . ' failed: ' .$errorMsg);

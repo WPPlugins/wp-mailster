@@ -104,7 +104,7 @@ class MailsterModelQueue extends MailsterModel
 		try {
 			$result = $wpdb->query( $query );
 		} catch (Exception $e) {
-			$errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+			$errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $this->setError($errorMsg, 'clearQueue');
 		}
 		if(false === $result) {
@@ -131,7 +131,7 @@ class MailsterModelQueue extends MailsterModel
 				try {
 					$result = $wpdb->query( $query );
 				} catch (Exception $e) {
-					$errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+					$errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                     $this->setError($errorMsg, 'delete');
 				}
 				if(false === $result) {
@@ -154,7 +154,7 @@ class MailsterModelQueue extends MailsterModel
 			try {
 				$result = $wpdb->query( $query );
 			} catch (Exception $e) {
-				$errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+				$errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                 $this->setError($errorMsg, 'deleteQueueEntriesOfMails');
 			}
 			if(false === $result) {

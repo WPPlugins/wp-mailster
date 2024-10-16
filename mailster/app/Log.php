@@ -64,7 +64,7 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
                 if(!$loggingPossible) {
                     try {
                         self::initFile();
-                    } catch (RuntimeException $e) {
+                    } catch (Exception $e) {
                         return false;
                     }
                     $loggingPossible = self::loggingPossible();
