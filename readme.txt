@@ -1,8 +1,8 @@
 === WP Mailster ===
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, mailman alternative, group email
-Tested up to: 6.6
-Stable tag: 1.8.15.0
+Tested up to: 6.7
+Stable tag: 1.8.16.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -114,6 +114,10 @@ So to sum up: if you run many lists and have many users that are largely managed
 10. Add members to your list (both WP users and users outside WP are possible)
 
 == Changelog ==
+
+= 1.8.16 =
+*Release Date - October 28th, 2024*
+*   [Bug Fix] Security fix to close Cross Site Scripting (XSS) vulnerability
 
 = 1.8.15 =
 *Release Date - October 16th, 2024*

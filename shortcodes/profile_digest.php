@@ -18,7 +18,7 @@
  */
 
 
-if(isset($_GET['listID'])) {
+    if(isset($_GET['listID'])) {
 		$listId = intval($_GET['listID']);
 	} else {
 		$listId = 0;
@@ -34,9 +34,9 @@ if(isset($_GET['listID'])) {
 		$digestFreq = 0;
 	}
 	if( isset($_GET['bl']) ) {
-		$backLink = base64_decode($_GET['bl']);
+        $backlink = base64_decode( sanitize_text_field($_GET['bl']) );
 	} else {
-		$backLink = null;
+        $backlink = null;
 	}
 	$log = MstFactory::getLogger();
 	$digestModel = MstFactory::getDigestModel();
@@ -100,12 +100,11 @@ if(isset($_GET['listID'])) {
 		$lists['digest_freq'] = $digestModel->getDigestChoiceHtml($digestFreq);
 		?>
 <form name="digestForm" method="get">
-	<input type="hidden" name="bl" value="<?php echo $backLink; ?>" />
+	<input type="hidden" name="bl" value="<?php echo esc_attr($backlink); ?>" />
 	<input type="hidden" name="listID" value="<?php echo $mList->id; ?>" />
 	<input type="hidden" name="digestID" value="<?php echo $digest ? $digest->id : 0; ?>" />
 	<input type="hidden" name="subpage" value="digest" />
 	<input type="hidden" name="submitted" value="1" />
-	<input type="hidden" name="bl" value="<?php echo $_GET['bl']; ?>" />
 
 	<div class="mailster_profile contentpane<?php echo $page_sfx; ?>">
 		<div class="mailster_profile_container<?php echo $page_sfx; ?>">

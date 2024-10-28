@@ -91,7 +91,6 @@ $page_sfx = $pageclass_sfx;
 						<td class="mailster_profile_lists_digest<?php echo $page_sfx; ?>">
 							<?php
 							if($list->isSubscribed && $list->allow_digests) {
-								//$digestLink = 'index.php?view=profile&task=digest&digestID='. ($list->digest ? $list->digest->id : '0').'&listID='. $list->id.'&bl='.$backlink;
 								$digestLink = '?subpage=digest&amp;digestID='. ($list->digest ? $list->digest->id : '0').'&listID='. $list->id.'&bl='.$backlink;
 							?>
 								<a href="<?php echo $digestLink; ?>" title="<?php _e('Edit digest', 'wp-mailster'); ?>">
@@ -111,7 +110,6 @@ $page_sfx = $pageclass_sfx;
 							$actionLink = '';
 							if($list->isSubscribed) {
 								$actionTitle = __( 'Unsubscribe', 'wp-mailster');
-								//$actionLink = 'index.php?view=profile&task=unsubscribe&listID='. $list->id.'&bl='.$backlink;
 								$actionLink  = '?subpage=profile_unsubscribe&amp;listID='. $list->id.'&bl='.$backlink;
 
 								if($list->allow_unsubscribe){
@@ -119,7 +117,6 @@ $page_sfx = $pageclass_sfx;
 								}
 							} else {
 								$actionTitle = __( 'Subscribe', 'wp-mailster');
-								//$actionLink = 'index.php?view=profile&task=subscribe&listID='. $list->id.'&bl='.$backlink;
 								$actionLink  = '?subpage=profile_subscribe&amp;listID='. $list->id.'&bl='.$backlink;
 								if($list->allow_subscribe) {
 									$actionPossible = true;

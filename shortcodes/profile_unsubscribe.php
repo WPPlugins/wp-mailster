@@ -18,15 +18,10 @@
  */
 
 
-if(isset($_GET['listID'])) {
+    if(isset($_GET['listID'])) {
 		$listId = intval($_GET['listID']);
 	} else {
 		$listId = 0;
-	}
-	if( isset($_GET['bl']) ) {
-		$backLink = base64_decode($_GET['bl']);
-	} else {
-		$backLink = null;
 	}
 	$message = "";
 

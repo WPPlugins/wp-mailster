@@ -18,7 +18,7 @@
  */
 
 
-$log = MstFactory::getLogger();
+    $log = MstFactory::getLogger();
 	$user = wp_get_current_user();
 	$subscrUtils = MstFactory::getSubscribeUtils();
 
@@ -26,11 +26,6 @@ $log = MstFactory::getLogger();
 		$listId = intval($_GET['listID']);
 	} else {
 		$listId = 0;
-	}
-	if( isset($_GET['bl']) ) {
-        $backlink = base64_decode( sanitize_text_field($_GET['bl']) );
-	} else {
-		$backLink = null;
 	}
 	$message = "";
 

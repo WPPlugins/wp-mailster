@@ -1,5 +1,9 @@
 == Changelog ==
 
+= 1.8.16 =
+*Release Date - October 28th, 2024*
+*   [Bug Fix] Security fix to close Cross Site Scripting (XSS) vulnerability
+
 = 1.8.15 =
 *Release Date - October 16th, 2024*
 *   [Improvement] Improve error handling and logging
