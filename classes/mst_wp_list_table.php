@@ -35,6 +35,27 @@ class Mst_WP_List_Table extends WP_List_Table {
         add_action('admin_footer', array($this, 'loadJavascriptActions'));
     }
 
+    public static function getOrderByClause($allowedColumns, $defaultOrderCol, $defaultOrder = 'ASC') {
+        // Validate 'orderby' parameter
+        if ( ! empty( $_REQUEST['orderby'] ) && in_array( $_REQUEST['orderby'], $allowedColumns, true ) ) {
+            $orderBy = $_REQUEST['orderby'];
+        } else {
+            $orderBy = $defaultOrderCol;
+            $_REQUEST['orderby'] = $defaultOrderCol;
+        }
+
+        // Validate 'order' parameter
+        if ( ! empty( $_REQUEST['order'] ) && in_array( strtoupper( $_REQUEST['order'] ), array( 'ASC', 'DESC' ), true ) ) {
+            $order = strtoupper( $_REQUEST['order'] );
+        } else {
+            $order = $defaultOrder;
+            $_REQUEST['order'] = $defaultOrder;
+        }
+
+        $orderByClause = ' ORDER BY ' . $orderBy . ' ' . $order;
+        return $orderByClause;
+    }
+
 
     function loadJavascriptActions(){ // override with extending functionality ?>
         <script type="text/javascript">

@@ -119,11 +119,25 @@ class MstConverterUtils{
         $log = MstFactory::getLogger();
         if(function_exists('iconv')){
             $log->debug('iconv_Wrapper -> iconv -> '.$inCharset.' TO '.$outCharset);
-            return iconv($inCharset, $outCharset, $str);
+            $result = iconv($inCharset, $outCharset, $str);
+            if($result === false){
+                $log->warning('iconv 1st Conversion returned empty of iconv_Wrapper -> iconv -> '.$inCharset.' TO '.$outCharset);
+                $outCharset = str_replace('//TRANSLIT', '', $outCharset); // try without translit option
+                $result = iconv($inCharset, $outCharset, $str);
+                if($result === false){
+                    $log->error('iconv 2nd Conversion returned empty of iconv_Wrapper -> iconv -> '.$inCharset.' TO '.$outCharset);
+                }else{
+                    $log->debug('iconv_Wrapper -> iconv 2nd try result: '.$result);
+                    return $result;
+                }
+            }else{
+                $log->debug('iconv_Wrapper -> iconv result: '.$result);
+                return $result;
+            }
         }
         // no iconv function available, trouble, try it with mb_convert_encoding (http://php.net/manual/function.mb-convert-encoding.php)
         if(function_exists('mb_convert_encoding')){
-            $log->warning('iconv_Wrapper No iconv function, take mb_convert_encoding');
+            $log->warning('iconv_Wrapper Take mb_convert_encoding');
             $log->debug('iconv_Wrapper -> mb_convert_encoding -> '.$inCharset.' TO '.$outCharset);
             $outCharset = str_replace('//TRANSLIT', '', $outCharset); // mb_convert_encoding does not support translit functionality (that iconv does)
             $log->debug('Removal of TRANSLIT yielded: '.$outCharset);

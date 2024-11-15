@@ -82,6 +82,7 @@ jQuery(document).ready(function() {
 		jQuery('#getInboxStatusProgressIndicator').removeClass('mtrActivityIndicator').addClass('mtrActivityIndicator');
 		var data = {
 			'action': 'getInboxStatus',
+			'_wpnonce': mailster_js_lang.list_tools_nonce,
 			'mtrAjaxData': data2send     // We pass php values differently!
 		};
 	    jQuery.post(ajaxurl, data, function(response) {
@@ -101,15 +102,20 @@ jQuery(document).ready(function() {
 		jQuery('#removeFirstMailLinkProgressIndicator').removeClass('mtrActivityIndicator').addClass('mtrActivityIndicator');	
 	   	var data = {
 			'action': 'removeFirstMailFromMailbox',
+			'_wpnonce': mailster_js_lang.list_tools_nonce,
 			'mtrAjaxData': data2send     // We pass php values differently!
 		};
 	    jQuery.post(ajaxurl, data, function(response) {
 			jQuery('#removeFirstMailLinkProgressIndicator').removeClass('mtrActivityIndicator');
 			if(response){
 				if(response.res == 'true'){
-					alert('Deleted first email in inbox' );
+					if(response.nr_removed == 0){
+						alert(mailster_js_lang.no_email_deleted);
+					}else{
+						alert(mailster_js_lang.deleted_first_email);
+					}
 				}else{
-					alert('No email deleted');
+					alert(mailster_js_lang.no_email_deleted);
 				}
 			}else{
 				alert("Could not complete ajax request");
@@ -124,15 +130,20 @@ jQuery(document).ready(function() {
 		jQuery('#removeAllMailsLinkProgressIndicator').removeClass('mtrActivityIndicator').addClass('mtrActivityIndicator');	
 	    var data = {
 			'action': 'removeAllMailsFromMailbox',
+			'_wpnonce': mailster_js_lang.list_tools_nonce,
 			'mtrAjaxData': data2send     // We pass php values differently!
 		};
 	    jQuery.post(ajaxurl, data, function(response){
 			jQuery('#removeAllMailsLinkProgressIndicator').removeClass('mtrActivityIndicator');
 			if(response){
 				if(response.res == 'true'){
-					alert('Deleted all emails in inbox');	
+					if(response.nr_removed == 0){
+						alert(mailster_js_lang.no_email_deleted);
+					}else{
+						alert(mailster_js_lang.deleted_all_emails);
+					}
 				}else{
-					alert('No emails deleted');
+					alert(mailster_js_lang.no_emails_deleted);
 				}
 			}else{
 				alert("Could not complete ajax request");
@@ -146,6 +157,7 @@ jQuery(document).ready(function() {
 		jQuery('#removeAllMailsInSendQueueProgressIndicator').removeClass('mtrActivityIndicator').addClass('mtrActivityIndicator');	
 		var data = {
 			'action': 'removeAllMailsInSendQueue',
+			'_wpnonce': mailster_js_lang.list_tools_nonce,
 			'mtrAjaxData': data2send     // We pass php values differently!
 		};
 	    jQuery.post(ajaxurl, data, function(response){
@@ -168,6 +180,7 @@ jQuery(document).ready(function() {
 		jQuery('#unlockMailingListProgressIndicator').removeClass('mtrActivityIndicator').addClass('mtrActivityIndicator');	
 	    var data = {
 			'action': 'unlockMailingList',
+			'_wpnonce': mailster_js_lang.list_tools_nonce,
 			'mtrAjaxData': data2send     // We pass php values differently!
 		};
 	    jQuery.post(ajaxurl, data, function(response){
@@ -188,7 +201,8 @@ jQuery(document).ready(function() {
 	jQuery("#deleteLog").click( function(e){
 		jQuery('#deleteLog').removeClass('mtrActivityIndicator').addClass('mtrActivityIndicator');
 	    var data = {
-			'action': 'wpmst_deleteLogFile'
+			'action': 'wpmst_deleteLogFile',
+			'_wpnonce': mailster_js_lang.list_tools_nonce
 		};
 	    jQuery.post(ajaxurl, data, function(resultData){
 	    	if(resultData){
@@ -221,6 +235,7 @@ jQuery(document).ready(function() {
 
 		var data = {
 			'action': 'conncheck',
+			'_wpnonce': mailster_js_lang.list_tools_nonce,
 			'task': 'inboxConnCheck',
 			'mtrAjaxData': data2send     // We pass php values differently!
 		};
@@ -247,7 +262,8 @@ jQuery(document).ready(function() {
 		var data2send = '{ "task": "outboxConnCheck", "out_server": "' + out_server + '", "out_user": "' + out_user + '", "out_pw": "'+ out_pw + '", "out_email": "'+ out_email + '", "out_host": "'+ out_host + '", "out_port": "'+ out_port + '", "out_secure": "'+ out_secure+ '", "out_sec_auth": "' + out_sec_auth + '", "list_name": "'+ list_name + '", "admin_email": "'+ admin_email+ '", "use_cms_mailer": "' + use_cms_mailer+ '" }';
 		var data = {
 			'action': 'conncheck',
-			'task': 'outboxConnCheck',
+			'_wpnonce': mailster_js_lang.list_tools_nonce,
+			'task': 'F',
 			'mtrAjaxData': data2send     // We pass php values differently!
 		};
 		jQuery('#progressIndicator2').addClass('mtrActivityIndicator');
@@ -276,6 +292,7 @@ jQuery(document).ready(function() {
 				url: ajaxurl,
 				data: {
 					action: 'wpmst_get_server_data',
+					'_wpnonce': mailster_js_lang.list_tools_nonce,
 					server_id:  jQuery(this).val()
 				},
 				timeout: 15000, //Timeout Handling
@@ -315,6 +332,7 @@ jQuery(document).ready(function() {
 				url: ajaxurl,
 				data: {
 					action: 'wpmst_get_server_data',
+					'_wpnonce': mailster_js_lang.list_tools_nonce,
 					server_id:  jQuery(this).val()
 				},
 				timeout: 15000, //Timeout Handling
@@ -395,6 +413,7 @@ jQuery(document).ready(function() {
 		var data2send = '{ "task": "resetPlgTimer" }';
 		var data = {
 			'action': 'resetplgtimer',
+			'_wpnonce': mailster_js_lang.dashboard_nonce,
 			'mtrAjaxData': data2send
 		};
 		// We can also pass the url value separately from ajaxurl for front end AJAX implementations
@@ -515,15 +534,6 @@ function submitbutton(task){
 	validateSubmittedForm(task);
 }
 function reEvaluateLic(licenseKey, callBack){
-
-	/*var data2send = '{ "key": "' + license_key + '", "url": "' + window.location.protocol + "//" + window.location.host + '", "wpversion": "' + wpversion + '", "mstversion": "' + mstversion + '" }';
-	var data = {
-		'mstAjaxData' : data2send
-	};
-	var url = "https://wpmailster.com/changeserial";
-	jQuery.post(url, data, function(response){callBack(response)}, 'json');
-	*/
-
 	let urlStr = window.location.protocol + "//" + window.location.host;
 	let data = {
 		key: licenseKey,
@@ -533,13 +543,15 @@ function reEvaluateLic(licenseKey, callBack){
 		url: ajaxurl,
 		data: jQuery.extend({
 			_wpnonce: jQuery('#wpmst-licreavluate-nonce').val(),
-			action: 'wpmst_do_lic_reavulation'
+			action: 'wpmst_do_lic_reavulation',
 		}, data),
 		success: function(response) {
 			callBack(response);
+		},
+		error: function(jqXHR, textStatus, errorThrown) {
+			console.error('AJAX error:', textStatus, errorThrown);
 		}
 	});
-
 }
 function getLicSubInfo(licenseKey, callBack){
 	let urlStr = window.location.protocol + "//" + window.location.host;
@@ -555,6 +567,9 @@ function getLicSubInfo(licenseKey, callBack){
 		}, data),
 		success: function(response) {
 			callBack(response);
+		},
+		error: function(jqXHR, textStatus, errorThrown) {
+			console.error('AJAX error:', textStatus, errorThrown);
 		}
 	});
 }
@@ -563,6 +578,7 @@ function saveLicChkResult(daysLeft, expiryDate, expiryStatus, version){
     //console.log('saveLicChkResult data2send: '+data2send);
     var data = {
         'action': 'saveLicChkResult',
+		'_wpnonce': mailster_js_lang.save_lic_chk_nonce,
         'mtrAjaxData': data2send     // We pass php values differently!
     };
     jQuery.post(ajaxurl, data, function(response) {

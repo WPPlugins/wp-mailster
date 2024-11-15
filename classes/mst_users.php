@@ -27,13 +27,11 @@ class Mst_users extends Mst_WP_List_Table {
 
 	/** Class constructor */
 	public function __construct() {
-
 		parent::__construct( array(
 			'singular' => __( 'User', 'wp-mailster' ), //singular name of the usered records
 			'plural'   => __( 'Users', 'wp-mailster' ), //plural name of the usered records
 			'ajax'     => true //does this table support ajax?
         ) );
-
 	}
 
 	/**
@@ -48,23 +46,11 @@ class Mst_users extends Mst_WP_List_Table {
 		global $wpdb;
 
 		$sql = self::getUserQuery();
-
-        if ( ! empty( $_REQUEST['orderby'] ) ) {
-            $sql .= ' ORDER BY ' . sanitize_sql_orderby( $_REQUEST['orderby'] );
-            $sql .= ! empty( $_REQUEST['order'] ) ? ' ' . sanitize_text_field( $_REQUEST['order'] ) : ' ASC';
-        } else {
-            $sql .= ' ORDER BY name ASC' ;
-            $_REQUEST['orderby'] = 'name';
-            $_REQUEST['order'] = 'ASC';
-        }
+        $sql .= self::getOrderByClause(array('name', 'email'), 'name');
 		$sql .= " LIMIT $per_page";
 		$sql .= ' OFFSET ' . ( $page_number - 1 ) * $per_page;
 
 		$result = $wpdb->get_results( $sql, 'ARRAY_A' );
-
-        //MstFactory::getLogger()->debug('mst_users.php sql: '.$sql);
-        //MstFactory::getLogger()->debug('mst_users.php result:'.print_r($result, true));
-
 		return $result;
 	}
 
@@ -200,7 +186,6 @@ class Mst_users extends Mst_WP_List_Table {
 	 * @return string
 	 */
 	function column_name( $item ) {
-
 		$delete_nonce = wp_create_nonce( 'mst_delete_user' );
 		$edit_nonce = wp_create_nonce( 'mst_edit_user' );
 
@@ -321,7 +306,6 @@ class Mst_users extends Mst_WP_List_Table {
 	 * Handles data query and filter, sorting, and pagination.
 	 */
 	public function prepare_items() {
-
 		$this->_column_headers = $this->get_column_info();
 
 		/** Process bulk action */

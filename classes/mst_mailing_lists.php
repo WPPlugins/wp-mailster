@@ -32,7 +32,6 @@ class Mst_mailing_lists extends Mst_WP_List_Table {
 			'plural'   => __( 'Mailing Lists', 'wp-mailster' ), //plural name of the listed records
 			'ajax'     => true //does this table support ajax?
         ) );
-
 	}
 
 	/**
@@ -45,21 +44,11 @@ class Mst_mailing_lists extends Mst_WP_List_Table {
 	 */
 	public static function mst_get_lists( $per_page = 20, $page_number = 1 ) {
         global $wpdb;
-		$sql = self::getMailingListsQuery();
-        $log = MstFactory::getLogger();
 
-		if ( ! empty( $_REQUEST['orderby'] ) ) {
-			$sql .= ' ORDER BY ' . sanitize_sql_orderby( $_REQUEST['orderby'] );
-			$sql .= ! empty( $_REQUEST['order'] ) ? ' ' . sanitize_text_field( $_REQUEST['order'] ) : ' ASC';
-		} else {
-            $sql .= ' ORDER BY name ASC' ;
-            $_REQUEST['orderby'] = 'name';
-            $_REQUEST['order'] = 'ASC';
-        }
-
+        $sql = self::getMailingListsQuery();
+        $sql .= self::getOrderByClause(array('name', 'list_mail', 'id'), 'name');
 		$sql .= " LIMIT $per_page";
 		$sql .= ' OFFSET ' . ( $page_number - 1 ) * $per_page;
-
 
 		$result = $wpdb->get_results( $sql, 'ARRAY_A' );
         $recips = MstFactory::getRecipients();
@@ -98,31 +87,7 @@ class Mst_mailing_lists extends Mst_WP_List_Table {
             array( '%d' )
 		);
 	}
-    /**
-     * Copy (duplicate) a list record.
-     *
-     * @param int $id list ID
-     */
-    public static function mst_copy_list( $id ) {
-        global $wpdb;
-        $log = MstFactory::getLogger();
-        $listModel = MstFactory::getListModel();
-        $rows = $listModel->getData($id, true);
-        $row = $rows[0];
-        $log->debug('mst_copy_list copy list '.$id.', copy row: '.print_r($row, true));
-        if($row && $row->id > 0){
-            $row->id = null;
-            $row->active = 0;
-            $row->name = $row->name . ' - ' . _x('Copy', 'noun', 'default');
-            $row->last_check = null;
-            $row->last_mail_retrieved = null;
-            $row->last_mail_sent = null;
 
-        }
-
-        $listModel->saveData(get_object_vars($row));
-
-    }
 	/**
 	 * Activate a list record.
 	 *
@@ -182,6 +147,7 @@ class Mst_mailing_lists extends Mst_WP_List_Table {
 
         $listModel->saveData($mListArr);
     }
+
 
 	/**
 	 * Returns the count of records in the database.
@@ -431,7 +397,7 @@ class Mst_mailing_lists extends Mst_WP_List_Table {
                     if(count(MstFactory::getMailingListUtils()->getAllMailingLists(false))+1 > MstFactory::getV()->getFtSetting(MstVersionMgmt::MST_FT_ID_MLT)){
                         die('Too many mailing lists for this production edition, cannot copy');
                     }else{
-                        self::mst_copy_list( absint( $_GET['list'] ) );
+                        self::mst_duplicate_list( absint( $_GET['list'] ) );
                     }
                 }
                 break;

@@ -42,15 +42,27 @@
 	$downloadLink = "";
 	//do the actual export
 	if(isset($_POST['task'])) {
+        if(function_exists('random_int')){
+            try {
+                $randInt = random_int(0, 65535);
+            } catch (Exception $e) {
+                $randInt = rand(0, 65535);
+            }
+        }else{
+            $randInt = rand(0, 65535);
+        }
 
-		$filename= 'file.csv';
+        $randomHex = str_pad(strtoupper(dechex($randInt)), 4, '0', STR_PAD_LEFT);
+        $timestamp = date('YmdHis');
+        $extension = '.csv';
+        $filename= 'file';
 		$recips = array();
 		if($exportSource === 'group'){
-			$filename = 'group'.$sourcegroup.'.csv';
+			$filename = 'group'.$sourcegroup;
 			$groupModel = MstFactory::getGroupUsersModel();
 			$recips = $groupModel->getData($sourcegroup);
 		}elseif($exportSource === 'list'){
-			$filename = 'list'.$sourcelist.'.csv';
+			$filename = 'list'.$sourcelist;
 			$recipUtils = MstFactory::getRecipients();
 			$recips = $recipUtils->getRecipients($sourcelist);
 		}
@@ -74,8 +86,9 @@
 			}
 			$orderedRecips[] = array($first, $second, $third);
 		}
+        $secureFilename = sprintf('%s-%s-%s%s', $filename, $timestamp, $randomHex, $extension);
 
-		$downloadLink = outputCSVFileDownload($orderedRecips, $filename, $delimiter); //show it as a link!
+        $downloadLink = outputCSVFileDownload($orderedRecips, $secureFilename, $delimiter); //show it as a link!
 	}
 
     function outputCSVLineToFile(&$vals, $key, $csvProps) {

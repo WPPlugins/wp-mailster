@@ -5,7 +5,7 @@
  * Description: The Mailing List Plugin For WordPress
  * Author: brandtoss
  * Author URI: https://www.wpmailster.com
- * Version: 1.8.16.0
+ * Version: 1.8.17.0
  * License: GPL-2.0+
  * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
  * Requires at least: 5.3
@@ -85,45 +85,13 @@ class wpmst_mailster {
         /*  */
 		
 		/*ajax handling*/
-		add_action( 'wp_ajax_wpmst_pagination_request', array( $this, 'wpmst_pagination_request' ) );
-		add_action( 'wp_ajax_nopriv_wpmst_pagination_request', array( $this, 'wpmst_pagination_request' ) );
-		
-		add_action( 'wp_ajax_wpmst_delete_users', array( $this, 'wpmst_delete_users' ) );
-		add_action( 'wp_ajax_nopriv_wpmst_delete_users', array( $this, 'wpmst_delete_users' ) );
-		
-		add_action( 'wp_ajax_wpmst_delete_groups', array( $this, 'wpmst_delete_groups' ) );
-		add_action( 'wp_ajax_nopriv_wpmst_delete_groups', array( $this, 'wpmst_delete_groups' ) );
-		
-		add_action( 'wp_ajax_wpmst_delete_lists', array( $this, 'wpmst_delete_lists' ) );
-		add_action( 'wp_ajax_nopriv_wpmst_delete_lists', array( $this, 'wpmst_delete_lists' ) );
-		
-		add_action( 'wp_ajax_wpmst_activate_lists', array( $this, 'wpmst_activate_lists' ) );
-		add_action( 'wp_ajax_nopriv_wpmst_activate_lists', array( $this, 'wpmst_activate_lists' ) );
-		
-		add_action( 'wp_ajax_wpmst_deactivate_lists', array( $this, 'wpmst_deactivate_lists' ) );
-		add_action( 'wp_ajax_nopriv_wpmst_deactivate_lists', array( $this, 'wpmst_deactivate_lists' ) );
-		
-		add_action( 'wp_ajax_wpmst_delete_user_list', array( $this, 'wpmst_delete_user_list' ) );
-		add_action( 'wp_ajax_nopriv_wpmst_delete_user_list', array( $this, 'wpmst_delete_user_list' ) );
-		
-		add_action( 'wp_ajax_wpmst_delete_user_group', array( $this, 'wpmst_delete_user_group' ) );
-		add_action( 'wp_ajax_nopriv_wpmst_delete_user_group', array( $this, 'wpmst_delete_user_group' ) );
-		
-		add_action( 'wp_ajax_wpmst_delete_group_list', array( $this, 'wpmst_delete_group_list' ) );
-		add_action( 'wp_ajax_nopriv_wpmst_delete_group_list', array( $this, 'wpmst_delete_group_list' ) );
-
         add_action( 'wp_ajax_wpmst_delete_notify', array( $this, 'wpmst_delete_notify' ) );
-        add_action( 'wp_ajax_nopriv_wpmst_delete_notify', array( $this, 'wpmst_delete_notify' ) );
 
         add_action( 'wp_ajax_wpmst_subscribe_plugin', array( $this, 'wpmst_subscribe_plugin' ) );
         add_action( 'wp_ajax_nopriv_wpmst_subscribe_plugin', array( $this, 'wpmst_subscribe_plugin' ) );
 
         add_action( 'wp_ajax_wpmst_unsubscribe_plugin', array( $this, 'wpmst_unsubscribe_plugin' ) );
         add_action( 'wp_ajax_nopriv_wpmst_unsubscribe_plugin', array( $this, 'wpmst_unsubscribe_plugin' ) );
-
-		/*handle active ajax*/
-		add_action( 'wp_ajax_wpmst_active_request', array( $this, 'wpmst_active_request' ) );
-		add_action( 'wp_ajax_nopriv_wpmst_active_request', array( $this, 'wpmst_active_request' ) );
 
 		/* languages */
         add_action('init', array( $this, 'wpmst_load_textdomain' ) );
@@ -195,7 +163,7 @@ class wpmst_mailster {
                 $log->info('mst_setup No wpmst_cfg_mailster_db_version');
                 mailster_install_or_update();
             }else{
-                $currentVersion = "1.8.16.0";
+                $currentVersion = "1.8.17.0";
                 $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
                 if(version_compare($dbVersion, $currentVersion, '<')){
                     $log->info('mst_setup DB version '.$dbVersion.' smaller than current version '.$currentVersion);
@@ -279,7 +247,7 @@ class wpmst_mailster {
             wp_enqueue_script('mailster_admin_list_utils', $this->WPMST_PLUGIN_DIR_URL . 'asset/js/admin.list.utils.js', array('jquery', 'jquery-ui-core', 'jquery-ui-dialog'));
 
             wp_localize_script('mailster_js', 'mailster_js_lang', array(
-                'non_valid_key' => __('Non valid key. You do not have access to premium automatic updates.<br><br>If you update the plugin, it will become a free version.', 'wp-mailster'),
+                'non_valid_key' => __('Non-valid key. You do not have access to premium automatic updates.<br><br>If you update the plugin, it will become a free version.', 'wp-mailster'),
                 'please_allow_send' => __('Please allow the plugin to send data to the author in the respective option. Otherwise the license key can not be validated.', 'wp-mailster'),
                 'checking_license_key' => __('Checking license key...', 'wp-mailster'),
                 'license_key_correct' => __('License key correct.', 'wp-mailster'),
@@ -290,7 +258,14 @@ class wpmst_mailster {
                 'expires_in_days_on_date' => __('expires in {days} days on {date}', 'wp-mailster'),
                 'expired_on_date' => __('expired on {date}', 'wp-mailster'),
                 'search_placeholder' => __('Search', 'wp-mailster'),
-                'make_sure_to_save' => __('Make sure to save the settings!', 'wp-mailster')
+                'make_sure_to_save' => __('Make sure to save the settings!', 'wp-mailster'),
+                'no_email_deleted' => __('No email deleted', 'wp-mailster'),
+                'no_emails_deleted' => __('No emails deleted', 'wp-mailster'),
+                'deleted_first_email' => __('Deleted first email in inbox', 'wp-mailster'),
+                'deleted_all_emails' => __('Deleted all emails in inbox', 'wp-mailster'),
+                'save_lic_chk_nonce' => wp_create_nonce('wpmst_save_lic_chk_result_action'),
+                'list_tools_nonce' => wp_create_nonce('wpmst_list_tools_action'),
+                'dashboard_nonce' => wp_create_nonce('wpmst_dashboard_action'),
             ));
         }
 	}
@@ -302,7 +277,6 @@ class wpmst_mailster {
         wp_localize_script( 'wpmst-subscribe-form-ajax', 'wpmst_ajax_object', array( 'ajaxurl' => admin_url( 'admin-ajax.php' ) ) ); // setting ajaxurl
 
         wp_register_script( 'wpmst-recaptcha-v2', 'https://www.google.com/recaptcha/api.js?onload=onLoadInitCaptchas&render=explicit' );
-
 	}
 
     /*  */
@@ -891,7 +865,7 @@ Archived Emails
 
 	function mst_display_hidden_field($name, $value) {
 		?>
-		<input type="hidden" name="<?php echo $name; ?>" id="<?php echo $name; ?>" value="<?php echo $value; ?>">
+		<input type="hidden" name="<?php echo $name; ?>" id="<?php echo $name; ?>" value="<?php echo esc_attr($value); ?>">
 		<?php
 	}
 
@@ -904,7 +878,7 @@ Archived Emails
 			<td>
 				<input type="text"
 				       name="<?php echo $name; ?>"
-				       value="<?php echo $value; ?>"
+				       value="<?php echo esc_attr($value); ?>"
 				       placeholder="<?php echo $placeholder; ?>"
 					<?php echo($required == true ?'required':''); ?>
 					<?php echo($info != null ?'title="'.$info.'"':''); ?>
@@ -941,7 +915,7 @@ Archived Emails
 					<?php echo($info != null ?'title="'.$info.'"':''); ?>
 					class=""
 					id="<?php echo $name; ?>"
-                    <?php echo($readonly?'disabled="disabled"':''); ?>><?php echo $value; ?></textarea>
+                    <?php echo($readonly?'disabled="disabled"':''); ?>><?php echo esc_attr($value); ?></textarea>
 				<?php if ( $required ) { ?>
 					<span class="mst_required">*</span>
 				<?php } ?>
@@ -967,7 +941,7 @@ Archived Emails
 			<td>
 				<input type="password"
 				       name="<?php echo $name; ?>"
-				       value="<?php echo $value; ?>"
+				       value="<?php echo esc_attr($value); ?>"
 				       placeholder="<?php echo $placeholder; ?>"
 					<?php echo($required == true ?'required':''); ?>
 					<?php echo($info != null ?'title="'.$info.'"':''); ?>
@@ -1112,7 +1086,7 @@ Archived Emails
 			</th>
 			<td>
 				<label for="<?php echo $id; ?>">
-					<input type='radio' name='<?php echo $name; ?>' id="<?php echo $id; ?>" <?php if($checked) echo 'selected'; ?> value="<?php echo $value; ?>">
+					<input type='radio' name='<?php echo $name; ?>' id="<?php echo $id; ?>" <?php if($checked) echo 'selected'; ?> value="<?php echo esc_attr($value); ?>">
 					<?php echo $text; ?>
 				</label>
 			</td>
@@ -1141,7 +1115,7 @@ Archived Emails
 	function mst_display_simple_radio_field($name, $value, $id, $text, $checked = false, $required = false, $title = null, $disabled = false) {
 		?>
 		<label for="<?php echo $id; ?>">
-			<input type='radio' name='<?php echo $name; ?>' id="<?php echo $id; ?>" <?php if($checked) echo 'checked'; ?> value="<?php echo $value; ?>"<?php echo ($title ? ' title="'.$title.'"' : ''); ?><?php echo ($disabled ? ' disabled="disabled"' : ''); ?> >
+			<input type='radio' name='<?php echo $name; ?>' id="<?php echo $id; ?>" <?php if($checked) echo 'checked'; ?> value="<?php echo esc_attr($value); ?>"<?php echo ($title ? ' title="'.$title.'"' : ''); ?><?php echo ($disabled ? ' disabled="disabled"' : ''); ?> >
 			<?php echo $text; ?>
 		</label>
 		<?php
@@ -1263,149 +1237,22 @@ Archived Emails
 	}
 	
 	/*Handling ajax request*/
-	public function wpmst_pagination_request() {
-		$currentUrl = sanitize_text_field($_POST['currentUrl']);
-		$paged = intval($_POST['paged']);
-		if ( ! $paged ) {
-			$paged = 0;
-		}
-		$url_array = parse_url($currentUrl);
-
-		/* modify current url query string. */
-        $query_array = array();
-		if(!empty($url_array['query'])){
-			parse_str($url_array['query'], $query_array);
-				if (array_key_exists('paged', $query_array)) unset($query_array['paged']);
-					$query_array['paged'] = $paged;
-		}
-		
-		$paramString = http_build_query($query_array);
-		$new_url = $url_array['scheme'].'://'.$url_array['host'].$url_array['path'].'?'.$paramString;
-		echo $new_url; 
-		die;
-	}
-	public function wpmst_active_request() {
-		global $wpdb;
-		$id = intval($_POST['id']);
-		if( null === $id ) {
-			die;
-		}
-		$active = intval($_POST['active']);
-		if(null === $active) {
-			die;
-		}
-		echo $result = $wpdb->update($this->mailster_lists,array('active'=>$active),array( 'id' => $id ));
-		die;
-	}
-	public function wpmst_delete_users(){
-		global $wpdb;
-		$delposts = wp_parse_id_list($_POST['deleteid']);
-		foreach($delposts as $delpost){
-			$delpost = intval($delpost);
-			if( null !== $delpost) {
-				$table = $wpdb->base_prefix . "mailster_users";
-				$wpdb->delete( $table, array( 'ID' => $delpost ) );
-			}
-		}
-	die;
-	}
-	
-	public function wpmst_delete_groups(){
-		global $wpdb;
-		$delgroups = wp_parse_id_list($_POST['deleteid']);
-		foreach($delgroups as $delgroup){
-			$delgroup = intval($delgroup);
-			if( null !== $delgroup) {
-				$table = $wpdb->base_prefix . "mailster_groups";
-				$wpdb->delete( $table, array( 'ID' => $delgroup ) );
-			}
-		}
-	die;
-	}
-	
-	public function wpmst_delete_lists(){
-		global $wpdb;
-		$delgroups = wp_parse_id_list($_POST['deleteid']);
-		foreach($delgroups as $delgroup){
-			$delgroup = intval($delgroup);
-			if( null !== $delgroup) {
-				$table = $wpdb->base_prefix . "mailster_lists";
-				$wpdb->delete( $table, array( 'ID' => $delgroup ) );
-			}
-		}
-	die;
-	}
-	
-	public function wpmst_activate_lists(){
-		global $wpdb;
-		$delgroups = wp_parse_id_list($_POST['activateid']);
-		foreach($delgroups as $delgroup){
-			$delgroup = intval($delgroup);
-			if( null !== $delgroup) {
-				$table = $wpdb->base_prefix . "mailster_lists";
-				$wpdb->update( $table, array( 'active' => 1 ), array( 'ID' => $delgroup ) );
-			}
-		}
-	die;
-	}
-	
-	public function wpmst_deactivate_lists(){
-		global $wpdb;
-		$delgroups = wp_parse_id_list($_POST['deactivateid']);
-		foreach($delgroups as $delgroup){
-			$delgroup = intval($delgroup);
-			if( null !== $delgroup) {
-				$table = $wpdb->base_prefix . "mailster_lists";
-				$wpdb->update( $table, array( 'active' => 0 ), array( 'ID' => $delgroup ) );
-			}
-		}
-	die;
-	}
-	
-	public function wpmst_delete_user_list(){
-		global $wpdb;
-		$delgroups = wp_parse_id_list($_POST['deleteid']);
-		foreach($delgroups as $delgroup){
-			$delgroup = intval($delgroup);
-			if( null !== $delgroup) {
-				$table = $wpdb->base_prefix . "mailster_list_members";
-				$wpdb->delete( $table, array( 'user_id' => $delgroup ) );
-			}
-		}
-	die;
-	}
-	
-	public function wpmst_delete_user_group(){
-		global $wpdb;
-		$delgroups = wp_parse_id_list($_POST['deleteid']);
-		$groupid = intval($_POST['groupid']);
-		if(null !== $groupid) {
-			foreach ( $delgroups as $delgroup ) {
-				$delgroup = intval( $delgroup );
-				if ( null !== $delgroup ) {
-					$wpdb->query( "delete from {$wpdb->prefix}mailster_group_users WHERE user_id=$delgroup AND group_id=$groupid" );
-				}
-			}
-		}
-	die;
-	}
-	
-	public function wpmst_delete_group_list(){
-		global $wpdb;
-		$delgroups = wp_parse_id_list($_POST['deleteid']);
-		foreach($delgroups as $delgroup){
-			$delgroup = intval($delgroup);
-			if( null !== $delgroup) {
-				$table = $wpdb->base_prefix . "mailster_list_groups";
-				$wpdb->delete( $table, array( 'group_id' => $delgroup ) );
-			}
-		}
-        die;
-	}
 
     public function wpmst_delete_notify(){
+        $log = MstFactory::getLogger();
+        if(!isset( $_POST['_wpnonce'] ) || !wp_verify_nonce($_POST['_wpnonce'], 'wpmst_del_notify')){
+            $log->error('wpmst_delete_notify Invalid nonce '.print_r($_POST, true));
+            wp_send_json_error( 'Invalid nonce' );
+            wp_die();
+        }
+        if(!current_user_can( 'manage_options' )){
+            $log->error('wpmst_delete_notify Unauthorized user');
+            wp_send_json_error( sprintf(__( 'You do not have sufficient permissions to %s.', 'wp-mailster' ), __('Delete', 'wp-mailster')) );
+            wp_die();
+        }
         $notifyId = intval($_POST['notifyId']);
         $rowNr = intval($_POST['rowNr']);
+        $log->debug('wpmst_delete_notify notifyId '.$notifyId.' / rowNr '.$rowNr);
         $notifyUtils = MstFactory::getNotifyUtils();
         $mstUtils = MstFactory::getUtils();
         $res = ($notifyUtils->deleteNotify($notifyId) ? 'true' : 'false');
@@ -1755,6 +1602,18 @@ include_once  plugin_dir_path( __FILE__ ) . "conncheck.php";
 
 add_action( 'wp_ajax_resetplgtimer', 'resetplgtimer_callback' );
 function resetplgtimer_callback() {
+    $log = MstFactory::getLogger();
+    if(!isset( $_POST['_wpnonce'] ) || !wp_verify_nonce($_POST['_wpnonce'], 'wpmst_dashboard_action')){
+        $log->error('resetplgtimer_callback Invalid nonce '.print_r($_POST, true));
+        wp_send_json_error( 'Invalid nonce' );
+        wp_die();
+    }
+    if(!current_user_can( 'manage_options' )){
+        $log->error('resetplgtimer_callback Unauthorized user');
+        wp_send_json_error( sprintf(__( 'You do not have sufficient permissions to %s.', 'wp-mailster' ), __('Reset', 'wp-mailster')) );
+        wp_die();
+    }
+    $log->debug('resetplgtimer_callback');
 	$pluginUtils = MstFactory::getPluginUtils();
 	$mstUtils = MstFactory::getUtils();
 	$resultArray = array();
@@ -1780,6 +1639,16 @@ function resetplgtimer_callback() {
 add_action( 'wp_ajax_saveLicChkResult', 'wpmst_ajax_callback_saveLicChkResult' );
 function wpmst_ajax_callback_saveLicChkResult() {
     $log = MstFactory::getLogger();
+    if(!isset( $_POST['_wpnonce'] ) || !wp_verify_nonce($_POST['_wpnonce'], 'wpmst_save_lic_chk_result_action')){
+        $log->error('wpmst_ajax_callback_saveLicChkResult Invalid nonce '.print_r($_POST, true));
+        wp_send_json_error( 'Invalid nonce' );
+        wp_die();
+    }
+    if(!current_user_can( 'manage_options' )){
+        $log->error('wpmst_ajax_callback_saveLicChkResult Unauthorized user');
+        wp_send_json_error( 'Unauthorized user' );
+        wp_die();
+    }
     $log->debug('wpmst_ajax_callback_saveLicChkResult');
     $mstUtils = MstFactory::getUtils();
     $resultArray = array();
@@ -1877,10 +1746,21 @@ function wpmst_ajax_callback_do_lic_reavulation(){
 //ajax load of server details
 add_action("wp_ajax_wpmst_get_server_data", "wpmst_get_server_data");
 function wpmst_get_server_data() {
+    $log = MstFactory::getLogger();
+    if(!isset( $_POST['_wpnonce'] ) || !wp_verify_nonce($_POST['_wpnonce'], 'wpmst_list_tools_action')){
+        $log->error('wpmst_get_server_data Invalid nonce '.print_r($_POST, true));
+        wp_send_json_error( 'Invalid nonce' );
+        wp_die();
+    }
+    if(!current_user_can( 'manage_options' )){
+        $log->error('wpmst_get_server_data Unauthorized user');
+        wp_send_json_error( sprintf(__( 'You do not have sufficient permissions to %s.', 'wp-mailster' ), __('Show server info', 'wp-mailster')) );
+        wp_die();
+    }
 	$serverId = intval($_POST['server_id']);
-	if( null !== $serverId) {
+	if($serverId){
 		$Server = new MailsterModelServer($serverId);
-		$ret    = $Server->getFormData();
+		$ret = $Server->getFormData();
 		echo json_encode( $ret );
 	}
 	exit();
@@ -1904,7 +1784,17 @@ function wpmst_ajax_checkserial() {
 
 add_action("wp_ajax_wpmst_deleteLogFile", "wpmst_deleteLogFile");
 function wpmst_deleteLogFile(){
-	$log = MstFactory::getLogger();
+    $log = MstFactory::getLogger();
+    if(!isset( $_POST['_wpnonce'] ) || !wp_verify_nonce($_POST['_wpnonce'], 'wpmst_list_tools_action')){
+        $log->error('wpmst_deleteLogFile Invalid nonce '.print_r($_POST, true));
+        wp_send_json_error( 'Invalid nonce' );
+        wp_die();
+    }
+    if(!current_user_can( 'manage_options' )){
+        $log->error('wpmst_deleteLogFile Unauthorized user');
+        wp_send_json_error( sprintf(__( 'You do not have sufficient permissions to %s.', 'wp-mailster' ), __('Delete log file', 'wp-mailster')) );
+        wp_die();
+    }
 	$logFile = $log->getLogFile();
 
 	if(unlink($logFile)){

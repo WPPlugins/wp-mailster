@@ -33,7 +33,6 @@ class Mst_archived extends Mst_WP_List_Table {
 			'plural'   => __( 'Archived Emails', 'wp-mailster' ), //plural name of the servered records
 			'ajax'     => true //does this table support ajax?
         ) );
-
 	}
 	
 	/**
@@ -48,22 +47,11 @@ class Mst_archived extends Mst_WP_List_Table {
 	public static function mst_get_archived( $per_page = 20, $page_number = 1) {
 		global $wpdb;
         $sql = self::getMailArchiveQuery();
-
-		if ( ! empty( $_REQUEST['orderby'] ) ) {
-			$sql .= ' ORDER BY ' . sanitize_sql_orderby($_REQUEST['orderby']);
-			$sql .= ! empty( $_REQUEST['order'] ) ? ' ' . esc_sql( sanitize_text_field($_REQUEST['order']) ) : ' ASC';
-		}else{
-            $sql .= ' ORDER BY receive_timestamp DESC';
-            $_REQUEST['orderby'] = 'receive_timestamp';
-            $_REQUEST['order'] = 'DESC';
-        }
-
+        $sql .= self::getOrderByClause(array('subject', 'receive_timestamp', 'id'), 'receive_timestamp', 'DESC');
 		$sql .= " LIMIT $per_page";
 		$sql .= ' OFFSET ' . ( $page_number - 1 ) * $per_page;
 
-
 		$result = $wpdb->get_results( $sql, 'ARRAY_A' );
-
 		return $result;
 	}
 
@@ -187,7 +175,6 @@ class Mst_archived extends Mst_WP_List_Table {
 	 * @return string
 	 */
 	function column_subject( $item ) {
-
 		$delete_nonce = wp_create_nonce( 'mst_delete_archived' );
 		$edit_nonce = wp_create_nonce( 'mst_resend_archived' );
         $mod_approve_nonce = wp_create_nonce( 'mst_moderate_approve_archived' );
@@ -371,7 +358,6 @@ class Mst_archived extends Mst_WP_List_Table {
 	 * Handles data query and filter, sorting, and pagination.
 	 */
 	public function prepare_items() {
-
 		$this->_column_headers = $this->get_column_info();
 
 		/** Process bulk action */

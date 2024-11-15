@@ -27,13 +27,11 @@ class Mst_groups extends Mst_WP_List_Table {
 
 	/** Class constructor */
 	public function __construct() {
-
 		parent::__construct( array(
 			'singular' => __( 'Group', 'wp-mailster' ), //singular name of the grouped records
 			'plural'   => __( 'Groups', 'wp-mailster' ), //plural name of the grouped records
 			'ajax'     => false //does this table support ajax?
         ) );
-
 	}
 
 	/**
@@ -47,22 +45,11 @@ class Mst_groups extends Mst_WP_List_Table {
 	public static function mst_get_groups( $per_page = 20, $page_number = 1 ) {
 		global $wpdb;
         $sql = self::getGroupsQuery();
-
-		if ( ! empty( $_REQUEST['orderby'] ) ) {
-			$sql .= ' ORDER BY ' . sanitize_sql_orderby( $_REQUEST['orderby'] );
-			$sql .= ! empty( $_REQUEST['order'] ) ? ' ' . sanitize_text_field( $_REQUEST['order'] ) : ' ASC';
-		} else {
-            $sql .= ' ORDER BY name ASC' ;
-            $_REQUEST['orderby'] = 'name';
-            $_REQUEST['order'] = 'ASC';
-        }
-
+        $sql .= self::getOrderByClause(array('name', 'id'), 'name');
 		$sql .= " LIMIT $per_page";
 		$sql .= ' OFFSET ' . ( $page_number - 1 ) * $per_page;
 
-
 		$result = $wpdb->get_results( $sql, 'ARRAY_A' );
-
 		return $result;
 	}
 
@@ -152,7 +139,6 @@ class Mst_groups extends Mst_WP_List_Table {
 	 * @return string
 	 */
 	function column_name( $item ) {
-
 		$delete_nonce = wp_create_nonce( 'mst_delete_group' );
 		$edit_nonce = wp_create_nonce( 'mst_edit_group' );
 
@@ -247,7 +233,6 @@ class Mst_groups extends Mst_WP_List_Table {
 	 * Handles data query and filter, sorting, and pagination.
 	 */
 	public function prepare_items() {
-
 		$this->_column_headers = $this->get_column_info();
 
 		/** Process bulk action */

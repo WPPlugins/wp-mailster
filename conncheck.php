@@ -6,8 +6,19 @@
 //connection check
 add_action( 'wp_ajax_conncheck', 'conncheck_callback' );
 function conncheck_callback() {
-	
+    $log = MstFactory::getLogger();
+    if(!isset( $_POST['_wpnonce'] ) || !wp_verify_nonce($_POST['_wpnonce'], 'wpmst_list_tools_action')){
+        $log->error('conncheck_callback Invalid nonce '.print_r($_POST, true));
+        wp_send_json_error( 'Invalid nonce' );
+        wp_die();
+    }
+    if(!current_user_can( 'manage_options' )){
+        $log->error('conncheck_callback Unauthorized user');
+        wp_send_json_error( sprintf(__( 'You do not have sufficient permissions to %s.', 'wp-mailster' ), __('Test connection', 'wp-mailster')) );
+        wp_die();
+    }
 	$task = sanitize_text_field($_POST["task"]);
+    $log->debug('conncheck_callback task: '.$task);
 	$mstUtils 	= MstFactory::getUtils();
 	$mstConfig	= MstFactory::getConfig();
 	$log	= MstFactory::getLogger();
@@ -178,7 +189,17 @@ function conncheck_callback() {
 
 add_action( 'wp_ajax_getInboxStatus', 'getInboxStatus_callback' );
 function getInboxStatus_callback() {
-
+    $log = MstFactory::getLogger();
+    if(!isset( $_POST['_wpnonce'] ) || !wp_verify_nonce($_POST['_wpnonce'], 'wpmst_list_tools_action')){
+        $log->error('getInboxStatus_callback Invalid nonce '.print_r($_POST, true));
+        wp_send_json_error( 'Invalid nonce' );
+        wp_die();
+    }
+    if(!current_user_can( 'manage_options' )){
+        $log->error('getInboxStatus_callback Unauthorized user');
+        wp_send_json_error( sprintf(__( 'You do not have sufficient permissions to %s.', 'wp-mailster' ), __('Retrieve inbox status', 'wp-mailster')) );
+        wp_die();
+    }
 	$mstUtils 	= MstFactory::getUtils();
 	$listUtils	= MstFactory::getMailingListUtils();
 	$mailbox 	= MstFactory::getMailingListMailbox();
@@ -215,6 +236,17 @@ function getInboxStatus_callback() {
 
 add_action( 'wp_ajax_removeFirstMailFromMailbox', 'removeFirstMailFromMailbox_callback' );
 function removeFirstMailFromMailbox_callback(){
+    $log = MstFactory::getLogger();
+    if(!isset( $_POST['_wpnonce'] ) || !wp_verify_nonce($_POST['_wpnonce'], 'wpmst_list_tools_action')){
+        $log->error('removeFirstMailFromMailbox_callback Invalid nonce '.print_r($_POST, true));
+        wp_send_json_error( 'Invalid nonce' );
+        wp_die();
+    }
+    if(!current_user_can( 'manage_options' )){
+        $log->error('removeFirstMailFromMailbox_callback Unauthorized user');
+        wp_send_json_error( sprintf(__( 'You do not have sufficient permissions to %s.', 'wp-mailster' ), __('Delete first email in inbox', 'wp-mailster')) );
+        wp_die();
+    }
 	$mstUtils 	= MstFactory::getUtils();
 	$listUtils	= MstFactory::getMailingListUtils();
 	$mailbox 	= MstFactory::getMailingListMailbox();
@@ -223,12 +255,13 @@ function removeFirstMailFromMailbox_callback(){
 	$ajaxParams = sanitize_text_field($_POST['mtrAjaxData']);
 	$ajaxParams = $mstUtils->jsonDecode(stripslashes($ajaxParams));
 	$res = true;
+    $nrRemoved = 0;
 	
 	$listId = $ajaxParams->{'listId'};
 	$mList = $listUtils->getMailingList($listId);
 	if($listUtils->lockMailingList($mList->id)){
 		if($mailbox->open($mList)){
-			$mailbox->removeFirstMailFromMailbox();
+			$nrRemoved = $mailbox->removeFirstMailFromMailbox();
 			$mailbox->close();
 		}else{
 			$res = false;
@@ -241,12 +274,24 @@ function removeFirstMailFromMailbox_callback(){
 	$res = ($res ? 'true' : 'false');
 	
 	$resultArray['res'] = $res;
+    $resultArray['nr_removed'] = $nrRemoved;
     echo json_encode($resultArray);
 	wp_die();
 }
 
 add_action( 'wp_ajax_removeAllMailsFromMailbox', 'removeAllMailsFromMailbox_callback' );
 function removeAllMailsFromMailbox_callback(){
+    $log = MstFactory::getLogger();
+    if(!isset( $_POST['_wpnonce'] ) || !wp_verify_nonce($_POST['_wpnonce'], 'wpmst_list_tools_action')){
+        $log->error('removeAllMailsFromMailbox_callback Invalid nonce '.print_r($_POST, true));
+        wp_send_json_error( 'Invalid nonce' );
+        wp_die();
+    }
+    if(!current_user_can( 'manage_options' )){
+        $log->error('removeAllMailsFromMailbox_callback Unauthorized user');
+        wp_send_json_error( sprintf(__( 'You do not have sufficient permissions to %s.', 'wp-mailster' ), __('Delete all emails in inbox', 'wp-mailster')) );
+        wp_die();
+    }
 	$mstUtils 	= MstFactory::getUtils();
 	$listUtils	= MstFactory::getMailingListUtils();
 	$mailbox 	= MstFactory::getMailingListMailbox();
@@ -255,12 +300,13 @@ function removeAllMailsFromMailbox_callback(){
 	$ajaxParams = sanitize_text_field($_POST['mtrAjaxData']);
 	$ajaxParams = $mstUtils->jsonDecode(stripslashes($ajaxParams));
 	$res = true;
+    $nrRemoved = 0;
 	
 	$listId = $ajaxParams->{'listId'};
 	$mList = $listUtils->getMailingList($listId);
 	if($listUtils->lockMailingList($mList->id)){
 		if($mailbox->open($mList)){
-			$mailbox->removeAllMailsFromMailbox();
+			$nrRemoved = $mailbox->removeAllMailsFromMailbox();
 			$mailbox->close();
 		}else{
 			$res = false;
@@ -273,12 +319,24 @@ function removeAllMailsFromMailbox_callback(){
 	$res = ($res ? 'true' : 'false');
 	
 	$resultArray['res'] = $res;
+    $resultArray['nr_removed'] = $nrRemoved;
 	echo json_encode($resultArray);
 	wp_die();
 }
 
 add_action( 'wp_ajax_removeAllMailsInSendQueue', 'removeAllMailsInSendQueue_callback' );
 function removeAllMailsInSendQueue_callback(){
+    $log = MstFactory::getLogger();
+    if(!isset( $_POST['_wpnonce'] ) || !wp_verify_nonce($_POST['_wpnonce'], 'wpmst_list_tools_action')){
+        $log->error('removeAllMailsInSendQueue_callback Invalid nonce '.print_r($_POST, true));
+        wp_send_json_error( 'Invalid nonce' );
+        wp_die();
+    }
+    if(!current_user_can( 'manage_options' )){
+        $log->error('removeAllMailsInSendQueue_callback Unauthorized user');
+        wp_send_json_error( sprintf(__( 'You do not have sufficient permissions to %s.', 'wp-mailster' ), __('Remove all emails in the send queue', 'wp-mailster')) );
+        wp_die();
+    }
 	$mstUtils 	= MstFactory::getUtils();
 	$mstQueue = MstFactory::getMailQueue();
 	$resultArray = array();
@@ -299,6 +357,17 @@ function removeAllMailsInSendQueue_callback(){
 
 add_action( 'wp_ajax_unlockMailingList', 'unlockMailingList_callback' );
 function unlockMailingList_callback(){
+    $log = MstFactory::getLogger();
+    if(!isset( $_POST['_wpnonce'] ) || !wp_verify_nonce($_POST['_wpnonce'], 'wpmst_list_tools_action')){
+        $log->error('unlockMailingList_callback Invalid nonce '.print_r($_POST, true));
+        wp_send_json_error( 'Invalid nonce' );
+        wp_die();
+    }
+    if(!current_user_can( 'manage_options' )){
+        $log->error('unlockMailingList_callback Unauthorized user');
+        wp_send_json_error( sprintf(__( 'You do not have sufficient permissions to %s.', 'wp-mailster' ), __('Unlock mailing list', 'wp-mailster')) );
+        wp_die();
+    }
 	$mstUtils 	= MstFactory::getUtils();
 	$listUtils 	= MstFactory::getMailingListUtils();
 	$resultArray = array();

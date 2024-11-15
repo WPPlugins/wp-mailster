@@ -11,6 +11,9 @@ if ( ! $lid ) {
 	}
 }
 
+if ( ! current_user_can( 'manage_options' ) ) {
+    wp_die( sprintf(__( 'You do not have sufficient permissions to %s.', 'wp-mailster' ), __('Edit mailing list', 'wp-mailster')) );
+}
 
 if(isset($_POST['add_user']) && $_POST['add_user'] == 'add') {
 	$message = $this->wpmst_view_message("updated", __("New user added successfully.", 'wp-mailster'));
@@ -622,6 +625,7 @@ function removeTableRowWithRowNr(rowNr){
             type: "POST",
             data: {
                 action: 'wpmst_delete_notify',
+                _wpnonce: jQuery('#wpmst-delnotify-nonce').val(),
                 notifyId: notifyId,
                 rowNr: rowNr
             },

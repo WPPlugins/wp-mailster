@@ -27,13 +27,11 @@ class Mst_group_members extends Mst_WP_List_Table {
 
 	/** Class constructor */
 	public function __construct() {
-
 		parent::__construct( array(
 			'singular' => __( 'Group Member', 'wp-mailster' ), //singular name of the listed records
 			'plural'   => __( 'Group Members', 'wp-mailster' ), //plural name of the listed records
 			'ajax'     => false //does this table support ajax?
         ) );
-
 	}
 
 	/**
@@ -45,22 +43,14 @@ class Mst_group_members extends Mst_WP_List_Table {
 	 * @return mixed
 	 */
 	public static function mst_get_group_members( $per_page = 20, $page_number = 1 ) {
-
 		global $wpdb;
 
 		$sql = "SELECT * FROM {$wpdb->prefix}mailster_group_users";
-
-		if ( ! empty( $_REQUEST['orderby'] ) ) {
-			$sql .= ' ORDER BY ' . sanitize_sql_orderby( $_REQUEST['orderby'] );
-			$sql .= ! empty( $_REQUEST['order'] ) ? ' ' . sanitize_text_field( $_REQUEST['order'] ) : ' ASC';
-		}
-
+        $sql .= self::getOrderByClause(array('name', 'email', 'role'), 'name');
 		$sql .= " LIMIT $per_page";
 		$sql .= ' OFFSET ' . ( $page_number - 1 ) * $per_page;
 
-
 		$result = $wpdb->get_results( $sql, 'ARRAY_A' );
-
 		return $result;
 	}
 
@@ -86,9 +76,7 @@ class Mst_group_members extends Mst_WP_List_Table {
 	 */
 	public static function record_count() {
 		global $wpdb;
-
 		$sql = "SELECT COUNT(*) FROM {$wpdb->prefix}mailster_group_users";
-
 		return $wpdb->get_var( $sql );
 	}
 
@@ -130,7 +118,6 @@ class Mst_group_members extends Mst_WP_List_Table {
 	 * @return string
 	 */
 	function column_name( $item ) {
-
         $delete_nonce = wp_create_nonce( 'mst_delete_group_user' );
 		$edit_nonce = wp_create_nonce( 'mst_edit_group_user' );
 		if( $item["name"] == "" ) {
@@ -206,7 +193,6 @@ class Mst_group_members extends Mst_WP_List_Table {
 	 * Handles data query and filter, sorting, and pagination.
 	 */
 	public function prepare_items() {
-
 		$this->_column_headers = $this->get_column_info();
 
 		/** Process bulk action */

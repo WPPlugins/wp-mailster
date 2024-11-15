@@ -4,6 +4,7 @@
 ?>
 
 <input type="hidden" id="ajax_url" name="ajax_url" value="<?php echo admin_url('admin-ajax.php') ?>">
+<input type="hidden" id="wpmst-delnotify-nonce" value="<?php echo wp_create_nonce('wpmst_del_notify'); ?>" />
 <table class="form-table">
 	<tbody>
 		<?php

@@ -117,7 +117,9 @@ class MstMailingListMailbox
 			$res = $this->markOrDeleteOrMoveMail($nr, false, '', true, false, '');
 		}else{
 			$log->debug('No mail to remove from mailbox', MstConsts::LOGENTRY_MAIL_RETRIEVE);
+            $nr = 0;
 		}
+        return $nr;
 	}
 	
 	function removeAllMailsFromMailbox(){		
@@ -136,6 +138,7 @@ class MstMailingListMailbox
 			$res = $this->markOrDeleteOrMoveMail($nr, false, '', true, false, '');
 			$nr++;
 		}
+        return ($nr-1);
 	}
 	
 	function getInboxStatus(){		

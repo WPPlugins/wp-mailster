@@ -1,7 +1,18 @@
 == Changelog ==
 
+= 1.8.17 =
+*Release Date - November 15th, 2024*
+*   [Bug Fix] Fix for when certain email character set conversion lead to an empty email body
+*   [Bug Fix] Fix SQL Injection vulnerabilities (attacks require user role of Contributor or higher)
+*   [Bug Fix] Fix Cross Site Scripting (XSS) vulnerabilities (attacks require user role of Contributor or higher)
+*   [Bug Fix] Fix Sensitive Data Exposure vulnerability (vulnerability exists only when CSV exports have been done)
+*   [Bug Fix] Fix Sensitive Data Exposure vulnerability (attacks require user role of Subscriber or higher)
+*   [Bug Fix] Fix Settings change vulnerabilities
+*   [Bug Fix] Fix Arbitrary Content Deletion vulnerabilities
+
 = 1.8.16 =
 *Release Date - October 28th, 2024*
+*   [Improvement] WordPress 6.7 compatibility (marker)
 *   [Bug Fix] Security fix to close Cross Site Scripting (XSS) vulnerability
 
 = 1.8.15 =

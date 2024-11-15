@@ -2,7 +2,7 @@
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, mailman alternative, group email
 Tested up to: 6.7
-Stable tag: 1.8.16.0
+Stable tag: 1.8.17.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,11 +51,11 @@ This plugin has been tested on various browsers thanks to [BrowserStack](https:/
 When you want to use WP Mailster you don't need to browse to a website, login and do something to send the message there - you just use your favorite mail client.
 Simply write an email to the mailing list's address - and nothing else. So use Gmail, Outlook, Thunderbird, a Webmailer, any way you like - just send it to the mailing list address you have setup in WP Mailster.
 
-= Why take the emails so long to be delivered? How can I speed up sending?  =
+= Why take the emails so long to be delivered? How can I speed up sending? =
 WP Mailster is a part of WordPress which is a PHP based web application. That means: it can not act/run without being triggered and it can not run forever when triggered. This is a technical limitation coming from PHP, not from WP Mailster or WordPress.
 Triggering means that somebody accesses the site. During the page load WP Mailster is handling the jobs to do (mail retrieving/sending). Thus mails can only be send/retrieved when somebody is browsing your site, otherwise the delivery is delayed or never done. As your site might not be browsed every few minutes 24×7 we recommend you to use a cronjob that opens the site periodically. We have a guide on our website on how to set that up.
 
-= What are send errors?  =
+= What are send errors? =
 The send errors are messages your email server is giving back to WP Mailster basically saying "I will not forward this message". Then WP Mailster sending for some time but eventually stops which is what you see happening.
 The cause can be a lot of things, e.g. hitting send limits (per hour/day) or sending email with content that the server does not like.
 You need to find out what your email servers are telling WP Mailster. Please follow our troubleshooting guide on our site.
@@ -100,6 +100,10 @@ The same thing applies if someone leaves: the user only needs to be removed form
 
 So to sum up: if you run many lists and have many users that are largely managed by the admin, then it might be handy to organize users in groups and add the groups as the recipients.
 
+= How can I report security bugs? =
+You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team help validate, triage and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/wp-mailster)
+
+
 == Screenshots ==
 
 1. The dashboard provides an overview of the overall status (mailing list, #emails etc.)
@@ -115,8 +119,19 @@ So to sum up: if you run many lists and have many users that are largely managed
 
 == Changelog ==
 
+= 1.8.17 =
+*Release Date - November 15th, 2024*
+*   [Bug Fix] Fix for when certain email character set conversion lead to an empty email body
+*   [Bug Fix] Fix SQL Injection vulnerabilities (attacks require user role of Contributor or higher)
+*   [Bug Fix] Fix Cross Site Scripting (XSS) vulnerabilities (attacks require user role of Contributor or higher)
+*   [Bug Fix] Fix Sensitive Data Exposure vulnerability (vulnerability exists only when CSV exports have been done)
+*   [Bug Fix] Fix Sensitive Data Exposure vulnerability (attacks require user role of Subscriber or higher)
+*   [Bug Fix] Fix Settings change vulnerabilities
+*   [Bug Fix] Fix Arbitrary Content Deletion vulnerabilities
+
 = 1.8.16 =
 *Release Date - October 28th, 2024*
+*   [Improvement] WordPress 6.7 compatibility (marker)
 *   [Bug Fix] Security fix to close Cross Site Scripting (XSS) vulnerability
 
 = 1.8.15 =

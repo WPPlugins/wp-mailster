@@ -34,7 +34,6 @@ class Mst_queued extends Mst_WP_List_Table {
 			'plural'   => __( 'Queued Emails', 'wp-mailster' ), //plural name of the servered records
 			'ajax'     => true //does this table support ajax?
         ) );
-
 	}
 
 	/**
@@ -47,22 +46,13 @@ class Mst_queued extends Mst_WP_List_Table {
 	 */
 	public static function mst_get_queued( $per_page = 20, $page_number = 1) {
 		global $wpdb;
+
         $sql = self::getQueuedMailsQuery();
-
-		if ( ! empty( $_REQUEST['orderby'] ) ) {
-			$sql .= ' ORDER BY ' . sanitize_sql_orderby( $_REQUEST['orderby'] );
-			$sql .= ! empty( $_REQUEST['order'] ) ? ' ' . sanitize_text_field( $_REQUEST['order'] ) : ' ASC';
-		} else {
-            $sql .= ' ORDER BY mail_id ASC' ;
-            $_REQUEST['orderby'] = 'mail_id';
-            $_REQUEST['order'] = 'ASC';
-        }
-
+        $sql .= self::getOrderByClause(array('name', 'email', 'mail_id'), 'mail_id');
 		$sql .= " LIMIT $per_page";
 		$sql .= ' OFFSET ' . ( $page_number - 1 ) * $per_page;
 
 		$result = $wpdb->get_results( $sql, 'ARRAY_A' );
-
 		return $result;
 	}
 
@@ -220,7 +210,6 @@ class Mst_queued extends Mst_WP_List_Table {
 	 * Handles data query and filter, sorting, and pagination.
 	 */
 	public function prepare_items() {
-
 		$this->_column_headers = $this->get_column_info();
 
 		/** Process bulk action */
