@@ -17,10 +17,10 @@
  * or see http://www.gnu.org/licenses/.
  */
 
-
-if ( preg_match( '#' . basename( __FILE__ ) . '#', $_SERVER['PHP_SELF'] ) ) {
-    die( 'These are not the droids you are looking for.' );
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Not the droids
 }
+
 
 /* Subscribe / Unsubscribe Shortcodes [mst_subscribe] and [mst_unsubscribe] */
 class mst_frontend_subscribe extends wpmst_mailster {

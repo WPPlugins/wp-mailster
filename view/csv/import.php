@@ -1,537 +1,562 @@
 <?php
-	if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
-		die( 'These are not the droids you are looking for.' );
-	}
-	$users = null;
-    $inputVarOffset = 40;
+/**
+ * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
+ * @license GNU/GPL, see license.txt
+ * WP Mailster is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License 2
+ * as published by the Free Software Foundation.
+ *
+ * WP Mailster is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with WP Mailster; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA
+ * or see http://www.gnu.org/licenses/.
+ */
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Not the droids
+}
+
+$users = null;
+$inputVarOffset = 40;
+
+$importtask = ( isset( $_POST['importtask'] ) ) ? sanitize_text_field( $_POST['importtask'] ) : "";
+$targetgroup = ( isset( $_POST['targetgroup'] ) ) ? intval( $_POST['targetgroup'] ) : 0;
+$targetlist = ( isset( $_POST['targetlist'] ) ) ? intval( $_POST['targetlist'] ) : 0;
+$duplicateopt = ( isset( $_POST['duplicateopt'] ) ) ? intval( $_POST['duplicateopt'] ) : 0;
+$newgroupname = ( isset( $_POST['newgroupname'] ) ) ? sanitize_text_field( $_POST['newgroupname'] ) : "";
+$importtarget = ( isset( $_POST['importtarget'] ) ) ? sanitize_text_field( $_POST['importtarget'] ) : "";
+
+$listsModel = MstFactory::getListsModel();
+$groupsModel = MstFactory::getGroupModel();
+$groupUsersModel = MstFactory::getGroupUsersModel();
+$groups = $groupsModel->getAllGroups();
+$mailLists = $listsModel->getData();
+$mstUtils = MstFactory::getUtils();
+
+$messages = array();
+
+if(isset($_POST['task'])){ // if any post/submit has been done check for replay
+    $nonce = isset( $_REQUEST['_wpnonce'] ) ? sanitize_text_field( $_REQUEST['_wpnonce'] ) : '';
+    if ( ! wp_verify_nonce( $nonce, 'mst_import_' . sanitize_text_field($_POST['task']) ) ) {
+        die( 'Stop CSRF!' );
+    }
+}
+
+//** start step 1
+if(isset($_POST['task']) && $_POST['task'] == "startimport") {
+    $log       = MstFactory::getLogger();
+    $mailUtils = MstFactory::getMailUtils();
+
+    $filePath = ( isset( $_POST['filepath'] ) ) ? sanitize_text_field( $_POST['filepath'] ) : "";
+    $autoFormat = ( isset( $_POST['autoformat'] ) ) ? intval( $_POST['autoformat'] ) : 0;
+    $autoFormat = ($autoFormat > 0 ? true : false);
+
+    $delimiter = ( isset( $_POST['delimiter'] ) ) ? sanitize_text_field( $_POST['delimiter'] ) : "";
+    $dataorder = ( isset( $_POST['dataorder'] ) ) ? sanitize_text_field( $_POST['dataorder'] ) : "";
     $importtask = ( isset( $_POST['importtask'] ) ) ? sanitize_text_field( $_POST['importtask'] ) : "";
-    $targetgroup = ( isset( $_POST['targetgroup'] ) ) ? intval( $_POST['targetgroup'] ) : 0;
-    $targetlist = ( isset( $_POST['targetlist'] ) ) ? intval( $_POST['targetlist'] ) : 0;
-    $duplicateopt = ( isset( $_POST['duplicateopt'] ) ) ? intval( $_POST['duplicateopt'] ) : 0;
-    $newgroupname = ( isset( $_POST['newgroupname'] ) ) ? sanitize_text_field( $_POST['newgroupname'] ) : "";
-    $importtarget = ( isset( $_POST['importtarget'] ) ) ? sanitize_text_field( $_POST['importtarget'] ) : "";
+    $targetgroup = ( isset( $_POST['targetgroup'] ) ) ? sanitize_text_field( $_POST['targetgroup'] ) : "";
+    $duplicateopt = ( isset( $_POST['duplicateopt'] ) ) ? sanitize_text_field( $_POST['duplicateopt'] ) : "";
+    $targetlist = ( isset( $_POST['targetlist'] ) ) ? sanitize_text_field( $_POST['targetlist'] ) : "";
+    $newGroupName = ( isset( $_POST['newgroupname'] ) ) ? sanitize_text_field( $_POST['newgroupname'] ) : "";
+    $dataSource = ( isset( $_POST['datasource'] ) ) ? sanitize_text_field( $_POST['datasource'] ) : "";
 
-	$listsModel = MstFactory::getListsModel();
-	$groupsModel = MstFactory::getGroupModel();
-	$groupUsersModel = MstFactory::getGroupUsersModel();
-	$groups = $groupsModel->getAllGroups();
-	$mailLists = $listsModel->getData();
-	$mstUtils = MstFactory::getUtils();
+    $uploaded = false;
+    $log->debug( 'Starting CSV import...' );
+    $log->debug( 'Data Source: ' . $dataSource );
+    if ( $dataSource == 'local_file' ) {
+        $log->debug( 'Source: Local file, we need to upload' );
+        // local file, so we have to upload it first
+        if ( ! function_exists( 'wp_handle_upload' ) ) {
+            require_once( ABSPATH . 'wp-admin/includes/file.php' );
+        }
+        $result = wpmst_parse_file_errors( $_FILES['filepath_local'] );
 
-	$messages = array();
-	
-	//** start step 1
-	if(isset($_POST['task']) && $_POST['task'] == "startimport") {
-		$log       = MstFactory::getLogger();
-		$mailUtils = MstFactory::getMailUtils();
+        if ( $result['error'] ) {
+            $log->error( 'ERROR when checking parse file errors: ' . $result['error'] );
+            $messages[] = '<p>ERROR: ' . $result['error'] . '</p>';
+        } else {
+            //do the import
+            $uploaded = true;
+        }
+        $uploadedfile = $_FILES['filepath_local'];
+        $filePath = $_FILES["filepath_local"]["tmp_name"];
+    } else {
+        $log->debug( 'Source: Server file, NO need to upload' );
+        // server file, should be uploaded
+        $uploaded = true;
+        $filePath = get_home_path() . "/" . $filePath; // source file for import
+    }
+    $log->debug( 'Filepath: ' . $filePath );
+    $log->debug( 'Uploaded: ' . ($uploaded ? 'Yes' : 'No') );
 
-        $filePath = ( isset( $_POST['filepath'] ) ) ? sanitize_text_field( $_POST['filepath'] ) : "";
-        $autoFormat = ( isset( $_POST['autoformat'] ) ) ? intval( $_POST['autoformat'] ) : 0;
-		$autoFormat = ($autoFormat > 0 ? true : false);
+    // Auto detect line endings, to deal with Mac line endings...
+    $oldLineEndingSetting = ini_get( 'auto_detect_line_endings' );
+    ini_set( 'auto_detect_line_endings', true );
 
-        $delimiter = ( isset( $_POST['delimiter'] ) ) ? sanitize_text_field( $_POST['delimiter'] ) : "";
-        $dataorder = ( isset( $_POST['dataorder'] ) ) ? sanitize_text_field( $_POST['dataorder'] ) : "";
-        $importtask = ( isset( $_POST['importtask'] ) ) ? sanitize_text_field( $_POST['importtask'] ) : "";
-        $targetgroup = ( isset( $_POST['targetgroup'] ) ) ? sanitize_text_field( $_POST['targetgroup'] ) : "";
-        $duplicateopt = ( isset( $_POST['duplicateopt'] ) ) ? sanitize_text_field( $_POST['duplicateopt'] ) : "";
-        $targetlist = ( isset( $_POST['targetlist'] ) ) ? sanitize_text_field( $_POST['targetlist'] ) : "";
-        $newGroupName = ( isset( $_POST['newgroupname'] ) ) ? sanitize_text_field( $_POST['newgroupname'] ) : "";
-        $dataSource = ( isset( $_POST['datasource'] ) ) ? sanitize_text_field( $_POST['datasource'] ) : "";
-
-		$uploaded = false;
-		$log->debug( 'Starting CSV import...' );
-		$log->debug( 'Data Source: ' . $dataSource );
-		if ( $dataSource == 'local_file' ) {
-			$log->debug( 'Source: Local file, we need to upload' );
-			// local file, so we have to upload it first
-			if ( ! function_exists( 'wp_handle_upload' ) ) {
-				require_once( ABSPATH . 'wp-admin/includes/file.php' );
-			}
-			$result = wpmst_parse_file_errors( $_FILES['filepath_local'] );
-
-			if ( $result['error'] ) {
-				$log->error( 'ERROR when checking parse file errors: ' . $result['error'] );
-				$messages[] = '<p>ERROR: ' . $result['error'] . '</p>';
-			} else {
-				//do the import
-				$uploaded = true;
-			}
-			$uploadedfile = $_FILES['filepath_local'];
-			$filePath = $_FILES["filepath_local"]["tmp_name"];
-		} else {
-			$log->debug( 'Source: Server file, NO need to upload' );
-			// server file, should be uploaded
-			$uploaded = true;
-			$filePath = get_home_path() . "/" . $filePath; // source file for import
-		}
-		$log->debug( 'Filepath: ' . $filePath );
-		$log->debug( 'Uploaded: ' . ($uploaded ? 'Yes' : 'No') );
-		
-		// Auto detect line endings, to deal with Mac line endings...
-		$oldLineEndingSetting = ini_get( 'auto_detect_line_endings' );
-		ini_set( 'auto_detect_line_endings', true );
-				
-        $autoFormatRecognized = false;
-        $hasHeader = false;
-		if($autoFormat){
-			$maxLinesToCheck = 5;
-			$filePointer = @fopen($filePath, "r");
-            $lines = array();
-			if($filePointer){
-				$currLine = 0;
-				while( ($line = fgets($filePointer, 500)) !== false && $currLine++ <= $maxLinesToCheck){
-					$lines[] = $line;
-				}
-			}
-			$formatObject = detectCSVformat($lines);
-            if($formatObject){
-                $delimiter = $formatObject->delimiter;
-                $dataorder = $formatObject->dataorder;
-                $hasHeader = $formatObject->hasHeader;
-                $autoFormatRecognized = true;
-            }else{
-                $messages[] = __("CSV format not recognized", 'wp-mailster');
+    $autoFormatRecognized = false;
+    $hasHeader = false;
+    if($autoFormat){
+        $maxLinesToCheck = 5;
+        $filePointer = @fopen($filePath, "r");
+        $lines = array();
+        if($filePointer){
+            $currLine = 0;
+            while( ($line = fgets($filePointer, 500)) !== false && $currLine++ <= $maxLinesToCheck){
+                $lines[] = $line;
             }
-		}
-		
-		if($uploaded == true && (!$autoFormat || ($autoFormat && $autoFormatRecognized))){
-			$filePointer = @fopen( $filePath, "r" );
-			if ( $filePointer ) {
-				$i = 0;
-                $users = array();
-                $log->debug( 'Got file handle of file ' . $filePath );
-				$log->debug( 'Working with delimiter: ' . $delimiter );
-				while ( ( $data = fgetcsv( $filePointer, 500, $delimiter ) ) !== false ) {
-                    if($hasHeader){
-                        $log->debug('File format has header, thus skip first line');
-                        if ( ( $data = fgetcsv( $filePointer, 500, $delimiter ) ) === false ) {
-                            break; // leave when no more lines
-                        }
-                        $hasHeader = false; // set to false since we already skipped this line
+        }
+        $formatObject = detectCSVformat($lines);
+        if($formatObject){
+            $delimiter = $formatObject->delimiter;
+            $dataorder = $formatObject->dataorder;
+            $hasHeader = $formatObject->hasHeader;
+            $autoFormatRecognized = true;
+        }else{
+            $messages[] = __("CSV format not recognized", 'wp-mailster');
+        }
+    }
+
+    if($uploaded == true && (!$autoFormat || ($autoFormat && $autoFormatRecognized))){
+        $filePointer = @fopen( $filePath, "r" );
+        if ( $filePointer ) {
+            $i = 0;
+            $users = array();
+            $log->debug( 'Got file handle of file ' . $filePath );
+            $log->debug( 'Working with delimiter: ' . $delimiter );
+            while ( ( $data = fgetcsv( $filePointer, 500, $delimiter ) ) !== false ) {
+                if($hasHeader){
+                    $log->debug('File format has header, thus skip first line');
+                    if ( ( $data = fgetcsv( $filePointer, 500, $delimiter ) ) === false ) {
+                        break; // leave when no more lines
                     }
-					if ( ! is_null( $data ) ) {
-						$log->debug( 'Data No ' . $i . ' #cols: ' . count( $data ) );
-                        if(isset($data[0]) && (isset($data[1]) || (strtolower($dataorder) === 'email_only')))	{
-                            $users[$i] = array();
+                    $hasHeader = false; // set to false since we already skipped this line
+                }
+                if ( ! is_null( $data ) ) {
+                    $log->debug( 'Data No ' . $i . ' #cols: ' . count( $data ) );
+                    if(isset($data[0]) && (isset($data[1]) || (strtolower($dataorder) === 'email_only')))	{
+                        $users[$i] = array();
 
-                            $firstEnc  = mb_detect_encoding( $data[0] . ' ', 'UTF-8, ISO-8859-1, ISO-8859-15' );
-							if ( $firstEnc == 'UTF-8' ) {
-								$first = utf8_decode( $data[0] );
-								if ( substr( $first, 0, 1 ) == '?' ) {
-									$first = substr( $first, 1 );
-								}
-							} else {
-								$first = mb_convert_encoding( $data[0], 'UTF-8', $firstEnc );
-							}
-
-                            if(isset($data[1])){
-                                $secondEnc = mb_detect_encoding( $data[1] . ' ', 'UTF-8, ISO-8859-1, ISO-8859-15' );
-                                if ( $secondEnc == 'UTF-8' ) {
-                                    $second = utf8_decode( $data[1] );
-                                } else {
-                                    $second = mb_convert_encoding( $data[1], 'UTF-8', $secondEnc );
-                                }
-                            }else{
-                                $second = ''; // we don't have a second entry
+                        $firstEnc  = mb_detect_encoding( $data[0] . ' ', 'UTF-8, ISO-8859-1, ISO-8859-15' );
+                        if ( $firstEnc == 'UTF-8' ) {
+                            $first = utf8_decode( $data[0] );
+                            if ( substr( $first, 0, 1 ) == '?' ) {
+                                $first = substr( $first, 1 );
                             }
+                        } else {
+                            $first = mb_convert_encoding( $data[0], 'UTF-8', $firstEnc );
+                        }
 
-							$first  = htmlentities( $first );
-							$second = htmlentities( $second );
-                            if(strtolower($dataorder) === 'email_only'){
-                                $email = $first;
-                                $name = $second;
-                            }elseif ( strtolower( $dataorder ) == 'name_del_email' ) {
-								$name  = $first;
-								$email = $second;
-							} else {
-                                $email = $first;
-								$name  = $second;
-							}
-							if ( is_email( $email ) && $mailUtils->isValidEmail( $email ) ) {
-								$users[ $i ]['name']  = $name;
-								$users[ $i ]['email'] = $email;
-								$i ++;
-							} else {
-								$log->debug( 'CSV file contains for user "' . $name . '" invalid email: ' . $email );
-								$messages[] = 'CSV file contains for user "' . $name . '" invalid email: ' . $email. '<br>';
-							}
-						} else {
-							$log->debug( 'Skipping incomplete line: ' . print_r( $data, true ) );
-						}
-					} else {
-						$log->debug( 'Skipping invalid line' );
-					}
-				}
-				$log->debug( 'Close file handle' );
-				fclose( $filePointer );
+                        if(isset($data[1])){
+                            $secondEnc = mb_detect_encoding( $data[1] . ' ', 'UTF-8, ISO-8859-1, ISO-8859-15' );
+                            if ( $secondEnc == 'UTF-8' ) {
+                                $second = utf8_decode( $data[1] );
+                            } else {
+                                $second = mb_convert_encoding( $data[1], 'UTF-8', $secondEnc );
+                            }
+                        }else{
+                            $second = ''; // we don't have a second entry
+                        }
 
-                $userCount = count( $users );
-                $maxInputVars = ini_get('max_input_vars');
-                if($maxInputVars > 0 && $maxInputVars > $inputVarOffset){
-                    $maxInputVars = $maxInputVars - $inputVarOffset; // we need some variables for the control handling...
-                    $maxInputVars = floor($maxInputVars/2); // we need two (name + email) inputs per user entry
+                        $first  = htmlentities( $first );
+                        $second = htmlentities( $second );
+                        if(strtolower($dataorder) === 'email_only'){
+                            $email = $first;
+                            $name = $second;
+                        }elseif ( strtolower( $dataorder ) == 'name_del_email' ) {
+                            $name  = $first;
+                            $email = $second;
+                        } else {
+                            $email = $first;
+                            $name  = $second;
+                        }
+                        if ( is_email( $email ) && $mailUtils->isValidEmail( $email ) ) {
+                            $users[ $i ]['name']  = $name;
+                            $users[ $i ]['email'] = $email;
+                            $i ++;
+                        } else {
+                            $log->debug( 'CSV file contains for user "' . $name . '" invalid email: ' . $email );
+                            $messages[] = 'CSV file contains for user "' . $name . '" invalid email: ' . $email. '<br>';
+                        }
+                    } else {
+                        $log->debug( 'Skipping incomplete line: ' . print_r( $data, true ) );
+                    }
+                } else {
+                    $log->debug( 'Skipping invalid line' );
                 }
-                if($maxInputVars < $userCount){
-                    $log->warning(sprintf(__('Your server only supports importing a maximum of %d entries at once!', 'wp-mailster'), $maxInputVars ));
-                    $messages[] = sprintf(__('Your server only supports importing a maximum of %d entries at once!', 'wp-mailster'), $maxInputVars ).'<br>';
-                }
-
-				$log->debug( 'File imported successfully, #data sets loaded: ' . $userCount.' (max input: '.$maxInputVars.')' );
-				$messages[] = __("File Loaded Successfully", 'wp-mailster');
-
-				reviewimports();
-			} else {
-				$messages[] = __("File not found", 'wp-mailster');
-				$log->debug( 'Could NOT get file handle for file ' . $filePath );
-				import();
-			}
-		} else {
-            if(!$uploaded){
-                $messages[] = __("File not found", 'wp-mailster');
-                $log->debug( 'Could NOT upload file ' . $filePath );
             }
-			import();
-		}
-		ini_set( 'auto_detect_line_endings', $oldLineEndingSetting );
-	} else if(isset($_POST['task']) && $_POST['task'] == "saveimport") {
-		$messages = saveimport();
-	}
+            $log->debug( 'Close file handle' );
+            fclose( $filePointer );
 
-	$titleTxt = __( 'CSV Import', 'wp-mailster' );
-	if($users){
-		$titleTxt = $titleTxt . ' (' . __( 'step', 'wp-mailster' ) . ' 2/2)';
-	}else{
-		$titleTxt = $titleTxt . ' (' . __( 'step', 'wp-mailster' ) . ' 1/2)';
-	}
-	//** end step 1
-	
-	function detectCSVformat($sampleLinesfromCSV)
-	{
-        $log = MstFactory::getLogger();
-		$mailUtils = MstFactory::getMailUtils();
-		$mailer = MstFactory::getMailer();
-		
-		if(count($sampleLinesfromCSV)<=0){
-            $log->debug('detectCSVformat No lines, no detection possible');
-			return false; // no detection possible
-		}
-		
-		$foundFormat = false;
-		$foundDelimiter = '';
-		$foundDataorder = '';
-		
-		$delimiterCandidates = array();
-		$delimiterCandidates[] = ',';
-		$delimiterCandidates[] = ';';
-		$delimiterCandidates[] = '|';
-		$delimiterCandidates[] = "\t";
-		
-		$nameHeaderCandidates = array();
-		$nameHeaderCandidates[] = 'name';
-		$nameHeaderCandidates[] = 'full name';
-        $nameHeaderCandidates[] = 'sure name';
-		
-		$emailHeaderCandidates = array();
-        $emailHeaderCandidates[] = 'mail';
-		$emailHeaderCandidates[] = 'email';
-		$emailHeaderCandidates[] = 'e-mail';
-        $emailHeaderCandidates[] = 'email address';
-        $emailHeaderCandidates[] = 'e-mail address';
+            $userCount = count( $users );
+            $maxInputVars = ini_get('max_input_vars');
+            if($maxInputVars > 0 && $maxInputVars > $inputVarOffset){
+                $maxInputVars = $maxInputVars - $inputVarOffset; // we need some variables for the control handling...
+                $maxInputVars = floor($maxInputVars/2); // we need two (name + email) inputs per user entry
+            }
+            if($maxInputVars < $userCount){
+                $log->warning(sprintf(__('Your server only supports importing a maximum of %d entries at once!', 'wp-mailster'), $maxInputVars ));
+                $messages[] = sprintf(__('Your server only supports importing a maximum of %d entries at once!', 'wp-mailster'), $maxInputVars ).'<br>';
+            }
 
-        $log->debug('detectCSVformat check sample line: '.$sampleLinesfromCSV[0]);
-		
-		$foundHeaderLine = false;
-		$firstLine = trim(strtolower($sampleLinesfromCSV[0]));
-		foreach($nameHeaderCandidates AS $nameHeader){
-			foreach($emailHeaderCandidates AS $emailHeader){
-				foreach($delimiterCandidates AS $delimiter){
-					$matchCombinations = array();
-					
-					$matchCombination = new stdClass();
-					$matchCombination->delimiter = $delimiter;
-					$matchCombination->dataorder = 'name_del_email';
-					$matchCombination->line = trim(strtolower($nameHeader)).$delimiter.trim(strtolower($emailHeader));					
-					$matchCombinations[] = $matchCombination;
-					
-					$matchCombination = new stdClass();
-					$matchCombination->delimiter = $delimiter;
-					$matchCombination->dataorder = 'name_del_email';
-					$matchCombination->line = trim(strtolower($nameHeader)).$delimiter.' '.trim(strtolower($emailHeader));					
-					$matchCombinations[] = $matchCombination;					
-					
-					$matchCombination = new stdClass();
-					$matchCombination->delimiter = $delimiter;
-					$matchCombination->dataorder = 'name_del_email';
-					$matchCombination->line = trim(strtolower($nameHeader)).' '.$delimiter.trim(strtolower($emailHeader));					
-					$matchCombinations[] = $matchCombination;	
-					
-					$matchCombination = new stdClass();
-					$matchCombination->delimiter = $delimiter;
-					$matchCombination->dataorder = 'name_del_email';
-					$matchCombination->line = trim(strtolower($nameHeader)).' '.$delimiter.' '.trim(strtolower($emailHeader));					
-					$matchCombinations[] = $matchCombination;
-					
-					
-					$matchCombination = new stdClass();
-					$matchCombination->delimiter = $delimiter;
-					$matchCombination->dataorder = 'email_del_name';
-					$matchCombination->line = trim(strtolower($emailHeader)).$delimiter.trim(strtolower($nameHeader));					
-					$matchCombinations[] = $matchCombination;
-					
-					$matchCombination = new stdClass();
-					$matchCombination->delimiter = $delimiter;
-					$matchCombination->dataorder = 'email_del_name';
-					$matchCombination->line = trim(strtolower($emailHeader)).$delimiter.' '.trim(strtolower($nameHeader));					
-					$matchCombinations[] = $matchCombination;					
-					
-					$matchCombination = new stdClass();
-					$matchCombination->delimiter = $delimiter;
-					$matchCombination->dataorder = 'email_del_name';
-					$matchCombination->line = trim(strtolower($emailHeader)).' '.$delimiter.trim(strtolower($nameHeader));					
-					$matchCombinations[] = $matchCombination;	
-					
-					$matchCombination = new stdClass();
-					$matchCombination->delimiter = $delimiter;
-					$matchCombination->dataorder = 'email_del_name';
-					$matchCombination->line = trim(strtolower($emailHeader)).' '.$delimiter.' '.trim(strtolower($nameHeader));					
-					$matchCombinations[] = $matchCombination;
-					
-					foreach($matchCombinations AS $matchCombination){
-						if($firstLine === $matchCombination->line){
-							$foundHeaderLine = true;
-							$foundDelimiter = $matchCombination->delimiter;
-							$foundDataorder = $matchCombination->dataorder;
-                            $log->debug('detectCSVformat Found Header line, order: '.$foundDataorder.', delimiter: '.$foundDelimiter);
-							break;
-						}					
-					}
-					if($foundHeaderLine){
-						break;
-					}
-					
-				}
-				if($foundHeaderLine){
-					break;
-				}
-			}
-			if($foundHeaderLine){
-				break;
-			}
-		}
-		
-		if($foundHeaderLine){
-			$foundFormat = true;
-		}
-		
-		if(!$foundFormat){ // have not found fitting header, thus we will search based on content
-            $log->debug('detectCSVformat Did not find fitting header');
-			$mostFindings = 0;
-			$bestDelimiter = ',';
-			foreach($delimiterCandidates AS $delimiterCandidate){
-				$foundColumns = 0;
-				foreach($sampleLinesfromCSV AS $line){
-					$lineParts = explode($delimiterCandidate, $line);
-					$foundColumns += count($lineParts);
-				}
-				if($foundColumns > $mostFindings){
-					$mostFindings = $foundColumns;
-					$bestDelimiter = $delimiterCandidate;
-				}
-			}
-			
-			if($mostFindings > 0){
-				$foundDelimiter = $bestDelimiter;
-				$testLine = $sampleLinesfromCSV[0];
-                $log->debug('detectCSVformat Most Findings with delimiter: '.$foundDelimiter);
-				if(count($sampleLinesfromCSV) > 1 && strlen($sampleLinesfromCSV[1]) > 3){
-					$testLine = $sampleLinesfromCSV[1]; // look at second line if possible (better in the chance there is a header that was not recognized)
-				}
-				$lineParts = explode($foundDelimiter, $testLine);
-                $firstEmailCandidate = $lineParts[0];
-                $log->debug('detectCSVformat firstEmailCandidate: '.$firstEmailCandidate);
-                $firstCmsCheck = $mailer->validateAddress($firstEmailCandidate);
-                $firstMstCheck = $mailUtils->isValidEmail($firstEmailCandidate);
+            $log->debug( 'File imported successfully, #data sets loaded: ' . $userCount.' (max input: '.$maxInputVars.')' );
+            $messages[] = __("File Loaded Successfully", 'wp-mailster');
 
-                if(count($lineParts) > 1){
-                    $secondEmailCandidate = $lineParts[1];
-                    $log->debug('detectCSVformat secondEmailCandidate: '.$secondEmailCandidate);
-                    $secondCmsCheck = $mailer->validateAddress($secondEmailCandidate);
-                    $secondMstCheck = $mailUtils->isValidEmail($secondEmailCandidate);
-                }else{
-                    $secondEmailCandidate = null;
-                    $log->debug('detectCSVformat secondEmailCandidate NONE, i.e. no second column');
-                    $secondCmsCheck = $secondMstCheck = false;
-                }
+            reviewimports();
+        } else {
+            $messages[] = __("File not found", 'wp-mailster');
+            $log->debug( 'Could NOT get file handle for file ' . $filePath );
+            import();
+        }
+    } else {
+        if(!$uploaded){
+            $messages[] = __("File not found", 'wp-mailster');
+            $log->debug( 'Could NOT upload file ' . $filePath );
+        }
+        import();
+    }
+    ini_set( 'auto_detect_line_endings', $oldLineEndingSetting );
+} else if(isset($_POST['task']) && $_POST['task'] == "saveimport") {
+    $messages = saveimport();
+}
 
-                $log->debug('detectCSVformat result 1st CMS: '.$firstCmsCheck);
-                $log->debug('detectCSVformat result 1st Mst: '.$firstMstCheck);
-                $log->debug('detectCSVformat result 2nd CMS: '.$secondCmsCheck);
-                $log->debug('detectCSVformat result 2nd Mst: '.$secondMstCheck);
+$titleTxt = __( 'CSV Import', 'wp-mailster' );
+if($users){
+    $titleTxt = $titleTxt . ' (' . __( 'step', 'wp-mailster' ) . ' 2/2)';
+}else{
+    $titleTxt = $titleTxt . ' (' . __( 'step', 'wp-mailster' ) . ' 1/2)';
+}
+//** end step 1
 
-                if($secondEmailCandidate){
-                    if($firstCmsCheck || $firstMstCheck){
-                        $foundDataorder = 'email_del_name';
-                        $foundFormat = true;
-                        $log->debug('detectCSVformat Found format with ordering: '.$foundDataorder);
-                    }elseif($secondCmsCheck || $secondMstCheck){
-                        $foundDataorder = 'name_del_email';
-                        $foundFormat = true;
-                        $log->debug('detectCSVformat Found format with ordering: '.$foundDataorder);
-                    }else{
-                        $log->debug('detectCSVformat Was not able to find data ordering with line: '.$testLine);
-                    }
-                }else{
-                    if($firstCmsCheck || $firstMstCheck){
-                        $foundDataorder = 'email_only';
-                        $foundFormat = true;
-                        $log->debug('detectCSVformat Found format with ordering: '.$foundDataorder);
-                    }else{
-                        $log->debug('detectCSVformat Was not able to find data ordering with line: '.$testLine);
+function detectCSVformat($sampleLinesfromCSV)
+{
+    $log = MstFactory::getLogger();
+    $mailUtils = MstFactory::getMailUtils();
+    $mailer = MstFactory::getMailer();
+
+    if(count($sampleLinesfromCSV)<=0){
+        $log->debug('detectCSVformat No lines, no detection possible');
+        return false; // no detection possible
+    }
+
+    $foundFormat = false;
+    $foundDelimiter = '';
+    $foundDataorder = '';
+
+    $delimiterCandidates = array();
+    $delimiterCandidates[] = ',';
+    $delimiterCandidates[] = ';';
+    $delimiterCandidates[] = '|';
+    $delimiterCandidates[] = "\t";
+
+    $nameHeaderCandidates = array();
+    $nameHeaderCandidates[] = 'name';
+    $nameHeaderCandidates[] = 'full name';
+    $nameHeaderCandidates[] = 'sure name';
+
+    $emailHeaderCandidates = array();
+    $emailHeaderCandidates[] = 'mail';
+    $emailHeaderCandidates[] = 'email';
+    $emailHeaderCandidates[] = 'e-mail';
+    $emailHeaderCandidates[] = 'email address';
+    $emailHeaderCandidates[] = 'e-mail address';
+
+    $log->debug('detectCSVformat check sample line: '.$sampleLinesfromCSV[0]);
+
+    $foundHeaderLine = false;
+    $firstLine = trim(strtolower($sampleLinesfromCSV[0]));
+    foreach($nameHeaderCandidates AS $nameHeader){
+        foreach($emailHeaderCandidates AS $emailHeader){
+            foreach($delimiterCandidates AS $delimiter){
+                $matchCombinations = array();
+
+                $matchCombination = new stdClass();
+                $matchCombination->delimiter = $delimiter;
+                $matchCombination->dataorder = 'name_del_email';
+                $matchCombination->line = trim(strtolower($nameHeader)).$delimiter.trim(strtolower($emailHeader));
+                $matchCombinations[] = $matchCombination;
+
+                $matchCombination = new stdClass();
+                $matchCombination->delimiter = $delimiter;
+                $matchCombination->dataorder = 'name_del_email';
+                $matchCombination->line = trim(strtolower($nameHeader)).$delimiter.' '.trim(strtolower($emailHeader));
+                $matchCombinations[] = $matchCombination;
+
+                $matchCombination = new stdClass();
+                $matchCombination->delimiter = $delimiter;
+                $matchCombination->dataorder = 'name_del_email';
+                $matchCombination->line = trim(strtolower($nameHeader)).' '.$delimiter.trim(strtolower($emailHeader));
+                $matchCombinations[] = $matchCombination;
+
+                $matchCombination = new stdClass();
+                $matchCombination->delimiter = $delimiter;
+                $matchCombination->dataorder = 'name_del_email';
+                $matchCombination->line = trim(strtolower($nameHeader)).' '.$delimiter.' '.trim(strtolower($emailHeader));
+                $matchCombinations[] = $matchCombination;
+
+
+                $matchCombination = new stdClass();
+                $matchCombination->delimiter = $delimiter;
+                $matchCombination->dataorder = 'email_del_name';
+                $matchCombination->line = trim(strtolower($emailHeader)).$delimiter.trim(strtolower($nameHeader));
+                $matchCombinations[] = $matchCombination;
+
+                $matchCombination = new stdClass();
+                $matchCombination->delimiter = $delimiter;
+                $matchCombination->dataorder = 'email_del_name';
+                $matchCombination->line = trim(strtolower($emailHeader)).$delimiter.' '.trim(strtolower($nameHeader));
+                $matchCombinations[] = $matchCombination;
+
+                $matchCombination = new stdClass();
+                $matchCombination->delimiter = $delimiter;
+                $matchCombination->dataorder = 'email_del_name';
+                $matchCombination->line = trim(strtolower($emailHeader)).' '.$delimiter.trim(strtolower($nameHeader));
+                $matchCombinations[] = $matchCombination;
+
+                $matchCombination = new stdClass();
+                $matchCombination->delimiter = $delimiter;
+                $matchCombination->dataorder = 'email_del_name';
+                $matchCombination->line = trim(strtolower($emailHeader)).' '.$delimiter.' '.trim(strtolower($nameHeader));
+                $matchCombinations[] = $matchCombination;
+
+                foreach($matchCombinations AS $matchCombination){
+                    if($firstLine === $matchCombination->line){
+                        $foundHeaderLine = true;
+                        $foundDelimiter = $matchCombination->delimiter;
+                        $foundDataorder = $matchCombination->dataorder;
+                        $log->debug('detectCSVformat Found Header line, order: '.$foundDataorder.', delimiter: '.$foundDelimiter);
+                        break;
                     }
                 }
-			}
-		
-		}
-				
-		if($foundFormat){
-			$res = new stdClass();
-            $res->hasHeader = $foundHeaderLine;
-			$res->delimiter = $foundDelimiter;
-			$res->dataorder = $foundDataorder;
-            $log->debug('detectCSVformat Result: '.print_r($res, true));
-			return $res;
-		}else{
-            $log->debug('detectCSVformat Failed to auto detect CSV format');
-			return false;
-		}
-	}
+                if($foundHeaderLine){
+                    break;
+                }
 
-	function import()
-	{
-        $importTarget = (isset($_POST['importtarget'])) ? sanitize_text_field($_POST['importtarget']) : "";
-        set_transient('wpmst_trnsnt_import_target', $importTarget, HOUR_IN_SECONDS);
-		$groupModel = MstFactory::getGroupModel();
-		$listsModel = MstFactory::getListsModel();
-		$groupUsersModel = MstFactory::getGroupUsersModel();
-	}
+            }
+            if($foundHeaderLine){
+                break;
+            }
+        }
+        if($foundHeaderLine){
+            break;
+        }
+    }
 
-	function saveimport()
-	{
-	    $log = MstFactory::getLogger();
-        $importtask  = ( isset($_POST['importtask']) ) ? sanitize_text_field($_POST['importtask']) : "";
-        $targetgroup  = ( isset($_POST['targetgroup']) ) ? intval($_POST['targetgroup']) : 0;
-        $targetlist  = ( isset($_POST['targetlist']) ) ? intval($_POST['targetlist']) : 0;
-        $userCr  = ( isset($_POST['usercount']) ) ? intval($_POST['usercount']) : 0;
-        $newGroupName  = ( isset($_POST['newgroupname']) ) ? sanitize_text_field($_POST['newgroupname']) : "";
-        $duplicateopt  = ( isset($_POST['duplicateopt']) ) ? sanitize_text_field($_POST['duplicateopt']) : "";
+    if($foundHeaderLine){
+        $foundFormat = true;
+    }
 
-		$addedToList = false;
-		$addedToGroup = false;
+    if(!$foundFormat){ // have not found fitting header, thus we will search based on content
+        $log->debug('detectCSVformat Did not find fitting header');
+        $mostFindings = 0;
+        $bestDelimiter = ',';
+        foreach($delimiterCandidates AS $delimiterCandidate){
+            $foundColumns = 0;
+            foreach($sampleLinesfromCSV AS $line){
+                $lineParts = explode($delimiterCandidate, $line);
+                $foundColumns += count($lineParts);
+            }
+            if($foundColumns > $mostFindings){
+                $mostFindings = $foundColumns;
+                $bestDelimiter = $delimiterCandidate;
+            }
+        }
 
-		$importedCr = 0;
-		$messages = array();
-        $log->debug('saveimport userCr: '.$userCr);
-        $log->debug('saveimport duplicateopt: '.$duplicateopt);
-        $log->debug('saveimport importtask: '.$importtask);
-		for($i = 0; $i < $userCr; $i++){
-			$name 	= sanitize_text_field($_POST['name'. $i]);
-			$email	= sanitize_text_field($_POST['email'. $i]);
+        if($mostFindings > 0){
+            $foundDelimiter = $bestDelimiter;
+            $testLine = $sampleLinesfromCSV[0];
+            $log->debug('detectCSVformat Most Findings with delimiter: '.$foundDelimiter);
+            if(count($sampleLinesfromCSV) > 1 && strlen($sampleLinesfromCSV[1]) > 3){
+                $testLine = $sampleLinesfromCSV[1]; // look at second line if possible (better in the chance there is a header that was not recognized)
+            }
+            $lineParts = explode($foundDelimiter, $testLine);
+            $firstEmailCandidate = $lineParts[0];
+            $log->debug('detectCSVformat firstEmailCandidate: '.$firstEmailCandidate);
+            $firstCmsCheck = $mailer->validateAddress($firstEmailCandidate);
+            $firstMstCheck = $mailUtils->isValidEmail($firstEmailCandidate);
 
-			if($email != ''){
-				if( $name == "" ) {
-					$messages[] = sprintf( __( "User with email %s, does not have a name.", 'wp-mailster' ), $email );
-				}
+            if(count($lineParts) > 1){
+                $secondEmailCandidate = $lineParts[1];
+                $log->debug('detectCSVformat secondEmailCandidate: '.$secondEmailCandidate);
+                $secondCmsCheck = $mailer->validateAddress($secondEmailCandidate);
+                $secondMstCheck = $mailUtils->isValidEmail($secondEmailCandidate);
+            }else{
+                $secondEmailCandidate = null;
+                $log->debug('detectCSVformat secondEmailCandidate NONE, i.e. no second column');
+                $secondCmsCheck = $secondMstCheck = false;
+            }
 
-                $userId = 0;
+            $log->debug('detectCSVformat result 1st CMS: '.$firstCmsCheck);
+            $log->debug('detectCSVformat result 1st Mst: '.$firstMstCheck);
+            $log->debug('detectCSVformat result 2nd CMS: '.$secondCmsCheck);
+            $log->debug('detectCSVformat result 2nd Mst: '.$secondMstCheck);
+
+            if($secondEmailCandidate){
+                if($firstCmsCheck || $firstMstCheck){
+                    $foundDataorder = 'email_del_name';
+                    $foundFormat = true;
+                    $log->debug('detectCSVformat Found format with ordering: '.$foundDataorder);
+                }elseif($secondCmsCheck || $secondMstCheck){
+                    $foundDataorder = 'name_del_email';
+                    $foundFormat = true;
+                    $log->debug('detectCSVformat Found format with ordering: '.$foundDataorder);
+                }else{
+                    $log->debug('detectCSVformat Was not able to find data ordering with line: '.$testLine);
+                }
+            }else{
+                if($firstCmsCheck || $firstMstCheck){
+                    $foundDataorder = 'email_only';
+                    $foundFormat = true;
+                    $log->debug('detectCSVformat Found format with ordering: '.$foundDataorder);
+                }else{
+                    $log->debug('detectCSVformat Was not able to find data ordering with line: '.$testLine);
+                }
+            }
+        }
+
+    }
+
+    if($foundFormat){
+        $res = new stdClass();
+        $res->hasHeader = $foundHeaderLine;
+        $res->delimiter = $foundDelimiter;
+        $res->dataorder = $foundDataorder;
+        $log->debug('detectCSVformat Result: '.print_r($res, true));
+        return $res;
+    }else{
+        $log->debug('detectCSVformat Failed to auto detect CSV format');
+        return false;
+    }
+}
+
+function import()
+{
+    $importTarget = (isset($_POST['importtarget'])) ? sanitize_text_field($_POST['importtarget']) : "";
+    set_transient('wpmst_trnsnt_import_target', $importTarget, HOUR_IN_SECONDS);
+    $groupModel = MstFactory::getGroupModel();
+    $listsModel = MstFactory::getListsModel();
+    $groupUsersModel = MstFactory::getGroupUsersModel();
+}
+
+function saveimport()
+{
+    $log = MstFactory::getLogger();
+    $importtask  = ( isset($_POST['importtask']) ) ? sanitize_text_field($_POST['importtask']) : "";
+    $targetgroup  = ( isset($_POST['targetgroup']) ) ? intval($_POST['targetgroup']) : 0;
+    $targetlist  = ( isset($_POST['targetlist']) ) ? intval($_POST['targetlist']) : 0;
+    $userCr  = ( isset($_POST['usercount']) ) ? intval($_POST['usercount']) : 0;
+    $newGroupName  = ( isset($_POST['newgroupname']) ) ? sanitize_text_field($_POST['newgroupname']) : "";
+    $duplicateopt  = ( isset($_POST['duplicateopt']) ) ? sanitize_text_field($_POST['duplicateopt']) : "";
+
+    $addedToList = false;
+    $addedToGroup = false;
+
+    $importedCr = 0;
+    $messages = array();
+    $log->debug('saveimport userCr: '.$userCr);
+    $log->debug('saveimport duplicateopt: '.$duplicateopt);
+    $log->debug('saveimport importtask: '.$importtask);
+    for($i = 0; $i < $userCr; $i++){
+        $name 	= sanitize_text_field($_POST['name'. $i]);
+        $email	= sanitize_text_field($_POST['email'. $i]);
+
+        if($email != ''){
+            if( $name == "" ) {
+                $messages[] = sprintf( __( "User with email %s, does not have a name.", 'wp-mailster' ), $email );
+            }
+
+            $userId = 0;
+            $isCoreUser = 0;
+            $duplicate = true;
+            $model	= MstFactory::getUserModel();
+            if($duplicateopt == 'merge'){
+                $user	= $model->isDuplicateEntry($email, true);
+                if(!$user){
+                    $log->debug('saveimport email '.$email. ' is no duplicate');
+                    $duplicate = false;
+                }else{
+                    // we have a duplicate and load the existent user identifiers
+                    $userId = $user->id;
+                    $isCoreUser = $user->is_core_user;
+                    $log->debug('saveimport Duplicate recognized for email '.$email.': is user ID '.$userId.' / core: '.$isCoreUser);
+                }
+            }
+            if(($duplicateopt == 'ignore') || ($duplicate == false)) {
+                $user_options = array();
+                $user_options['name'] = sanitize_text_field($name);
+                $user_options['email'] = sanitize_email($email);
+                $success = $model->saveData($user_options);
+                $userId = $model->getId();
                 $isCoreUser = 0;
-				$duplicate = true;
-				$model	= MstFactory::getUserModel();
-				if($duplicateopt == 'merge'){
-					$user	= $model->isDuplicateEntry($email, true);
-					if(!$user){
-					    $log->debug('saveimport email '.$email. ' is no duplicate');
-						$duplicate = false;
-					}else{
-						// we have a duplicate and load the existent user identifiers
-						$userId = $user->id;
-						$isCoreUser = $user->is_core_user;
-                        $log->debug('saveimport Duplicate recognized for email '.$email.': is user ID '.$userId.' / core: '.$isCoreUser);
-					}
-				}
-				if(($duplicateopt == 'ignore') || ($duplicate == false)) {
-                    $user_options = array();
-					$user_options['name'] = sanitize_text_field($name);
-					$user_options['email'] = sanitize_email($email);
-					$success = $model->saveData($user_options);
-					$userId = $model->getId();
-                    $isCoreUser = 0;
-                    $log->debug('saveimport create new user '.print_r($user_options, true).', new userId: '.$userId);
-				}
+                $log->debug('saveimport create new user '.print_r($user_options, true).', new userId: '.$userId);
+            }
 
-				if($importtask == 'add2group'){
-                    $log->debug('saveimport add2group to group '.$targetgroup);
-					if($targetgroup == 0){
-						// Create a new Group
-						$model = MstFactory::getGroupModel();
-                        $group_options = array();
-						$group_options[ 'name' ] = sanitize_text_field($newGroupName);
-						$model->saveData( $group_options );
-						$targetgroup = $model->getId();
-                        $log->debug('saveimport create new group '.print_r($group_options, true).', new targetgroup: '.$targetgroup);
-					}
-					// Insert User in Group
-					$model = MstFactory::getGroupUsersModel();
-					$groupUser = new stdClass();
-					$groupUser->user_id			= $userId;
-					$groupUser->group_id		= $targetgroup;
-					$groupUser->is_core_user	= $isCoreUser;
-					$success = $model->store($groupUser);
-					if($success){
-                        $addedToGroup = true;
-                        $log->debug('saveimport User added to group: '.print_r($groupUser, true));
-                    }else{
-					    $log->error('saveimport Failed to add to group: '.print_r($groupUser, true).', POST was: '.print_r($_POST, true));
-                    }
+            if($importtask == 'add2group'){
+                $log->debug('saveimport add2group to group '.$targetgroup);
+                if($targetgroup == 0){
+                    // Create a new Group
+                    $model = MstFactory::getGroupModel();
+                    $group_options = array();
+                    $group_options[ 'name' ] = sanitize_text_field($newGroupName);
+                    $model->saveData( $group_options );
+                    $targetgroup = $model->getId();
+                    $log->debug('saveimport create new group '.print_r($group_options, true).', new targetgroup: '.$targetgroup);
+                }
+                // Insert User in Group
+                $model = MstFactory::getGroupUsersModel();
+                $groupUser = new stdClass();
+                $groupUser->user_id			= $userId;
+                $groupUser->group_id		= $targetgroup;
+                $groupUser->is_core_user	= $isCoreUser;
+                $success = $model->store($groupUser);
+                if($success){
+                    $addedToGroup = true;
+                    $log->debug('saveimport User added to group: '.print_r($groupUser, true));
+                }else{
+                    $log->error('saveimport Failed to add to group: '.print_r($groupUser, true).', POST was: '.print_r($_POST, true));
+                }
 
-				}elseif($importtask == 'add2list'){
-                    $log->debug('saveimport add2list to list '.$targetlist);
-					// Insert User in Mailing List
-					$list = new MailsterModelList($targetlist);
-					$success = $list->addUserById( intval($userId), intval($isCoreUser) );
-                    if($success){
-                        $addedToList = true;
-                        $log->debug('saveimport Added user: '.$userId.', isCoreUser: '.$isCoreUser.' to list: '.$targetlist);
-                    }else{
-                        $log->error('saveimport Failed to add user: '.$userId.', isCoreUser: '.$isCoreUser.' to list: '.$targetlist.', POST was: '.print_r($_POST, true));
-                    }
-				}
-				$importedCr++;
-			}
-		}
-		$messages[] = sprintf(__("Successfully imported %d users.", 'wp-mailster'), $importedCr);
-		if($addedToList){
-			$list = new MailsterModelList($targetlist);
-			$mstRecipients = MstFactory::getRecipients();
-			$mstRecipients->recipientsUpdated($targetlist); // update cache state
-			$messages[] = __("New users were added to the list", 'wp-mailster') . " <a href='?page=mst_mailing_lists&subpage=recipients&lid=" . $targetlist . "'>" . $list->_data[0]->name . "</a>";
-		}
-		if($addedToGroup){
-			$mstRecipients 		= MstFactory::getRecipients();
-			$groupUsersModel	= MstFactory::getGroupUsersModel();
-			$listsToUpdRecips 	= $groupUsersModel->getListsWithGroup($targetgroup);
+            }elseif($importtask == 'add2list'){
+                $log->debug('saveimport add2list to list '.$targetlist);
+                // Insert User in Mailing List
+                $list = new MailsterModelList($targetlist);
+                $success = $list->addUserById( intval($userId), intval($isCoreUser) );
+                if($success){
+                    $addedToList = true;
+                    $log->debug('saveimport Added user: '.$userId.', isCoreUser: '.$isCoreUser.' to list: '.$targetlist);
+                }else{
+                    $log->error('saveimport Failed to add user: '.$userId.', isCoreUser: '.$isCoreUser.' to list: '.$targetlist.', POST was: '.print_r($_POST, true));
+                }
+            }
+            $importedCr++;
+        }
+    }
+    $messages[] = sprintf(__("Successfully imported %d users.", 'wp-mailster'), $importedCr);
+    if($addedToList){
+        $list = new MailsterModelList($targetlist);
+        $mstRecipients = MstFactory::getRecipients();
+        $mstRecipients->recipientsUpdated($targetlist); // update cache state
+        $messages[] = __("New users were added to the list", 'wp-mailster') . " <a href='?page=mst_mailing_lists&subpage=recipients&lid=" . $targetlist . "'>" . $list->_data[0]->name . "</a>";
+    }
+    if($addedToGroup){
+        $mstRecipients 		= MstFactory::getRecipients();
+        $groupUsersModel	= MstFactory::getGroupUsersModel();
+        $listsToUpdRecips 	= $groupUsersModel->getListsWithGroup($targetgroup);
 
-			for($k=0; $k < count($listsToUpdRecips); $k++)
-			{
-				$currList = &$listsToUpdRecips[$k];
-				$mstRecipients->recipientsUpdated($currList->id); // update cache state
-			}
-			$group = new MailsterModelGroup($targetgroup);
-			$messages[] = __("New users were added to the group", 'wp-mailster') . " <a href='?page=mst_groups&subpage=edit&sid=" . $targetgroup . "'>" . $group->_data[0]->name . "</a>";
-		}
-		return $messages;
-	}
-
+        for($k=0; $k < count($listsToUpdRecips); $k++)
+        {
+            $currList = &$listsToUpdRecips[$k];
+            $mstRecipients->recipientsUpdated($currList->id); // update cache state
+        }
+        $group = new MailsterModelGroup($targetgroup);
+        $messages[] = __("New users were added to the group", 'wp-mailster') . " <a href='?page=mst_groups&subpage=edit&sid=" . $targetgroup . "'>" . $group->_data[0]->name . "</a>";
+    }
+    return $messages;
+}
 ?>
 <div class="mst_container">
 	<div class="wrap">
@@ -794,6 +819,7 @@
 							}
 							?>
 						</table>
+                        <?php wp_nonce_field( 'mst_import_'.$task ); ?>
 						<input type="hidden" name="task" value="<?php echo $task; ?>" />
 						<input type="hidden" name="usercount" value="<?php echo ($users ? count( $users ) : 0); ?>" />
 					</form>

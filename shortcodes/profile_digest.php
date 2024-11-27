@@ -44,17 +44,15 @@
 	$mList = $listUtils->getMailingList($listId);
 	$subscrUtils = MstFactory::getSubscribeUtils();
 	$convUtils = MstFactory::getConverterUtils();
-	$page_sfx = ''; // TODO FIXME DYNAMIC PARAMETER DRIVEN PARAMETER
+	$page_sfx_attr = ''; // TODO FIXME DYNAMIC PARAMETER DRIVEN PARAMETER
 
     $user = wp_get_current_user();
 	if( !is_user_logged_in() ){
 		_e("You need to login to access this section", 'wp-mailster');
 	} else {
-
 		if(isset($_GET['submitted'])) {
 			$log->debug('saveDigest CALLED');
 			if($mList){
-
 				if($mList->allow_digests){
 					if($subscrUtils->isUserSubscribedToMailingList($user->ID, 1, $listId)){
                         if($digestId > 0){
@@ -99,55 +97,55 @@
 		$lists = array();
 		$lists['digest_freq'] = $digestModel->getDigestChoiceHtml($digestFreq);
 		?>
-<form name="digestForm" method="get">
-	<input type="hidden" name="bl" value="<?php echo esc_attr($backlink); ?>" />
-	<input type="hidden" name="listID" value="<?php echo $mList->id; ?>" />
-	<input type="hidden" name="digestID" value="<?php echo $digest ? $digest->id : 0; ?>" />
-	<input type="hidden" name="subpage" value="digest" />
-	<input type="hidden" name="submitted" value="1" />
+        <form name="digestForm" method="get">
+            <input type="hidden" name="bl" value="<?php echo esc_attr($backlink); ?>" />
+            <input type="hidden" name="listID" value="<?php echo int($mList->id); ?>" />
+            <input type="hidden" name="digestID" value="<?php echo $digest ? $digest->id : 0; ?>" />
+            <input type="hidden" name="subpage" value="digest" />
+            <input type="hidden" name="submitted" value="1" />
 
-	<div class="mailster_profile contentpane<?php echo $page_sfx; ?>">
-		<div class="mailster_profile_container<?php echo $page_sfx; ?>">
-			<table class="mailster_profile_table<?php echo $page_sfx; ?> mailster_std_table">
-				<tbody>
-				<tr>
-					<th width="50px">
-						<label for="list_id">
-							<?php _e( 'Mailing List', 'wp-mailster' ); ?>:
-						</label>
-					</th>
-					<td width="100px">
-						<?php echo $mList->name; ?>
-					</td>
-				</tr>
-				<tr>
-					<th width="50px">
-						<label for="digest_freq">
-							<?php _e( 'Digest frequency', 'wp-mailster' ); ?>:
-						</label>
-					</th>
-					<td width="100px">
-						<?php echo $lists['digest_freq']; ?>
-					</td>
-				</tr>
-				<tr>
-					<th width="50px">
-						<label for="last_send_date">
-							<?php _e( 'Digest Last Sending', 'wp-mailster' ); ?>:
-						</label>
-					</th>
-					<td width="100px">
-						<?php echo $digest ? $digest->last_send_date : '-'; ?>
-					</td>
-				</tr>
-				<tr>
-					<td colspan="2" style="text-align:right">
-						<input type="submit" id="saveDigest" name="saveDigest" value="<?php _e('Save', 'wp-mailster'); ?>" />
-					</td>
-				</tr>
-				</tbody>
-			</table>
-		</div>
-	</div>
-</form>
+            <div class="mailster_profile contentpane<?php echo $page_sfx_attr; ?>">
+                <div class="mailster_profile_container<?php echo $page_sfx_attr; ?>">
+                    <table class="mailster_profile_table<?php echo $page_sfx_attr; ?> mailster_std_table">
+                        <tbody>
+                        <tr>
+                            <th width="50px">
+                                <label for="list_id">
+                                    <?php _e( 'Mailing List', 'wp-mailster' ); ?>:
+                                </label>
+                            </th>
+                            <td width="100px">
+                                <?php echo esc_html($mList->name); ?>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th width="50px">
+                                <label for="digest_freq">
+                                    <?php _e( 'Digest frequency', 'wp-mailster' ); ?>:
+                                </label>
+                            </th>
+                            <td width="100px">
+                                <?php echo $lists['digest_freq']; ?>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th width="50px">
+                                <label for="last_send_date">
+                                    <?php _e( 'Digest Last Sending', 'wp-mailster' ); ?>:
+                                </label>
+                            </th>
+                            <td width="100px">
+                                <?php echo $digest ? $digest->last_send_date : '-'; ?>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" style="text-align:right">
+                                <input type="submit" id="saveDigest" name="saveDigest" value="<?php _e('Save', 'wp-mailster'); ?>" />
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </form>
 <?php } ?>

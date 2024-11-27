@@ -17,8 +17,8 @@
 	 * or see http://www.gnu.org/licenses/.
 	 */
 
-if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
-	die('These are not the droids you are looking for.');
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Not the droids
 }
 
 class MstCaptcha
@@ -75,7 +75,7 @@ class MstCaptcha
                     // Add reCaptcha script
                     wp_enqueue_script( 'wpmst-recaptcha-v2' );
 
-                    $this->html = '<div id="'.$targetHtmlId.'" class="g-recaptcha-target g-recaptcha-small"></div>';
+                    $this->html = '<div id="'.esc_attr($targetHtmlId).'" class="g-recaptcha-target g-recaptcha-small"></div>';
                 }else{
                     $this->html = __( 'Please provide reCAPTCHA API keys in the configuration settings of WP Mailster', 'wp-mailster' );
                     $this->error = true;

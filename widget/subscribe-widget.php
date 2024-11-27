@@ -1,7 +1,25 @@
 <?php
-	if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
-		die( 'These are not the droids you are looking for.' );
-	}
+/**
+ * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
+ * @license GNU/GPL, see license.txt
+ * WP Mailster is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License 2
+ * as published by the Free Software Foundation.
+ *
+ * WP Mailster is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with WP Mailster; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA
+ * or see http://www.gnu.org/licenses/.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Not the droids
+}
 
 // register widget
 function register_MstSubscribe_Widget() {
@@ -36,7 +54,7 @@ class MstSubscribe_Widget extends WP_Widget {
         $headerTxt = apply_filters( 'wpmailster_widget_header', $headerTxt );
 		echo $args['before_widget'];
 		if ( ! empty( $headerTxt ) ) {
-			echo $args['before_title'] . $headerTxt . $args['after_title'];
+			echo esc_html($args['before_title'] . $headerTxt . $args['after_title']);
 		}
 
 		$settings = array();
@@ -153,7 +171,7 @@ class MstSubscribe_Widget extends WP_Widget {
 			$subscrUtils->getUnsubscriberHtml($settings, $formIdentifier, false);
 		}
 
-		echo $args['after_widget'];
+		echo esc_html($args['after_widget']);
 	}
 
 	/**
@@ -174,10 +192,10 @@ class MstSubscribe_Widget extends WP_Widget {
 				$title = __( 'WP Mailster Mailing List Subscription', 'wp-mailster' );
 			}
 			?>
-			<label for="<?php echo $this->get_field_id( 'title' ); ?>">
+			<label for="<?php echo esc_attr($this->get_field_id( 'title' )); ?>">
 				<?php _e( 'Title:', 'wp-mailster' ); ?>
 			</label>
-			<input class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" type="text" value="<?php echo esc_attr( $title ); ?>">
+			<input class="widefat" id="<?php echo esc_attr($this->get_field_id( 'title' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'title' )); ?>" type="text" value="<?php echo esc_attr( $title ); ?>">
 		</p>
 		<p>
 			<?php //subscriber type
@@ -187,10 +205,10 @@ class MstSubscribe_Widget extends WP_Widget {
 				$selectedValue = 1;
 			}
 			?>
-			<label for="<?php echo $this->get_field_id( 'subscriber_type' ); ?>">
+			<label for="<?php echo esc_attr($this->get_field_id( 'subscriber_type' )); ?>">
 				<?php _e("Form choice", 'wp-mailster'); ?>
 			</label>
-			<select name="<?php echo $this->get_field_name( 'subscriber_type' ); ?>" id="<?php echo $this->get_field_id( 'subscriber_type' ); ?>" onchange="toggleSubscriberType(this.id, '<?php echo $this->get_field_id('mst-subscribeForm'); ?>', '<?php echo $this->get_field_id('mst-unsubscribeForm'); ?>');">
+			<select name="<?php echo esc_attr($this->get_field_name( 'subscriber_type' )); ?>" id="<?php echo esc_attr($this->get_field_id( 'subscriber_type' )); ?>" onchange="toggleSubscriberType(this.id, '<?php echo esc_attr($this->get_field_id('mst-subscribeForm')); ?>', '<?php echo esc_attr($this->get_field_id('mst-unsubscribeForm')); ?>');">
 				<?php $value = 1; ?>
 				<option value="<?php echo $value; ?>" <?php if( $value == $selectedValue ) { echo "selected='selected'"; } ?> >
 					<?php _e('Subscribe', 'wp-mailster'); ?>
@@ -211,21 +229,20 @@ class MstSubscribe_Widget extends WP_Widget {
 					$selectedValue = '';
 				}
 				?>
-				<label for="<?php echo $this->get_field_id( 'list_choice' ); ?>">
+				<label for="<?php echo esc_attr($this->get_field_id( 'list_choice' )); ?>">
 					<?php _e("List choice", 'wp-mailster'); ?>
 				</label>
 				<?php
 				$lists = $MailingListUtils->getAllLists();
-
 				?>
-				<select name="<?php echo $this->get_field_name( 'list_choice' ); ?>" id="<?php echo $this->get_field_id( 'list_choice' ); ?>">
+				<select name="<?php echo esc_attr($this->get_field_name( 'list_choice' )); ?>" id="<?php echo esc_attr($this->get_field_id( 'list_choice' )); ?>">
 					<?php
 					foreach($lists as $list) {
 						$value =$list->value;
 						$name = $list->list_choice;
 						?>
-						<option value="<?php echo $value; ?>" <?php if( $value == $selectedValue ) { echo "selected='selected'"; } ?> >
-							<?php echo $name; ?>
+						<option value="<?php echo esc_attr($value); ?>" <?php if( $value == $selectedValue ) { echo "selected='selected'"; } ?> >
+							<?php echo esc_html($name); ?>
 						</option>
 						<?php
 					} ?>
@@ -241,17 +258,17 @@ class MstSubscribe_Widget extends WP_Widget {
 					$selectedValue = 0;
 				}
 				?>
-				<label for="<?php echo $this->get_field_id( 'subscription_group_choice' ); ?>">
+				<label for="<?php echo esc_attr($this->get_field_id( 'subscription_group_choice' )); ?>">
 					<?php _e("Add to group on subscription", 'wp-mailster'); ?>
 				</label>
-				<select name="<?php echo $this->get_field_name( 'subscription_group_choice' ); ?>" id="<?php echo $this->get_field_id( 'subscription_group_choice' ); ?>">
+				<select name="<?php echo esc_attr($this->get_field_name( 'subscription_group_choice' )); ?>" id="<?php echo esc_attr($this->get_field_id( 'subscription_group_choice' )); ?>">
 					<?php
 					foreach($groups as $group) {
 						$value = $group->value;
 						$name = $group->list_choice;
 						?>
-						<option value="<?php echo $value; ?>" <?php if( $value == $selectedValue ) { echo "selected='selected'"; } ?> >
-							<?php echo $name; ?>
+						<option value="<?php echo esc_attr($value); ?>" <?php if( $value == $selectedValue ) { echo "selected='selected'"; } ?> >
+							<?php echo esc_html($name); ?>
 						</option>
 						<?php
 					} ?>
@@ -267,17 +284,17 @@ class MstSubscribe_Widget extends WP_Widget {
                     $selectedValue = 0;
                 }
                 ?>
-                <label for="<?php echo $this->get_field_id( 'unsubscription_group_choice' ); ?>">
+                <label for="<?php echo esc_attr($this->get_field_id( 'unsubscription_group_choice' )); ?>">
                     <?php _e("Remove from group on unsubscription", 'wp-mailster'); ?>
                 </label>
-                <select name="<?php echo $this->get_field_name( 'unsubscription_group_choice' ); ?>" id="<?php echo $this->get_field_id( 'unsubscription_group_choice' ); ?>">
+                <select name="<?php echo esc_attr($this->get_field_name( 'unsubscription_group_choice' )); ?>" id="<?php echo esc_attr($this->get_field_id( 'unsubscription_group_choice' )); ?>">
                     <?php
                     foreach($groups as $group) {
                         $value = $group->value;
                         $name = $group->list_choice;
                         ?>
-                        <option value="<?php echo $value; ?>" <?php if( $value == $selectedValue ) { echo "selected='selected'"; } ?> >
-                            <?php echo $name; ?>
+                        <option value="<?php echo esc_attr($value); ?>" <?php if( $value == $selectedValue ) { echo "selected='selected'"; } ?> >
+                            <?php echo esc_html($name); ?>
                         </option>
                         <?php
                     } ?>
@@ -291,10 +308,10 @@ class MstSubscribe_Widget extends WP_Widget {
 					$selectedValue = 0;
 				}
 				?>
-				<label for="<?php echo $this->get_field_id( 'captcha' ); ?>">
+				<label for="<?php echo esc_attr($this->get_field_id( 'captcha' )); ?>">
 					<?php _e("Captcha protection active", 'wp-mailster'); ?>
 				</label>
-				<select name="<?php echo $this->get_field_name( 'captcha' ); ?>" id="<?php echo $this->get_field_id( 'captcha' ); ?>">
+				<select name="<?php echo esc_attr($this->get_field_name( 'captcha' )); ?>" id="<?php echo esc_attr($this->get_field_id( 'captcha' )); ?>">
 					<?php $value = 0; ?>
 					<option value="<?php echo $value; ?>" <?php if( $value === $selectedValue ) { echo "selected='selected'"; } ?> >
 						<?php _e('No', 'wp-mailster'); ?>
@@ -321,10 +338,10 @@ class MstSubscribe_Widget extends WP_Widget {
 					$selectedValue = 'none';
 				}
 				?>
-				<label for="<?php echo $this->get_field_id( 'design_choice' ); ?>">
+				<label for="<?php echo esc_attr($this->get_field_id( 'design_choice' )); ?>">
 					<?php _e("Design Choice", 'wp-mailster'); ?>
 				</label>
-				<select name="<?php echo $this->get_field_name( 'design_choice' ); ?>" id="<?php echo $this->get_field_id( 'design_choice' ); ?>">
+				<select name="<?php echo esc_attr($this->get_field_name( 'design_choice' )); ?>" id="<?php echo esc_attr($this->get_field_id( 'design_choice' )); ?>">
 					<?php $value = "none"; ?>
 					<option value="<?php echo $value; ?>" <?php if( $value == $selectedValue ) { echo "selected='selected'"; } ?> >
 						<?php _e('No design', 'wp-mailster'); ?>
@@ -355,10 +372,10 @@ class MstSubscribe_Widget extends WP_Widget {
 					$value = "mailster_subscriber_";
 				}
 				?>
-				<label for="<?php echo $this->get_field_id( 'prefix_class' ); ?>">
+				<label for="<?php echo esc_attr($this->get_field_id( 'prefix_class' )); ?>">
 					<?php _e( 'Prefix class', 'wp-mailster' ); ?>
 				</label>
-				<input class="widefat" id="<?php echo $this->get_field_id( 'prefix_class' ); ?>" name="<?php echo $this->get_field_name( 'prefix_class' ); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
+				<input class="widefat" id="<?php echo esc_attr($this->get_field_id( 'prefix_class' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'prefix_class' )); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
 			</p>
 			<p>
 				<?php //list label
@@ -368,10 +385,10 @@ class MstSubscribe_Widget extends WP_Widget {
 					$value = __( 'Newsletter', 'wp-mailster');
 				}
 				?>
-				<label for="<?php echo $this->get_field_id( 'list_label' ); ?>">
+				<label for="<?php echo esc_attr($this->get_field_id( 'list_label' )); ?>">
 					<?php _e( 'Mailing list label', 'wp-mailster' ); ?>
 				</label>
-				<input class="widefat" id="<?php echo $this->get_field_id( 'list_label' ); ?>" name="<?php echo $this->get_field_name( 'list_label' ); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
+				<input class="widefat" id="<?php echo esc_attr($this->get_field_id( 'list_label' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'list_label' )); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
 			</p>
 			<p>
 				<?php //hide list name
@@ -381,15 +398,15 @@ class MstSubscribe_Widget extends WP_Widget {
 					$selectedValue = 0;
 				}
 				?>
-				<label for="<?php echo $this->get_field_id( 'hide_list_name' ); ?>">
+				<label for="<?php echo esc_attr($this->get_field_id( 'hide_list_name' )); ?>">
 					<?php _e( 'Hide list', 'wp-mailster' ); ?>
 				</label>
-				<select name="<?php echo $this->get_field_name( 'hide_list_name' ); ?>" id="<?php echo $this->get_field_id( 'hide_list_name' ); ?>">
-					<?php $value=0; ?>
+				<select name="<?php echo esc_attr($this->get_field_name( 'hide_list_name' )); ?>" id="<?php echo esc_attr($this->get_field_id( 'hide_list_name' )); ?>">
+					<?php $value = 0; ?>
 					<option value="<?php echo $value; ?>" <?php if( $value == $selectedValue ) { echo "selected='selected'"; } ?> >
 						<?php _e("No", 'wp-mailster'); ?>
 					</option>
-					<?php $value=1; ?>
+					<?php $value = 1; ?>
 					<option value="<?php echo $value; ?>" <?php if( $value == $selectedValue ) { echo "selected='selected'"; } ?> >
 						<?php _e("Yes", 'wp-mailster'); ?>
 					</option>
@@ -403,15 +420,15 @@ class MstSubscribe_Widget extends WP_Widget {
 					$selectedValue = 0;
 				}
 				?>
-				<label for="<?php echo $this->get_field_id( 'subscriber_smart_hide' ); ?>">
+				<label for="<?php echo esc_attr($this->get_field_id( 'subscriber_smart_hide' )); ?>">
 					<?php _e( 'Smart Hide', 'wp-mailster' ); ?>
 				</label>
-				<select name="<?php echo $this->get_field_name( 'subscriber_smart_hide' ); ?>" id="<?php echo $this->get_field_id( 'subscriber_smart_hide' ); ?>">
-					<?php $value=0; ?>
+				<select name="<?php echo esc_attr($this->get_field_name( 'subscriber_smart_hide' )); ?>" id="<?php echo esc_attr($this->get_field_id( 'subscriber_smart_hide' )); ?>">
+					<?php $value = 0; ?>
 					<option value="<?php echo $value; ?>" <?php if( $value == $selectedValue ) { echo "selected='selected'"; } ?> >
 						<?php _e("No", 'wp-mailster'); ?>
 					</option>
-					<?php $value=1; ?>
+					<?php $value = 1; ?>
 					<option value="<?php echo $value; ?>" <?php if( $value == $selectedValue ) { echo "selected='selected'"; } ?> >
 						<?php _e("Yes", 'wp-mailster'); ?>
 					</option>
@@ -425,15 +442,15 @@ class MstSubscribe_Widget extends WP_Widget {
 					$selectedValue = 0;
 				}
 				?>
-				<label for="<?php echo $this->get_field_id( 'hide_subscriber_name' ); ?>">
+				<label for="<?php echo esc_attr($this->get_field_id( 'hide_subscriber_name' )); ?>">
 					<?php _e( 'Hide Subscriber Name', 'wp-mailster' ); ?>
 				</label>
-				<select name="<?php echo $this->get_field_name( 'hide_subscriber_name' ); ?>" id="<?php echo $this->get_field_id( 'hide_subscriber_name' ); ?>">
-					<?php $value=0; ?>
+				<select name="<?php echo esc_attr($this->get_field_name( 'hide_subscriber_name' )); ?>" id="<?php echo esc_attr($this->get_field_id( 'hide_subscriber_name' )); ?>">
+					<?php $value = 0; ?>
 					<option value="<?php echo $value; ?>" <?php if( $value == $selectedValue ) { echo "selected='selected'"; } ?> >
 						<?php _e("No", 'wp-mailster'); ?>
 					</option>
-					<?php $value=1; ?>
+					<?php $value = 1; ?>
 					<option value="<?php echo $value; ?>" <?php if( $value == $selectedValue ) { echo "selected='selected'"; } ?> >
 						<?php _e("Yes", 'wp-mailster'); ?>
 					</option>
@@ -447,10 +464,10 @@ class MstSubscribe_Widget extends WP_Widget {
 					$value = __( 'Name', 'wp-mailster');
 				}
 				?>
-				<label for="<?php echo $this->get_field_id( 'subscriber_name' ); ?>">
+				<label for="<?php echo esc_attr($this->get_field_id( 'subscriber_name' )); ?>">
 					<?php _e( 'Name field label', 'wp-mailster' ); ?>
 				</label>
-				<input class="widefat" id="<?php echo $this->get_field_id( 'subscriber_name' ); ?>" name="<?php echo $this->get_field_name( 'subscriber_name' ); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
+				<input class="widefat" id="<?php echo esc_attr($this->get_field_id( 'subscriber_name' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'subscriber_name' )); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
 			</p>
 			<p>
 				<?php //Name field
@@ -460,10 +477,10 @@ class MstSubscribe_Widget extends WP_Widget {
 					$value = __( 'Email', 'wp-mailster');
 				}
 				?>
-				<label for="<?php echo $this->get_field_id( 'subscriber_email' ); ?>">
+				<label for="<?php echo esc_attr($this->get_field_id( 'subscriber_email' )); ?>">
 					<?php _e( 'Email field label', 'wp-mailster' ); ?>
 				</label>
-				<input class="widefat" id="<?php echo $this->get_field_id( 'subscriber_email' ); ?>" name="<?php echo $this->get_field_name( 'subscriber_email' ); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
+				<input class="widefat" id="<?php echo esc_attr($this->get_field_id( 'subscriber_email' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'subscriber_email' )); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
 			</p>
 			<p>
 				<?php //Name field
@@ -473,10 +490,10 @@ class MstSubscribe_Widget extends WP_Widget {
 					$value = __( 'Subscribe', 'wp-mailster');
 				}
 				?>
-				<label for="<?php echo $this->get_field_id( 'subscribe_button' ); ?>">
+				<label for="<?php echo esc_attr($this->get_field_id( 'subscribe_button' )); ?>">
 					<?php _e( 'Subscribe field label', 'wp-mailster' ); ?>
 				</label>
-				<input class="widefat" id="<?php echo $this->get_field_id( 'subscribe_button' ); ?>" name="<?php echo $this->get_field_name( 'subscribe_button' ); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
+				<input class="widefat" id="<?php echo esc_attr($this->get_field_id( 'subscribe_button' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'subscribe_button' )); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
 			</p>
 			<p>
 				<?php //Name field
@@ -486,10 +503,10 @@ class MstSubscribe_Widget extends WP_Widget {
 					$value = __( 'Thank you for subscribing', 'wp-mailster');
 				}
 				?>
-				<label for="<?php echo $this->get_field_id( 'subscribe_thank_msg' ); ?>">
+				<label for="<?php echo esc_attr($this->get_field_id( 'subscribe_thank_msg' )); ?>">
 					<?php _e( 'Subscription OK text', 'wp-mailster' ); ?>
 				</label>
-				<input class="widefat" id="<?php echo $this->get_field_id( 'subscribe_thank_msg' ); ?>" name="<?php echo $this->get_field_name( 'subscribe_thank_msg' ); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
+				<input class="widefat" id="<?php echo esc_attr($this->get_field_id( 'subscribe_thank_msg' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'subscribe_thank_msg' )); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
 			</p>
 			<p>
 				<?php //Name field
@@ -499,10 +516,10 @@ class MstSubscribe_Widget extends WP_Widget {
 					$value = __( 'Thank you for your subscription. An email was sent to confirm your subscription. Please follow the instructions in the email.', 'wp-mailster');
 				}
 				?>
-				<label for="<?php echo $this->get_field_id( 'subscribe_confirm_email_msg' ); ?>">
+				<label for="<?php echo esc_attr($this->get_field_id( 'subscribe_confirm_email_msg' )); ?>">
 					<?php _e( 'Subscription confirmation sent text', 'wp-mailster' ); ?>
 				</label>
-				<input class="widefat" id="<?php echo $this->get_field_id( 'subscribe_confirm_email_msg' ); ?>" name="<?php echo $this->get_field_name( 'subscribe_confirm_email_msg' ); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
+				<input class="widefat" id="<?php echo esc_attr($this->get_field_id( 'subscribe_confirm_email_msg' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'subscribe_confirm_email_msg' )); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
 			</p>
 			<p>
 				<?php //Name field
@@ -512,10 +529,10 @@ class MstSubscribe_Widget extends WP_Widget {
 					$value =  __( 'Subscription error occurred. Please try again.', 'wp-mailster' );
 				}
 				?>
-				<label for="<?php echo $this->get_field_id( 'subscribe_error_msg' ); ?>">
+				<label for="<?php echo esc_attr($this->get_field_id( 'subscribe_error_msg' )); ?>">
 					<?php _e( 'Subscription error text', 'wp-mailster' ); ?>
 				</label>
-				<input class="widefat" id="<?php echo $this->get_field_id( 'subscribe_error_msg' ); ?>" name="<?php echo $this->get_field_name( 'subscribe_error_msg' ); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
+				<input class="widefat" id="<?php echo esc_attr($this->get_field_id( 'subscribe_error_msg' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'subscribe_error_msg' )); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
 			</p>
 		</div>
 		<div class="mst-unsubscribeForm" id="<?php echo $this->get_field_id('mst-unsubscribeForm'); ?>">
@@ -527,15 +544,15 @@ class MstSubscribe_Widget extends WP_Widget {
 					$selectedValue = 0;
 				}
 				?>
-				<label for="<?php echo $this->get_field_id( 'unsubscriber_smart_hide' ); ?>">
+				<label for="<?php echo esc_attr($this->get_field_id( 'unsubscriber_smart_hide' )); ?>">
 					<?php _e( 'Smart Hide', 'wp-mailster' ); ?>
 				</label>
-				<select name="<?php echo $this->get_field_name( 'unsubscriber_smart_hide' ); ?>" id="<?php echo $this->get_field_id( 'unsubscriber_smart_hide' ); ?>">
-					<?php $value=0; ?>
+				<select name="<?php echo esc_attr($this->get_field_name( 'unsubscriber_smart_hide' )); ?>" id="<?php echo esc_attr($this->get_field_id( 'unsubscriber_smart_hide' )); ?>">
+					<?php $value = 0; ?>
 					<option value="<?php echo $value; ?>" <?php if( $value == $selectedValue ) { echo "selected='selected'"; } ?> >
 						<?php _e("No", 'wp-mailster'); ?>
 					</option>
-					<?php $value=1; ?>
+					<?php $value = 1; ?>
 					<option value="<?php echo $value; ?>" <?php if( $value == $selectedValue ) { echo "selected='selected'"; } ?> >
 						<?php _e("Yes", 'wp-mailster'); ?>
 					</option>
@@ -549,10 +566,10 @@ class MstSubscribe_Widget extends WP_Widget {
                     $value = __( 'Newsletter', 'wp-mailster');
                 }
                 ?>
-                <label for="<?php echo $this->get_field_id( 'list_label' ); ?>">
+                <label for="<?php echo esc_attr($this->get_field_id( 'list_label' )); ?>">
                     <?php _e( 'Mailing list label', 'wp-mailster' ); ?>
                 </label>
-                <input class="widefat" id="<?php echo $this->get_field_id( 'list_label' ); ?>" name="<?php echo $this->get_field_name( 'list_label' ); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
+                <input class="widefat" id="<?php echo esc_attr($this->get_field_id( 'list_label' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'list_label' )); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
             </p>
 			<p>
 				<?php //Name field
@@ -562,10 +579,10 @@ class MstSubscribe_Widget extends WP_Widget {
 					$value = __( 'Email', 'wp-mailster');
 				}
 				?>
-				<label for="<?php echo $this->get_field_id( 'unsubscriber_email' ); ?>">
+				<label for="<?php echo esc_attr($this->get_field_id( 'unsubscriber_email' )); ?>">
 					<?php _e( 'Email field label', 'wp-mailster' ); ?>
 				</label>
-				<input class="widefat" id="<?php echo $this->get_field_id( 'unsubscriber_email' ); ?>" name="<?php echo $this->get_field_name( 'unsubscriber_email' ); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
+				<input class="widefat" id="<?php echo esc_attr($this->get_field_id( 'unsubscriber_email' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'unsubscriber_email' )); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
 			</p>
 			<p>
 				<?php //Name field
@@ -575,10 +592,10 @@ class MstSubscribe_Widget extends WP_Widget {
 					$value = __( 'Unsubscribe', 'wp-mailster' );
 				}
 				?>
-				<label for="<?php echo $this->get_field_id( 'unsubscribe_button' ); ?>">
+				<label for="<?php echo esc_attr($this->get_field_id( 'unsubscribe_button' )); ?>">
 					<?php _e( 'Subscribe field label', 'wp-mailster' ); ?>
 				</label>
-				<input class="widefat" id="<?php echo $this->get_field_id( 'unsubscribe_button' ); ?>" name="<?php echo $this->get_field_name( 'unsubscribe_button' ); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
+				<input class="widefat" id="<?php echo esc_attr($this->get_field_id( 'unsubscribe_button' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'unsubscribe_button' )); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
 			</p>
 			<p>
 				<?php //Name field
@@ -588,10 +605,10 @@ class MstSubscribe_Widget extends WP_Widget {
 					$value = __( 'Sorry that you decided to unsubscribe. Hope to see you again in the future!', 'wp-mailster' );
 				}
 				?>
-				<label for="<?php echo $this->get_field_id( 'unsubscribe_thank_msg' ); ?>">
+				<label for="<?php echo esc_attr($this->get_field_id( 'unsubscribe_thank_msg' )); ?>">
 					<?php _e( 'Unsubscription OK text', 'wp-mailster' ); ?>
 				</label>
-				<input class="widefat" id="<?php echo $this->get_field_id( 'unsubscribe_thank_msg' ); ?>" name="<?php echo $this->get_field_name( 'unsubscribe_thank_msg' ); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
+				<input class="widefat" id="<?php echo esc_attr($this->get_field_id( 'unsubscribe_thank_msg' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'unsubscribe_thank_msg' )); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
 			</p>
 			<p>
 				<?php //Name field
@@ -601,10 +618,10 @@ class MstSubscribe_Widget extends WP_Widget {
 					$value = __( 'An email was sent to you to confirm that you unsubscribed. Please follow the instructions in the email.', 'wp-mailster' );
 				}
 				?>
-				<label for="<?php echo $this->get_field_id( 'unsubscribe_confirm_email_msg' ); ?>">
+				<label for="<?php echo esc_attr($this->get_field_id( 'unsubscribe_confirm_email_msg' )); ?>">
 					<?php _e( 'Unsubscription confirmation sent text', 'wp-mailster' ); ?>
 				</label>
-				<input class="widefat" id="<?php echo $this->get_field_id( 'unsubscribe_confirm_email_msg' ); ?>" name="<?php echo $this->get_field_name( 'unsubscribe_confirm_email_msg' ); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
+				<input class="widefat" id="<?php echo esc_attr($this->get_field_id( 'unsubscribe_confirm_email_msg' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'unsubscribe_confirm_email_msg' )); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
 			</p>
 			<p>
 				<?php //Name field
@@ -614,10 +631,10 @@ class MstSubscribe_Widget extends WP_Widget {
 					$value =  __( 'Unsubscription error occurred. Please try again.', 'wp-mailster' );
 				}
 				?>
-				<label for="<?php echo $this->get_field_id( 'unsubscribe_error_msg' ); ?>">
+				<label for="<?php echo esc_attr($this->get_field_id( 'unsubscribe_error_msg' )); ?>">
 					<?php _e( 'Unsubscription error text', 'wp-mailster' ); ?>
 				</label>
-				<input class="widefat" id="<?php echo $this->get_field_id( 'unsubscribe_error_msg' ); ?>" name="<?php echo $this->get_field_name( 'unsubscribe_error_msg' ); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
+				<input class="widefat" id="<?php echo esc_attr($this->get_field_id( 'unsubscribe_error_msg' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'unsubscribe_error_msg' )); ?>" type="text" value="<?php echo esc_attr( $value ); ?>">
 			</p>
 		</div>
 		<script type="text/javascript">

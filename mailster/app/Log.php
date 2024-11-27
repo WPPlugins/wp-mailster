@@ -17,8 +17,8 @@
 	 * or see http://www.gnu.org/licenses/.
 	 */
 
-if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
-    die('These droids are not the droids you are looking for.');
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Not the droids
 }
 
 	class MstLog
@@ -61,7 +61,9 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
                 $loggingPossible = self::loggingPossible();
                 $loggingForced = self::isLoggingForced();
 
-                if(!$loggingPossible) {
+                $logFileName = self::getLogFile();
+
+                if(!file_exists($logFileName)) {
                     try {
                         self::initFile();
                     } catch (Exception $e) {
@@ -71,7 +73,6 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
                 }
 
                 if( $loggingPossible || $loggingForced ){
-                    $logFileName = self::getLogFile();
                     $logFile = fopen($logFileName, "a");
                     if($logFile){
                         $msg = date("Y-m-d H:i:s") . ' ' . $requestId . ' ' . $level . ' ' . $msg;
@@ -210,7 +211,7 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 	    	if(self::loggingPossible($logFileName)){ // log writable?
 	    		$logFile = self::getLogFile($logFileName);
 	    		if(!is_file($logFile)){ // log file existing?
-	    			return false; // not existing, cannot be to big...
+	    			return false; // not existing, cannot be too big...
 	    		}
 	    		$lSize = filesize($logFile);
 	    		return ($lSize > $fileLimitInByte);

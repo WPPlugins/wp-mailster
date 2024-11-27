@@ -17,11 +17,10 @@
 	 * or see http://www.gnu.org/licenses/.
 	 */
 
-if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
-	die('These are not the droids you are looking for.');
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Not the droids
 }
-	
-	
+
 class MstSubscriberPlugin
 {
 	public function __construct() {
@@ -133,35 +132,35 @@ class MstSubscriberPlugin
 
         if(!$smartHideActive){  // check whether whole form does not need to be shown
             ?>
-            <div class="<?php echo $cssPrefix; ?>container subscribeUnsubscribeContainer">
-                <form action="" method="post" id="subscr<?php echo $formIdentifier; ?>" class="wpmst-subscribe-form"  data-wpmstformid="<?php echo $formIdentifier; ?>">
+            <div class="<?php echo esc_attr($cssPrefix); ?>container subscribeUnsubscribeContainer">
+                <form action="" method="post" id="subscr<?php echo esc_attr($formIdentifier); ?>" class="wpmst-subscribe-form"  data-wpmstformid="<?php echo esc_attr($formIdentifier); ?>">
                     <input type="hidden" name="action" value="wpmst_subscribe_plugin" />
                     <input type="hidden" name="_ajax_nonce" value="<?php echo wp_create_nonce( 'wpmst_subscribe_plugin_nonce' ); ?>" />
-                    <input type="hidden" name="<?php echo MstConsts::SUBSCR_POST_IDENTIFIER; ?>" value="<?php echo $formIdentifier; ?>" /><?php
+                    <input type="hidden" name="<?php echo MstConsts::SUBSCR_POST_IDENTIFIER; ?>" value="<?php echo esc_attr($formIdentifier); ?>" /><?php
                     if($showHeaderTitle){ ?>
-                    <h4 class="<?php echo $cssPrefix; ?>header"><?php echo $headerTxt; ?></h4><?php
+                    <h4 class="<?php echo esc_attr($cssPrefix); ?>header"><?php echo esc_html($headerTxt); ?></h4><?php
                     } ?>
                     <div><?php
                         if($allLists){  ?>
-                            <label class="<?php echo $cssPrefix; ?>listLabel wpmst-list-label" for="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>"><span><?php echo $listLabel; ?></span></label>
+                            <label class="<?php echo esc_attr($cssPrefix); ?>listLabel wpmst-list-label" for="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>"><span><?php echo esc_html($listLabel); ?></span></label>
                             <?php echo $dropDown;
                         }else{
                             if(!is_null($list)){ ?>
-                                <input type="hidden" name="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>" value="<?php echo $list->id; ?>" /><?php
-                                if($hideListName == false){ ?>
-                                    <label class="<?php echo $cssPrefix; ?>listLabel wpmst-list-label" for="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>"><span><?php echo $listLabel; ?></span></label>
-                                    <span class="<?php echo $cssPrefix; ?>listName wpmst-list-name"><?php echo $list->name; ?></span><?php
+                                <input type="hidden" name="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>" value="<?php echo int($list->id); ?>" /><?php
+                                if(!$hideListName){ ?>
+                                    <label class="<?php echo esc_attr($cssPrefix); ?>listLabel wpmst-list-label" for="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>"><span><?php echo esc_html($listLabel); ?></span></label>
+                                    <span class="<?php echo esc_attr($cssPrefix); ?>listName wpmst-list-name"><?php echo esc_html($list->name); ?></span><?php
                                 }
                             }else{ ?>
-                                <label class="<?php echo $cssPrefix; ?>listLabel wpmst-list-label" for="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>"><span><?php echo $listLabel; ?></span></label>
-                                <span class="<?php echo $cssPrefix; ?>listName wpmst-list-name <?php echo $cssPrefix; ?>errorMessage <?php echo $cssPrefix; ?>message"><?php echo __('Unknown list', 'wp-mailster'); ?></span><?php
+                                <label class="<?php echo esc_attr($cssPrefix); ?>listLabel wpmst-list-label" for="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>"><span><?php echo esc_html($listLabel); ?></span></label>
+                                <span class="<?php echo esc_attr($cssPrefix); ?>listName wpmst-list-name <?php echo esc_attr($cssPrefix); ?>errorMessage <?php echo esc_attr($cssPrefix); ?>message"><?php echo __('Unknown list', 'wp-mailster'); ?></span><?php
                                 $errors++;
                             }
                         } ?>
                     </div><?php
                     if($allLists || (!is_null($list) && $list->allow_subscribe == '1')){
                         if($allLists || ($list->public_registration == '1') || ($subscrUtils->isUserLoggedIn())){
-                            if($hideNameField == false){
+                            if(!$hideNameField){
                                 if($subscrUtils->isUserLoggedIn() && $enforceUserData){
                                     $readOnly = 'readonly="readonly"';
                                     $readOnlyClass = $cssPrefix.'readyOnlyInput';
@@ -170,8 +169,8 @@ class MstSubscriberPlugin
                                     $readOnlyClass = '';
                                 }?>
                                 <div>
-                                <label class="<?php echo $cssPrefix; ?>nameLabel wpmst-name-label" for="<?php echo MstConsts::SUBSCR_NAME_FIELD; ?>"><span><?php echo $nameLabel; ?></span></label>
-                                <input class="<?php echo $cssPrefix; ?>subscriberNameInput wpmst-name-input <?php echo $readOnlyClass; ?>" type="text" name="<?php echo MstConsts::SUBSCR_NAME_FIELD; ?>" value="<?php echo $name; ?>" <?php echo $readOnly; ?> />
+                                <label class="<?php echo esc_attr($cssPrefix); ?>nameLabel wpmst-name-label" for="<?php echo MstConsts::SUBSCR_NAME_FIELD; ?>"><span><?php echo esc_html($nameLabel); ?></span></label>
+                                <input class="<?php echo esc_attr($cssPrefix); ?>subscriberNameInput wpmst-name-input <?php echo esc_attr($readOnlyClass); ?>" type="text" name="<?php echo MstConsts::SUBSCR_NAME_FIELD; ?>" value="<?php echo esc_attr($name); ?>" <?php echo $readOnly; ?> />
                                 </div>
                                 <?php
                             } ?>
@@ -184,55 +183,55 @@ class MstSubscriberPlugin
                                 $readOnlyClass = '';
                             } ?>
                             <div>
-                                <label class="<?php echo $cssPrefix; ?>emailLabel wpmst-email-label" for="<?php echo MstConsts::SUBSCR_EMAIL_FIELD; ?>"><span><?php echo $emailLabel; ?></span></label>
+                                <label class="<?php echo esc_attr($cssPrefix); ?>emailLabel wpmst-email-label" for="<?php echo MstConsts::SUBSCR_EMAIL_FIELD; ?>"><span><?php echo esc_html($emailLabel); ?></span></label>
                                 <span style="display:none !important;">{emailcloak=off}</span>
-                                <input class="<?php echo $cssPrefix; ?>subscriberEmailInput wpmst-email-input <?php echo $readOnlyClass; ?>" type="text" name="<?php echo MstConsts::SUBSCR_EMAIL_FIELD; ?>" value="<?php echo $email; ?>" <?php echo $readOnly; ?> />
+                                <input class="<?php echo esc_attr($cssPrefix); ?>subscriberEmailInput wpmst-email-input <?php echo esc_attr($readOnlyClass); ?>" type="text" name="<?php echo MstConsts::SUBSCR_EMAIL_FIELD; ?>" value="<?php echo esc_attr($email); ?>" <?php echo $readOnly; ?> />
                             </div>
                             <?php
                             if($digestChoice){?>
-                                <label class="<?php echo $cssPrefix; ?>digestChoiceLabel wpmst-digest-label" for="<?php echo MstConsts::SUBSCR_DIGEST_FIELD; ?>"><span><?php echo $digestChoiceLabel;?></span></label>
-                            <select class="<?php echo $cssPrefix; ?>digestChoiceSelect wpmst-digest-select" name="<?php echo MstConsts::SUBSCR_DIGEST_FIELD; ?>" >
-                                <option value="<?php echo MstConsts::DIGEST_NO_DIGEST; ?>"><?php echo __("No digest", 'wp-mailster'); ?></option>
-                                <option value="<?php echo MstConsts::DIGEST_DAILY; ?>"><?php echo __("Daily digest", 'wp-mailster'); ?></option>
-                                <option value="<?php echo MstConsts::DIGEST_WEEKLY; ?>"><?php echo __("Weekly digest", 'wp-mailster'); ?></option>
-                                <option value="<?php echo MstConsts::DIGEST_MONTHLY; ?>"><?php echo __("Monthly digest", 'wp-mailster'); ?></option>
+                                <label class="<?php echo esc_attr($cssPrefix); ?>digestChoiceLabel wpmst-digest-label" for="<?php echo MstConsts::SUBSCR_DIGEST_FIELD; ?>"><span><?php echo esc_html($digestChoiceLabel);?></span></label>
+                                <select class="<?php echo esc_attr($cssPrefix); ?>digestChoiceSelect wpmst-digest-select" name="<?php echo MstConsts::SUBSCR_DIGEST_FIELD; ?>" >
+                                    <option value="<?php echo MstConsts::DIGEST_NO_DIGEST; ?>"><?php echo __("No digest", 'wp-mailster'); ?></option>
+                                    <option value="<?php echo MstConsts::DIGEST_DAILY; ?>"><?php echo __("Daily digest", 'wp-mailster'); ?></option>
+                                    <option value="<?php echo MstConsts::DIGEST_WEEKLY; ?>"><?php echo __("Weekly digest", 'wp-mailster'); ?></option>
+                                    <option value="<?php echo MstConsts::DIGEST_MONTHLY; ?>"><?php echo __("Monthly digest", 'wp-mailster'); ?></option>
                                 </select><?php
                             }
 
                             if($reqTosApproval){ ?>
                                 <div>
-                                <input class="<?php echo $cssPrefix; ?>acceptTosInput acceptTos" type="checkbox" name="acceptTos" value="accepted" required>
-                                <label for="acceptTos" class="<?php echo $cssPrefix; ?>acceptTosLabel"><?php echo $tosLabelText; ?> <a href="<?php echo $tosLinkUrl; ?>" target="_blank"><span class="tos-link"><?php echo $tosLinkLabel; ?></span></a></label>
+                                <input class="<?php echo esc_attr($cssPrefix); ?>acceptTosInput acceptTos" type="checkbox" name="acceptTos" value="accepted" required>
+                                <label for="acceptTos" class="<?php echo esc_attr($cssPrefix); ?>acceptTosLabel"><?php echo esc_html($tosLabelText); ?> <a href="<?php echo esc_url($tosLinkUrl); ?>" target="_blank"><span class="tos-link"><?php echo esc_html($tosLinkLabel); ?></span></a></label>
                                 </div><?php
                             }
 
                             if($captchaType != false){
-                                $captchaTxt = $subscrUtils->getCaptchaHtml($captchaType, $cssPrefix, 'g-recaptcha-'.$formIdentifier); ?>
-                                <div class="<?php echo $cssPrefix; ?>captchaOutCtr wpmst-captcha-container"><?php echo $captchaTxt; ?></div><?php
+                                $captchaHtml = $subscrUtils->getCaptchaHtml($captchaType, $cssPrefix, 'g-recaptcha-'.$formIdentifier); ?>
+                                <div class="<?php echo esc_attr($cssPrefix); ?>captchaOutCtr wpmst-captcha-container"><?php echo $captchaHtml; ?></div><?php
                             }
 
                             if($errors <= 0){ ?>
-                            <div class="<?php echo $cssPrefix; ?>submitButton wpmst-submit-ctr">
-                                <input id="submitBtn" class="wpmst-subscribe-btn" type="submit" value="<?php echo $buttonTxt; ?>" />
-                                <span tabindex="-1" class="ajax_call_in_progress" style="display: none;">&nbsp;</span>
+                                <div class="<?php echo esc_attr($cssPrefix); ?>submitButton wpmst-submit-ctr">
+                                    <input id="submitBtn" class="wpmst-subscribe-btn" type="submit" value="<?php echo esc_attr($buttonTxt); ?>" />
+                                    <span tabindex="-1" class="ajax_call_in_progress" style="display: none;">&nbsp;</span>
                                 </div><?php
                             }
                         }else{ ?>
                             <div>
-                            <span class="<?php echo $cssPrefix; ?>error"><?php echo $registrationOnlyForRegisteredUsers; ?></span>
+                                <span class="<?php echo esc_attr($cssPrefix); ?>error"><?php echo esc_html($registrationOnlyForRegisteredUsers); ?></span>
                             </div><?php
                         }
                     }else{ ?>
                         <div>
-                        <span class="<?php echo $cssPrefix; ?>error"><?php echo $registrationInactive; ?></span>
+                            <span class="<?php echo esc_attr($cssPrefix); ?>error"><?php echo esc_html($registrationInactive); ?></span>
                         </div><?php
                     } ?>
                     <div class="subscribe-result" style="display:none;">
-                        <span class="<?php echo $cssPrefix; ?>successMessage subscribe-result-success <?php echo $cssPrefix; ?>message"></span>
-                        <span class="<?php echo $cssPrefix; ?>error subscribe-result-error <?php echo $cssPrefix; ?>message"></span>
+                        <span class="<?php echo esc_attr($cssPrefix); ?>successMessage subscribe-result-success <?php echo esc_attr($cssPrefix); ?>message"></span>
+                        <span class="<?php echo esc_attr($cssPrefix); ?>error subscribe-result-error <?php echo esc_attr($cssPrefix); ?>message"></span>
                     </div>
                     <div class="subscribe-result" style="display:none;">
-                        <span class="<?php echo $cssPrefix; ?>error subscribe-result-errorMsgs <?php echo $cssPrefix; ?>message"></span>
+                        <span class="<?php echo esc_attr($cssPrefix); ?>error subscribe-result-errorMsgs <?php echo esc_attr($cssPrefix); ?>message"></span>
                     </div>
                 </form>
             </div>
@@ -307,21 +306,21 @@ class MstSubscriberPlugin
 
         if(!$smartHideActive){ // check whether whole form does not need to be shown
             ?>
-            <div class="<?php echo $cssPrefix; ?>container subscribeUnsubscribeContainer">
-                <form action="" method="post" id="unsubscr<?php echo $formIdentifier; ?>" class="wpmst-unsubscribe-form"  data-wpmstformid="<?php echo $formIdentifier; ?>">
+            <div class="<?php echo esc_attr($cssPrefix); ?>container subscribeUnsubscribeContainer">
+                <form action="" method="post" id="unsubscr<?php echo esc_attr($formIdentifier); ?>" class="wpmst-unsubscribe-form"  data-wpmstformid="<?php echo esc_attr($formIdentifier); ?>">
                     <input type="hidden" name="action" value="wpmst_unsubscribe_plugin" />
                     <input type="hidden" name="_ajax_nonce" value="<?php echo wp_create_nonce( 'wpmst_unsubscribe_plugin_nonce' ); ?>" />
-                    <input type="hidden" name="<?php echo MstConsts::SUBSCR_POST_IDENTIFIER; ?>" value="<?php echo $formIdentifier; ?>" /><?php
+                    <input type="hidden" name="<?php echo MstConsts::SUBSCR_POST_IDENTIFIER; ?>" value="<?php echo esc_attr($formIdentifier); ?>" /><?php
                     if($showHeaderTitle){ ?>
-                        <h4 class="<?php echo $cssPrefix; ?>header"><?php echo $headerTxt; ?></h4><?php
+                        <h4 class="<?php echo esc_attr($cssPrefix); ?>header"><?php echo esc_html($headerTxt); ?></h4><?php
                     }
                     if($allLists){
                         $lists = $subscrUtils->getMailingLists2UnsubscribeFrom();
                         $lists = $subscrUtils->filterMailingListsForSmartHide($lists, 'unsubscribe', $res);
                         $dropDown = $subscrUtils->getDropdownFromLists($lists, $cssPrefix); ?>
                         <div>
-                        <label class="<?php echo $cssPrefix; ?>listLabel wpmst-list-label"><span><?php echo $listLabel; ?></span></label>
-                        <?php echo $dropDown; ?>
+                            <label class="<?php echo esc_attr($cssPrefix); ?>listLabel wpmst-list-label"><span><?php echo esc_html($listLabel); ?></span></label>
+                            <?php echo $dropDown; ?>
                         </div><?php
                     }else{
                         $list = null;
@@ -332,18 +331,18 @@ class MstSubscriberPlugin
                         }
                         if($list){ ?>
                             <?php
-                            if($hideListName == false){ ?>
+                            if(!$hideListName){ ?>
                                 <div>
-                                <label class="<?php echo $cssPrefix; ?>listLabel wpmst-list-label" for="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>"><span><?php echo $listLabel; ?></span></label>
-                                <span class="<?php echo $cssPrefix; ?>listName wpmst-list-name"><?php echo $list->name; ?></span><input type="hidden" name="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>" value="<?php echo $list->id; ?>" />
+                                    <label class="<?php echo esc_attr($cssPrefix); ?>listLabel wpmst-list-label" for="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>"><span><?php echo esc_html($listLabel); ?></span></label>
+                                    <span class="<?php echo esc_attr($cssPrefix); ?>listName wpmst-list-name"><?php echo esc_html($list->name); ?></span><input type="hidden" name="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>" value="<?php echo int($list->id); ?>" />
                                 </div><?php
                             }else{ ?>
-                                <input type="hidden" name="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>" value="<?php echo $list->id; ?>" /><?php
+                                <input type="hidden" name="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>" value="<?php echo int($list->id); ?>" /><?php
                             }
                         }else{ ?>
                             <div>
-                            <label class="<?php echo $cssPrefix; ?>listLabel wpmst-list-label" for="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>"><span><?php echo $listLabel; ?></span></label>
-                            <span class="<?php echo $cssPrefix; ?>listName wpmst-list-name <?php echo $cssPrefix; ?>errorMessage <?php echo $cssPrefix; ?>message"><?php echo __('Unknown list', 'wp-mailster'); ?></span><input type="hidden" name="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>" value="" />
+                                <label class="<?php echo esc_attr($cssPrefix); ?>listLabel wpmst-list-label" for="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>"><span><?php echo esc_html($listLabel); ?></span></label>
+                                <span class="<?php echo esc_attr($cssPrefix); ?>listName wpmst-list-name <?php echo esc_attr($cssPrefix); ?>errorMessage <?php echo esc_attr($cssPrefix); ?>message"><?php echo __('Unknown list', 'wp-mailster'); ?></span><input type="hidden" name="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>" value="" />
                             </div><?php
                             $errors++;
                         }
@@ -358,33 +357,33 @@ class MstSubscriberPlugin
                             $readOnlyClass = '';
                         } ?>
                         <div>
-                        <label class="<?php echo $cssPrefix; ?>emailLabel wpmst-email-label" for="<?php echo MstConsts::SUBSCR_EMAIL_FIELD; ?>"><span><?php echo $emailLabel; ?></span></label>
-                        <span style="display:none !important;">{emailcloak=off}</span>
-                        <input class="<?php echo $cssPrefix; ?>subscriberEmailInput wpmst-email-input <?php echo $readOnlyClass; ?>" type="text" name="<?php echo MstConsts::SUBSCR_EMAIL_FIELD; ?>" value="<?php echo $email; ?>" <?php echo $readOnly; ?> />
+                            <label class="<?php echo esc_attr($cssPrefix); ?>emailLabel wpmst-email-label" for="<?php echo MstConsts::SUBSCR_EMAIL_FIELD; ?>"><span><?php echo esc_html($emailLabel); ?></span></label>
+                            <span style="display:none !important;">{emailcloak=off}</span>
+                            <input class="<?php echo esc_attr($cssPrefix); ?>subscriberEmailInput wpmst-email-input <?php echo $readOnlyClass; ?>" type="text" name="<?php echo MstConsts::SUBSCR_EMAIL_FIELD; ?>" value="<?php echo esc_attr($email); ?>" <?php echo $readOnly; ?> />
                         </div><?php
 
                         if($captchaType != false){
-                            $captchaTxt = $subscrUtils->getCaptchaHtml($captchaType, $cssPrefix, 'g-recaptcha-'.$formIdentifier); ?>
-                            <div class="<?php echo $cssPrefix; ?>captchaOutCtr wpmst-captcha-container"><?php echo $captchaTxt; ?></div><?php
+                            $captchaHtml = $subscrUtils->getCaptchaHtml($captchaType, $cssPrefix, 'g-recaptcha-'.$formIdentifier); ?>
+                            <div class="<?php echo esc_attr($cssPrefix); ?>captchaOutCtr wpmst-captcha-container"><?php echo $captchaHtml; ?></div><?php
                         }
 
                         if($errors <= 0){ ?>
-                        <div class="<?php echo $cssPrefix; ?>submitButton wpmst-submit-ctr">
-                            <input id="submitBtn" class="wpmst-unsubscribe-btn" type="submit" value="<?php echo $buttonTxt; ?>" />
-                            <span tabindex="-1" class="ajax_call_in_progress" style="display: none;">&nbsp;</span>
+                            <div class="<?php echo esc_attr($cssPrefix); ?>submitButton wpmst-submit-ctr">
+                                <input id="submitBtn" class="wpmst-unsubscribe-btn" type="submit" value="<?php echo esc_attr($buttonTxt); ?>" />
+                                <span tabindex="-1" class="ajax_call_in_progress" style="display: none;">&nbsp;</span>
                             </div><?php
                         }
                     }else{ ?>
                         <div>
-                        <span class="<?php echo $cssPrefix; ?>error"><?php echo $unsubscribeInactive; ?></span>
+                            <span class="<?php echo esc_attr($cssPrefix); ?>error"><?php echo esc_html($unsubscribeInactive); ?></span>
                         </div><?php
                     } ?>
                     <div class="unsubscribe-result" style="display:none;">
-                        <span class="<?php echo $cssPrefix; ?>successMessage unsubscribe-result-success <?php echo $cssPrefix; ?>message"></span>
-                        <span class="<?php echo $cssPrefix; ?>error unsubscribe-result-error <?php echo $cssPrefix; ?>message"></span>
+                        <span class="<?php echo esc_attr($cssPrefix); ?>successMessage unsubscribe-result-success <?php echo esc_attr($cssPrefix); ?>message"></span>
+                        <span class="<?php echo esc_attr($cssPrefix); ?>error unsubscribe-result-error <?php echo esc_attr($cssPrefix); ?>message"></span>
                     </div>
                     <div class="unsubscribe-result" style="display:none;">
-                        <span class="<?php echo $cssPrefix; ?>error unsubscribe-result-errorMsgs <?php echo $cssPrefix; ?>message"></span>
+                        <span class="<?php echo esc_attr($cssPrefix); ?>error unsubscribe-result-errorMsgs <?php echo esc_attr($cssPrefix); ?>message"></span>
                     </div>
                 </form>
             </div>
@@ -535,12 +534,12 @@ class MstSubscriberPlugin
 	}
 
 
-    protected function getDropdownFromLists($lists){
+    protected function getDropdownFromLists($lists, $cssPrefix=''){
         $subscrUtils = MstFactory::getSubscribeUtils();
-        return $subscrUtils->getDropdownFromLists($lists);
+        return $subscrUtils->getDropdownFromLists($lists, $cssPrefix);
     }
 
-    protected function getCaptchaHtml($captchaType, $cssPrefix){
+    protected function getCaptchaHtml($captchaType, $cssPrefix=''){
         $subscrUtils = MstFactory::getSubscribeUtils();
         return $subscrUtils->getCaptchaHtml($captchaType, $cssPrefix);
     }

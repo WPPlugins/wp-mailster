@@ -18,8 +18,8 @@
 	 * or see http://www.gnu.org/licenses/.
 	 */
 
-	if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
-	die('These are not the droids you are looking for.');
+	if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Not the droids
 }
 	
 	class MstMathCaptcha
@@ -177,8 +177,8 @@
         	$html = '<img src="data:image/jpeg;base64,';
 			$html .= $imgContent;
 			$html .= '" alt="" id="math_captcha" />';
-			$html .= '<input type="text" name="'.self::FORM_VAR_KEY.'" value="" class="' . $cssPrefix . 'captchaAnswer" />';
-			$html .= '<input type="hidden" name="'.self::SESSION_VAR_KEY.'" value="'.$requestId.'" />';
+			$html .= '<input type="text" name="'.self::FORM_VAR_KEY.'" value="" class="' . esc_attr($cssPrefix) . 'captchaAnswer" />';
+			$html .= '<input type="hidden" name="'.self::SESSION_VAR_KEY.'" value="'.esc_attr($requestId).'" />';
 
 			if (ob_get_level()) {
 				ob_end_clean(); // deactivate output buffering

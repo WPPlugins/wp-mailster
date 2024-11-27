@@ -59,5 +59,5 @@
 				}
 			}
 		}
-		echo $message;
+		echo esc_html($message);
 	}

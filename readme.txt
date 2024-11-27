@@ -2,7 +2,7 @@
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, mailman alternative, group email
 Tested up to: 6.7
-Stable tag: 1.8.17.0
+Stable tag: 1.8.18.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,13 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 == Changelog ==
 
+= 1.8.18 =
+*Release Date - November 27th, 2024*
+*   [Bug Fix] Fix Cross Site Scripting (XSS) vulnerabilities
+*   [Bug Fix] Fix Stored Cross Site Scripting (XSS) vulnerability (CVE-2024-11782)
+*   [Bug Fix] Fix Sensitive Data Exposure vulnerability (attacks require user role of Subscriber or higher)
+*   [Bug Fix] Fix PHP warnings
+
 = 1.8.17 =
 *Release Date - November 15th, 2024*
 *   [Bug Fix] Fix for when certain email character set conversion lead to an empty email body
@@ -221,18 +228,18 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 
 == Upgrade Notice ==
+= 1.8.18 =
+Fix security vulnerabilities, Fix PHP warnings
+
+= 1.8.17 =
+Fix for when certain email character set conversion lead to an empty email body, Fix security vulnerabilities
+
+= 1.8.16 =
+Fix for Cross Site Scripting (XSS) vulnerability, WP 6.7 compatibility
+
 = 1.8.15 =
 Improve error handling and logging, code cleanup, WP 6.6 compatibility
 
 = 1.8.14 =
 Shorten long subjects, fix Baltic encoding issues, fix admin user interface for Safari, fix email saving issues
-
-= 1.8.12 =
-Fix reCaptcha (v2), avoid multiple PHP warnings and deprecation messages
-
-= 1.8.11 =
-CSV import supports email-only files, No more Microsoft/Google default connections, avoid "Prohibited input U+00000081" error, fix several user interface issues
-
-= 1.8.10 =
-Fix for "Non-static method PEAR::isError() cannot be called statically" issue
 

@@ -17,8 +17,8 @@
 	 * or see http://www.gnu.org/licenses/.
 	 */
 
-if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
-	die('These are not the droids you are looking for.');
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Not the droids
 }
 
 class MstDBUtils
@@ -514,7 +514,9 @@ class MstDBUtils
 		$collationOk = ( ($cEmailCollation === $mEmailCollation) && ($cNameCollation === $mNameCollation)  && ($cUserNameCollation === $mNotesCollation) );
 
 		if($collationOk){
-			$log->info('checkAndFixDBCollations() No need to fix DB Collations, all good', $logTypeNr);
+            if($atInstallTime){
+                $log->info('checkAndFixDBCollations() No need to fix DB Collations, all good', $logTypeNr);
+            }
 		}else{
 			$log->error('checkAndFixDBCollations() DB Collation not okay, we have to fix it', $logTypeNr);
 		}

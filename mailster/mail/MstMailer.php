@@ -17,8 +17,8 @@
 	 * or see http://www.gnu.org/licenses/.
 	 */
 
-if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
-	die('These are not the droids you are looking for.');
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Not the droids
 }
 
 global $wp_version;
@@ -101,7 +101,7 @@ class MstMailer extends PHPMailer
 	/**
 	 * Send the mail
 	 *
-	 * @return  mixed  True if successful; JError if using legacy tree (no exception thrown in that case).
+	 * @return  mixed  True if successful; Exception otherwise
 	 *
 	 * @since   11.1
 	 * @throws  RuntimeException

@@ -17,8 +17,8 @@
 	 * or see http://www.gnu.org/licenses/.
 	 */
 
-if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
-	die('These are not the droids you are looking for.');
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Not the droids
 }
 		
 class MstSubscribeUtils
@@ -364,9 +364,6 @@ class MstSubscribeUtils
 	
 	public function deleteSubscriptionInfo($subscriptionId){
 		global $wpdb;
-		/*$query = ' DELETE '
-				. ' FROM ' . $wpdb->prefix . 'mailster_subscriptions'
-				. ' WHERE id =\'' . $subscriptionId . '\'';*/
 		$affRows = $wpdb->delete(
 			$wpdb->prefix . 'mailster_subscriptions',
 			array( "id" => $subscriptionId ),
@@ -745,13 +742,13 @@ class MstSubscribeUtils
         return $lists; // unfiltered lists
     }
 
-    public function getDropdownFromLists($lists)
+    public function getDropdownFromLists($lists, $cssPrefix='')
     {
         $listCount = count($lists);
-        $html = '<select name="' . MstConsts::SUBSCR_ID_FIELD . '" class="wpmst-list-select">';
+        $html = '<select name="' . MstConsts::SUBSCR_ID_FIELD . '" class="'.esc_attr($cssPrefix).'listDropdown wpmst-list-select">';
         if($listCount > 0){
             for($i=0; $i < $listCount; $i++){
-                $html = $html . '<option value="' . $lists[$i]->id . '">' . $lists[$i]->name . '</option>';
+                $html = $html . '<option value="' . $lists[$i]->id . '">' . esc_html($lists[$i]->name) . '</option>';
             }
         }else{
             $html = $html . '<option value="0">' . __( ' - No mailing list - ', 'wp-mailster' )  . '</option>';
@@ -759,30 +756,30 @@ class MstSubscribeUtils
         return ($html . '</select>');
     }
 
-    public function getCaptchaHtml($captchaType, $cssPrefix, $targetHtmlId = null){
+    public function getCaptchaHtml($captchaType, $cssPrefix='', $targetHtmlId = null){
         $mstUtils = MstFactory::getUtils();
         $captchaType = strtolower(trim($captchaType));
         if(strlen($captchaType) > 0){
-            $captchaTxt = '<span style="color: #f00;" class="' . $cssPrefix . 'errorMessage ' . $cssPrefix . 'message">' . __( 'Captcha', 'wp-mailster' ) . ': ' . sprintf( __('Available in %s', 'wp-mailster'), MstFactory::getV()->getMinV4Ft(MstVersionMgmt::MST_FT_ID_CAPTCHA) ) . '</span>';
+            $captchaHtml = '<span style="color: #f00;" class="' . esc_attr($cssPrefix) . 'errorMessage ' . esc_attr($cssPrefix) . 'message">' . __( 'Captcha', 'wp-mailster' ) . ': ' . sprintf( __('Available in %s', 'wp-mailster'), MstFactory::getV()->getMinV4Ft(MstVersionMgmt::MST_FT_ID_CAPTCHA) ) . '</span>';
 
             if(MstFactory::getV()->getFtSetting(MstVersionMgmt::MST_FT_ID_CAPTCHA)){
-                $mstCaptcha = $mstUtils->getCaptcha($captchaType, $cssPrefix);
-                $captchaTxt = $mstCaptcha->getHtml(null, $cssPrefix, $targetHtmlId);
+                $mstCaptcha = $mstUtils->getCaptcha($captchaType);
+                $captchaHtml = $mstCaptcha->getHtml(null, $cssPrefix, $targetHtmlId);
 
                 if(!$mstCaptcha->htmlOk()){
-                    $captchaTxt = '<span class="' . $cssPrefix . 'errorMessage ' . $cssPrefix . 'message error">' . $captchaTxt . '</span>';
+                    $captchaHtml = '<span class="' . esc_attr($cssPrefix) . 'errorMessage ' . esc_attr($cssPrefix) . 'message error">' . $captchaHtml . '</span>';
                 }
 
                 if($mstCaptcha->twoCols){
-                    $captchaTxt = '<span class="' . $cssPrefix . 'captchaQuestion">' . $mstCaptcha->firstCol . '</span>'
-                        . '<span class="' . $cssPrefix . 'captcha">'
-                        . $captchaTxt
+                    $captchaHtml = '<span class="' . esc_attr($cssPrefix) . 'captchaQuestion">' . esc_html($mstCaptcha->firstCol) . '</span>'
+                        . '<span class="' . esc_attr($cssPrefix) . 'captcha">'
+                        . $captchaHtml
                         . '</span>' . "\n";
                 }else{
-                    $captchaTxt = $captchaTxt . "\n";
+                    $captchaHtml = $captchaHtml . "\n";
                 }
             }
-            return $captchaTxt;
+            return $captchaHtml;
         }else{
             return '';
         }

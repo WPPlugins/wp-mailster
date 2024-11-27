@@ -18,9 +18,9 @@
 	 * or see http://www.gnu.org/licenses/.
 	 */
 
-if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
-    die('These droids are not the droids you are looking for.');
-}	
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Not the droids
+}
 	class MstVersionMgmt
 	{
         const MST_PT_NAME = 'WP Mailster Free';
@@ -28,9 +28,9 @@ if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
 
         const MST_PT_TOP = '1';
         const MST_PT_SUB = '8';
-        const MST_PT_FIX = '17';
+        const MST_PT_FIX = '18';
         const MST_PT_BET = '-';
-        const MST_PT_BLD = '272';
+        const MST_PT_BLD = '276';
 
 		const MST_FT_REC_OCT    = '62';
         const MST_FT_MLT_OCT    = '3';

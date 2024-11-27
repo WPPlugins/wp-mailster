@@ -17,8 +17,8 @@
 	 * or see http://www.gnu.org/licenses/.
 	 */
 
-if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
-	die('These are not the droids you are looking for.');
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Not the droids
 }
 
 class MstRecipients
@@ -100,10 +100,9 @@ class MstRecipients
 		$cacheUtils = MstFactory::getCacheUtils();
 		$version = $cacheUtils->getRecipientState($listId);	
 		$countOnly = 0;
-        $log->debug('getRecipients list ID: '.$listId.', includeDigestInfo: '.($includeDigestInfo ? 'yes':'no'));
-        $log->debug('getRecipients cache call recipients() with version '. $version);
+        $log->debug('getRecipients list ID: '.$listId.', includeDigestInfo: '.($includeDigestInfo ? 'yes':'no').', cache call recipients() with version '. $version);
 		$res = $this->recipients($listId, $version);
-        $log->debug('getRecipients result size: '.count($res));
+        $log->debug('getRecipients list ID: '.$listId.', result size: '.count($res));
 		if($includeDigestInfo){
 			for($i=0, $n=count( $res ); $i < $n; $i++) {
 				$recipient = &$res[$i];
@@ -119,10 +118,8 @@ class MstRecipients
 	}
 		
 	public function getTotalRecipientsCount($listId){
-        $log = MstFactory::getLogger();
 		$recips = $this->getRecipients($listId);
         $count = count($recips);
-        $log->debug('getTotalRecipientsCount result: '.$count);
 		return $count;
 	}
 

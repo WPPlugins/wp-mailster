@@ -17,12 +17,12 @@
  * or see http://www.gnu.org/licenses/.
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Not the droids
+}
 
-if ( preg_match( '#' . basename( __FILE__ ) . '#', $_SERVER['PHP_SELF'] ) ) {
-		die( 'These are not the droids you are looking for.' );
-	}
 
-	class mst_frontend_mailing_list extends wpmst_mailster {
+class mst_frontend_mailing_list extends wpmst_mailster {
         public static function mst_shortcode_not_available_mst_mailing_lists($atts = array(), $content = null) {
             return sprintf(__( "Shortcode %s not available in product edition %s", 'wp-mailster' ), '[mst_mailing_lists]', MstFactory::getV()->getProductName());
         }
@@ -128,8 +128,8 @@ if ( preg_match( '#' . basename( __FILE__ ) . '#', $_SERVER['PHP_SELF'] ) ) {
 												$id = $mList->id;
 												?>
 												<tr>
-													<td class="mailster_lists_name"><?php echo $mList->name; ?></td>
-													<td class="mailster_lists_list_email"><?php echo $mList->list_mail; ?></td>
+													<td class="mailster_lists_name"><?php echo esc_html($mList->name); ?></td>
+													<td class="mailster_lists_list_email"><?php echo esc_html($mList->list_mail); ?></td>
 													<td class="mailster_lists_emails">
 														<a href="?subpage=mailstermails&lid=<?php echo $id; ?>"><?php _e( "View emails", 'wp-mailster' ); ?></a><br/>
 														<a href="?subpage=mailsterthreads&lid=<?php echo $id; ?>"><?php _e( "View emails in threads", 'wp-mailster' ); ?></a>
@@ -146,23 +146,23 @@ if ( preg_match( '#' . basename( __FILE__ ) . '#', $_SERVER['PHP_SELF'] ) ) {
 
 														if($listUtils->isSubscribed($id)){
 															$actionTitle = __( 'Unsubscribe', 'wp-mailster');
-															$altActionTitle = 'Login to unsubscribe';
+                                                            $altActionTitle = __( 'Login to unsubscribe', 'wp-mailster');
 															$actionLink =  '?subpage=unsubscribe&listID='. $id.'&bl='.$backlink ;
 															if($mList->allow_unsubscribe){
 																$actionPossible = true;
 															}
 														}else{
 															$actionTitle = __( 'Subscribe', 'wp-mailster');
-                                                            $altActionTitle = 'Login to subscribe';
+                                                            $altActionTitle = __( 'Login to subscribe', 'wp-mailster');
 															$actionLink = '?subpage=subscribe&listID='. $id.'&bl='.$backlink ;
 															if($mList->allow_subscribe){
 																$actionPossible = true;
 															}
 														}
 														if($actionPossible && is_user_logged_in()){
-															?><a href="<?php echo $actionLink; ?>" class="<?php echo (($user && ($user->ID > 0)) ? 'wpuser' : 'guest'); ?>"><?php echo $actionTitle; ?></a>
+															?><a href="<?php echo esc_url($actionLink); ?>" class="<?php echo (($user && ($user->ID > 0)) ? 'wpuser' : 'guest'); ?>"><?php echo esc_html($actionTitle); ?></a>
                                                             <?php }else{
-                                                        ?><em class="guest please-login-to-subscribe"><?php echo $altActionTitle; ?></em><?php
+                                                        ?><em class="guest please-login-to-subscribe"><?php echo esc_html($altActionTitle); ?></em><?php
                                                             } ?>
 													</td>
 												</tr>

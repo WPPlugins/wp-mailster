@@ -61,8 +61,8 @@ function showUnsubscribeDialog($requestId, $unsubInfo){
         <div id="mailsterContainer">
             <div id="mailsterUnsubscriber">
                 <div class="unsubscribe_header"><?php echo esc_html($unsubscribeQuestion); ?></div>
-                <form action="<?php echo $query; ?>" method="post" >
-                    <input type="hidden" value="<?php echo $requestId; ?>" name="rid" />
+                <form action="<?php echo esc_url($query); ?>" method="post" >
+                    <input type="hidden" value="<?php echo esc_attr($requestId); ?>" name="rid" />
                     <table id="person_details">
                         <tr>
                             <th><?php _e('Mailing list', 'wp-mailster'); ?></th>
@@ -70,7 +70,7 @@ function showUnsubscribeDialog($requestId, $unsubInfo){
                         </tr>
                         <tr>
                             <th><?php _e('Email', 'wp-mailster'); ?></th>
-                            <td><input name="email" type="text" size="45" maxlength="100" value="<?php echo is_null($email) ? '' : $email; ?>" /></td>
+                            <td><input name="email" type="text" size="45" maxlength="100" value="<?php echo is_null($email) ? '' : esc_attr($email); ?>" /></td>
                         </tr>
                         <tr>
                             <td>&nbsp;</td><td><input type="submit" value="<?php echo esc_attr($unsubscribeButton); ?>"/></td>

@@ -1,110 +1,134 @@
 <?php
-	if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
-		die( 'These are not the droids you are looking for.' );
-	}
-	$mstUtils = MstFactory::getUtils();
-	if(isset($_POST['exportsource'])) {
-		$exportSource = sanitize_text_field($_POST['exportsource']);
-	} else {
-		$exportSource = 'list';
-	}
-	if(isset($_POST['sourcelist'])) {
-		$sourcelist = intval($_POST['sourcelist']);
-	} else {
-		$sourcelist = 0;
-	}
-	if(isset($_POST['sourcegroup'])) {
-		$sourcegroup = intval($_POST['sourcegroup']);
-	} else {
-		$sourcegroup = 0;
-	}
-	if(isset($_POST['delimiter'])) {
-		$delimiter = sanitize_text_field($_POST['delimiter']);
-	} else {
-		$delimiter = ";";
-	}
-	if(isset($_POST['dataorder'])) {
-		$dataorder = sanitize_text_field($_POST['dataorder']);
-	} else {
-		$dataorder = "name_del_email";
-	}
+/**
+ * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
+ * @license GNU/GPL, see license.txt
+ * WP Mailster is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License 2
+ * as published by the Free Software Foundation.
+ *
+ * WP Mailster is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with WP Mailster; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA
+ * or see http://www.gnu.org/licenses/.
+ */
 
-	$groupsModel = MstFactory::getGroupModel();
-	$listsModel = MstFactory::getListsModel();
-	$groupUsersModel = MstFactory::getGroupUsersModel();
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Not the droids
+}
 
-	$groups = $groupsModel->getAllGroups();
-	$mailingLists = $listsModel->getData();
+$mstUtils = MstFactory::getUtils();
+if(isset($_POST['exportsource'])) {
+    $exportSource = sanitize_text_field($_POST['exportsource']);
+} else {
+    $exportSource = 'list';
+}
+if(isset($_POST['sourcelist'])) {
+    $sourcelist = intval($_POST['sourcelist']);
+} else {
+    $sourcelist = 0;
+}
+if(isset($_POST['sourcegroup'])) {
+    $sourcegroup = intval($_POST['sourcegroup']);
+} else {
+    $sourcegroup = 0;
+}
+if(isset($_POST['delimiter'])) {
+    $delimiter = sanitize_text_field($_POST['delimiter']);
+} else {
+    $delimiter = ";";
+}
+if(isset($_POST['dataorder'])) {
+    $dataorder = sanitize_text_field($_POST['dataorder']);
+} else {
+    $dataorder = "name_del_email";
+}
+
+$groupsModel = MstFactory::getGroupModel();
+$listsModel = MstFactory::getListsModel();
+$groupUsersModel = MstFactory::getGroupUsersModel();
+
+$groups = $groupsModel->getAllGroups();
+$mailingLists = $listsModel->getData();
 
 
-	$log = MstFactory::getLogger();
-	$userModel = MstFactory::getUserModel();
-	$downloadLink = "";
-	//do the actual export
-	if(isset($_POST['task'])) {
-        if(function_exists('random_int')){
-            try {
-                $randInt = random_int(0, 65535);
-            } catch (Exception $e) {
-                $randInt = rand(0, 65535);
-            }
-        }else{
+$log = MstFactory::getLogger();
+$userModel = MstFactory::getUserModel();
+$downloadLink = "";
+
+//do the actual export
+if(isset($_POST['task'])) {
+    $nonce = isset( $_REQUEST['_wpnonce'] ) ? sanitize_text_field( $_REQUEST['_wpnonce'] ) : '';
+    if ( ! wp_verify_nonce( $nonce, 'mst_export_' . sanitize_text_field($_POST['task']) ) ) {
+        die( 'Stop CSRF!' );
+    }
+    if(function_exists('random_int')){
+        try {
+            $randInt = random_int(0, 65535);
+        } catch (Exception $e) {
             $randInt = rand(0, 65535);
         }
-
-        $randomHex = str_pad(strtoupper(dechex($randInt)), 4, '0', STR_PAD_LEFT);
-        $timestamp = date('YmdHis');
-        $extension = '.csv';
-        $filename= 'file';
-		$recips = array();
-		if($exportSource === 'group'){
-			$filename = 'group'.$sourcegroup;
-			$groupModel = MstFactory::getGroupUsersModel();
-			$recips = $groupModel->getData($sourcegroup);
-		}elseif($exportSource === 'list'){
-			$filename = 'list'.$sourcelist;
-			$recipUtils = MstFactory::getRecipients();
-			$recips = $recipUtils->getRecipients($sourcelist);
-		}
-
-		$log->debug('export recips: '.print_r($recips, true));
-
-		$orderedRecips = array();
-
-		foreach($recips AS $recip){
-		    if(!property_exists($recip, 'notes')){
-                $userObj = $userModel->getUserData($recip->user_id, $recip->is_core_user);
-                $recip->notes = property_exists($userObj, 'description') ? $userObj->description : '';
-            }
-            $third = $recip->notes;
-			if(strtolower($dataorder) == 'name_del_email'){
-				$first = $recip->name;
-				$second = $recip->email;
-			}else{
-				$first = $recip->email;
-				$second = $recip->name;
-			}
-			$orderedRecips[] = array($first, $second, $third);
-		}
-        $secureFilename = sprintf('%s-%s-%s%s', $filename, $timestamp, $randomHex, $extension);
-
-        $downloadLink = outputCSVFileDownload($orderedRecips, $secureFilename, $delimiter); //show it as a link!
-	}
-
-    function outputCSVLineToFile(&$vals, $key, $csvProps) {
-        fputcsv($csvProps->filehandler, $vals, $csvProps->delimiter); // add parameters if you want
+    }else{
+        $randInt = rand(0, 65535);
     }
 
-	function outputCSVFileDownload($arr, $filename='file.csv', $delimiter=','){
-		$url = plugin_dir_url( __FILE__);
-		$outStream = fopen(plugin_dir_path(__FILE__).$filename, "w");
-		$csvProps = new stdClass();
-		$csvProps->filehandler = $outStream;
-		$csvProps->delimiter = $delimiter;
-		array_walk($arr, 'outputCSVLineToFile', $csvProps);
-		fclose($outStream); //save to file
-		return $url.$filename; //return file url
-	}
+    $randomHex = str_pad(strtoupper(dechex($randInt)), 4, '0', STR_PAD_LEFT);
+    $timestamp = date('YmdHis');
+    $extension = '.csv';
+    $filename= 'file';
+    $recips = array();
+    if($exportSource === 'group'){
+        $filename = 'group'.$sourcegroup;
+        $groupModel = MstFactory::getGroupUsersModel();
+        $recips = $groupModel->getData($sourcegroup);
+    }elseif($exportSource === 'list'){
+        $filename = 'list'.$sourcelist;
+        $recipUtils = MstFactory::getRecipients();
+        $recips = $recipUtils->getRecipients($sourcelist);
+    }
+
+    $log->debug('export recips: '.print_r($recips, true));
+
+    $orderedRecips = array();
+
+    foreach($recips AS $recip){
+        if(!property_exists($recip, 'notes')){
+            $userObj = $userModel->getUserData($recip->user_id, $recip->is_core_user);
+            $recip->notes = property_exists($userObj, 'description') ? $userObj->description : '';
+        }
+        $third = $recip->notes;
+        if(strtolower($dataorder) == 'name_del_email'){
+            $first = $recip->name;
+            $second = $recip->email;
+        }else{
+            $first = $recip->email;
+            $second = $recip->name;
+        }
+        $orderedRecips[] = array($first, $second, $third);
+    }
+    $secureFilename = sprintf('%s-%s-%s%s', $filename, $timestamp, $randomHex, $extension);
+
+    $downloadLink = outputCSVFileDownload($orderedRecips, $secureFilename, $delimiter); //show it as a link!
+}
+
+function outputCSVLineToFile(&$vals, $key, $csvProps) {
+    fputcsv($csvProps->filehandler, $vals, $csvProps->delimiter); // add parameters if you want
+}
+
+function outputCSVFileDownload($arr, $filename='file.csv', $delimiter=','){
+    $url = plugin_dir_url( __FILE__);
+    $outStream = fopen(plugin_dir_path(__FILE__).$filename, "w");
+    $csvProps = new stdClass();
+    $csvProps->filehandler = $outStream;
+    $csvProps->delimiter = $delimiter;
+    array_walk($arr, 'outputCSVLineToFile', $csvProps);
+    fclose($outStream); //save to file
+    return $url.$filename; //return file url
+}
 ?>
 
 <div class="mst_container">
@@ -223,6 +247,7 @@
 								<td>&nbsp;</td>
 							</tr>
 						</table>
+                        <?php wp_nonce_field( 'mst_export_startexport' ); ?>
 						<input type="hidden" name="task" value="startexport" />
 					</form>
 					<?php if ($downloadLink != "" ) { ?>

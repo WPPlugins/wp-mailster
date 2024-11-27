@@ -18,9 +18,9 @@
 	 */
 	
 
-if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
-    die('These droids are not the droids you are looking for.');
-}	
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Not the droids
+}
 	class MstConsts
 	{
 		

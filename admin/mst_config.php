@@ -1,8 +1,25 @@
 <?php
-	if (preg_match('#' . basename(__FILE__) . '#', $_SERVER['PHP_SELF'])) {
-		die( 'These are not the droids you are looking for.' );
-	}
+/**
+ * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
+ * @license GNU/GPL, see license.txt
+ * WP Mailster is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License 2
+ * as published by the Free Software Foundation.
+ *
+ * WP Mailster is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with WP Mailster; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA
+ * or see http://www.gnu.org/licenses/.
+ */
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Not the droids
+}
 
 
 function mailster_install() {
@@ -427,14 +444,13 @@ function mailster_setupInitialDatabaseIfNeeded(){
 	$res = array_merge($res, mailster_createIndexes() );
 	
 	$res[] = mailster_remove_cc_addressing();
-	//$ok = mailster_checkUpdateSuccess('General updates', $res);
-	
-	$dbUtils->checkAndFixDBCollations(true);
+    $log->info('Results (general updates): '.print_r($res, true), MstConsts::LOGENTRY_INSTALLER);
 
-	$log->info('mailster_install FINISHED INSTALL OPERATIONS', MstConsts::LOGENTRY_INSTALLER);
-    // Create and update default email provider server settings
-    $res = array_merge($res, createAndUpdateDefaultEmailProviderSettings() );
-    $ok = mailster_checkUpdateSuccess('General updates', $res);
+    $res = $dbUtils->checkAndFixDBCollations(true);
+    $log->info('Results (db collations): '.print_r($res, true), MstConsts::LOGENTRY_INSTALLER);
+
+    $res = createAndUpdateDefaultEmailProviderSettings(); // Create and update default email provider server settings
+    $log->info('Results (email provider server settings): '.print_r($res, true), MstConsts::LOGENTRY_INSTALLER);
     $log->info('FINISHED POST INSTALL OPERATIONS', MstConsts::LOGENTRY_INSTALLER);
 
 }
@@ -474,9 +490,8 @@ function mailster_remove_cc_addressing(){
 function wpmst_update_db_check(){
     $log = MstFactory::getLogger();
     $dbUtils = MstFactory::getDBUtils();
-    $currentVersion = '1.8.17.0';
+    $currentVersion = '1.8.18.0';
     $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
-    $legacyDbOption = get_option('mailster_db_version', '47.11');
     $dbVersion = get_option('wpmst_cfg_mailster_db_version');
     $res = array();
 
@@ -494,134 +509,84 @@ function wpmst_update_db_check(){
         $dbVersion = '1.0.0';
     }
 
-    if($legacyDbOption !== '47.11'
-        || version_compare($currentVersion, $dbVersion, ">")
-        || 'false' === 'true'){
+    if(version_compare($currentVersion, $dbVersion, ">") || 'false' === 'true'){ // DB might need some updates
         $log->info('wpmst_update_db_check dbVersion still '.$dbVersion.', however we are on '.$currentVersion);
-        // DB might need some updates
-        if($legacyDbOption !== '47.11'){
-            $log->info('wpmst_update_db_check Run updates for 1.5.10 (DB version: '.$dbVersion.') -> legacy options to new options');
-            $legacyOptions = array();
-            $legacyOptions[] = array('mailster_db_version', '1.8.17.0');
-            $legacyOptions[] = array('license_key', '');
-            $legacyOptions[] = array('current_version', 'free');
-            $legacyOptions[] = array('version_license', 'free');
-            $legacyOptions[] = array('uninstall_delete_data', 0);
-            $legacyOptions[] = array('allow_send', true);
-            $legacyOptions[] = array('cron_job_key', '');
-            $legacyOptions[] = array('undo_line_wrapping', 0);
-            $legacyOptions[] = array('logging_level', 3);
-            $legacyOptions[] = array('mail_date_format', false);
-            $legacyOptions[] = array('mail_date_format_without_time', '');
-            $legacyOptions[] = array('add_reply_prefix', 1);
-            $legacyOptions[] = array('reply_prefix', 'Re:');
-            $legacyOptions[] = array('mail_from_field', 0);
-            $legacyOptions[] = array('name_from_field', 0);
-            $legacyOptions[] = array('blocked_email_addresses', 'bounce@*, bounces@*, mailer-daemon@*');
-            $legacyOptions[] = array('words_to_filter', 'BadWord, Very Bad And Ugly Words, Really Really Bad And Ugly Words');
-            $legacyOptions[] = array('keep_blocked_mails_for_days', 30);
-            $legacyOptions[] = array('keep_bounced_mails_for_days', 30);
-            $legacyOptions[] = array('recaptcha2_public_key', '');
-            $legacyOptions[] = array('recaptcha2_private_key', '');
-            $legacyOptions[] = array('recaptcha_theme', 'light');
-            $legacyOptions[] = array('use_alt_txt_vars', 0);
-            $legacyOptions[] = array('include_body_in_blocked_bounced_notifies', 1);
-            $legacyOptions[] = array('max_mails_per_hour', 0);
-            $legacyOptions[] = array('max_mails_per_minute', 0);
-            $legacyOptions[] = array('wait_between_two_mails', 0);
-            $legacyOptions[] = array('imap_opentimeout', 25);
-            $legacyOptions[] = array('digest_format_html_or_plain', 'html');
-            $legacyOptions[] = array('force_logging', 0);
-            $legacyOptions[] = array('log_file_warning_size_mb', 50);
-            $legacyOptions[] = array('last_mail_sent_at', -1);
-            $legacyOptions[] = array('last_hour_mail_sent_in', -1);
-            $legacyOptions[] = array('nr_of_mails_sent_in_last_hour', -1);
-            $legacyOptions[] = array('last_day_mail_sent_in', -1);
-            $legacyOptions[] = array('nr_of_mails_sent_in_last_day', -1);
-            $legacyOptions[] = array('minchecktime', 240);
-            $legacyOptions[] = array('minsendtime', 60);
-            $legacyOptions[] = array('minmaintenance', 3600);
-            $legacyOptions[] = array('last_exec_retrieve', -1);
-            $legacyOptions[] = array('last_exec_sending', -1);
-            $legacyOptions[] = array('last_exec_maintenance', -1);
-            $legacyOptions[] = array('maxexectime', 12);
-            $legacyOptions[] = array('minduration', 2);
 
-            foreach($legacyOptions AS $legacyOption){
-                $legacyOptionName = $legacyOption[0];
-                $defaultValue = $legacyOption[1];
-                $newOptionName = 'wpmst_cfg_'.$legacyOptionName;
-
-                $oldValue = get_option($legacyOptionName, get_option($newOptionName, $defaultValue));
-                register_setting( 'wp_mailster_settings', $newOptionName);
-                $log->debug('wpmst_update_db_check Set new setting '.$newOptionName.' to value of legacy setting '.$legacyOptionName.': '.$oldValue);
-                update_option($newOptionName, $oldValue);
-
-                unregister_setting( 'wp_mailster_settings', $legacyOptionName); // remove legacy config items
-                delete_option($legacyOptionName); // remove legacy config items
-            }
-        }
-
-
-        if(version_compare($dbVersion, "1.6.0", "<")
-            || ('false' === 'true' && '99.99.99' === '1.6.0')){
+        if(version_compare($dbVersion, "1.6.0", "<")){
             $log->info('wpmst_update_db_check Run updates for 1.6.0 (DB version: '.$dbVersion.')');
-            $res[] = $dbUtils->addColIfNotExists($listsTbl,	    'mod_mode',		                'TINYINT(1) NOT NULL DEFAULT 0',	'sending_group_id');
-            $res[] = $dbUtils->addColIfNotExists($listsTbl,	    'mod_moderated_group',		    'INT NOT NULL DEFAULT 0',			'mod_mode');
-            $res[] = $dbUtils->addColIfNotExists($listsTbl,	    'mod_approve_recipients',	    'TINYINT(1) NOT NULL DEFAULT 0',	'mod_moderated_group');
-            $res[] = $dbUtils->addColIfNotExists($listsTbl,	    'mod_approve_group',		    'TINYINT(1) NOT NULL DEFAULT 0',	'mod_approve_recipients');
-            $res[] = $dbUtils->addColIfNotExists($listsTbl,	    'mod_approve_group_id',		    'INT NOT NULL DEFAULT 0',			'mod_approve_group');
-            $res[] = $dbUtils->addColIfNotExists($listsTbl,	    'mod_info_sender_moderation',	'TINYINT(1) NOT NULL DEFAULT 0',	'mod_approve_group_id');
-            $res[] = $dbUtils->addColIfNotExists($listsTbl,	    'mod_info_sender_approval',	    'TINYINT(1) NOT NULL DEFAULT 0',	'mod_info_sender_moderation');
-            $res[] = $dbUtils->addColIfNotExists($listsTbl,	    'mod_info_sender_rejection',	'TINYINT(1) NOT NULL DEFAULT 0',	'mod_info_sender_approval');
+            $res['v1.6.0_01'] = $dbUtils->addColIfNotExists($listsTbl,	    'mod_mode',		                'TINYINT(1) NOT NULL DEFAULT 0',	'sending_group_id');
+            $res['v1.6.0_02'] = $dbUtils->addColIfNotExists($listsTbl,	    'mod_moderated_group',		    'INT NOT NULL DEFAULT 0',			'mod_mode');
+            $res['v1.6.0_03'] = $dbUtils->addColIfNotExists($listsTbl,	    'mod_approve_recipients',	    'TINYINT(1) NOT NULL DEFAULT 0',	'mod_moderated_group');
+            $res['v1.6.0_04'] = $dbUtils->addColIfNotExists($listsTbl,	    'mod_approve_group',		    'TINYINT(1) NOT NULL DEFAULT 0',	'mod_approve_recipients');
+            $res['v1.6.0_05'] = $dbUtils->addColIfNotExists($listsTbl,	    'mod_approve_group_id',		    'INT NOT NULL DEFAULT 0',			'mod_approve_group');
+            $res['v1.6.0_06'] = $dbUtils->addColIfNotExists($listsTbl,	    'mod_info_sender_moderation',	'TINYINT(1) NOT NULL DEFAULT 0',	'mod_approve_group_id');
+            $res['v1.6.0_07'] = $dbUtils->addColIfNotExists($listsTbl,	    'mod_info_sender_approval',	    'TINYINT(1) NOT NULL DEFAULT 0',	'mod_info_sender_moderation');
+            $res['v1.6.0_08'] = $dbUtils->addColIfNotExists($listsTbl,	    'mod_info_sender_rejection',	'TINYINT(1) NOT NULL DEFAULT 0',	'mod_info_sender_approval');
 
-            $res[] = $dbUtils->addColIfNotExists($mailsTbl,	    'moderation_status', 		    'TINYINT(1) NOT NULL DEFAULT 0',	'bounced_mail');
-            $res[] = $dbUtils->addColIfNotExists($mailsTbl,	    'sender_dmarc_relevant', 	    'TINYINT(1) NOT NULL DEFAULT 0',	'sender_is_core_user');
-            $res[] = $dbUtils->addColIfNotExists($oa_mailsTbl,	'moderation_status', 		    'TINYINT(1) NOT NULL DEFAULT 0',	'bounced_mail');
-            $res[] = $dbUtils->addColIfNotExists($oa_mailsTbl,	'sender_dmarc_relevant', 	    'TINYINT(1) NOT NULL DEFAULT 0',	'sender_is_core_user');
+            $res['v1.6.0_09'] = $dbUtils->addColIfNotExists($mailsTbl,	    'moderation_status', 		    'TINYINT(1) NOT NULL DEFAULT 0',	'bounced_mail');
+            $res['v1.6.0_10'] = $dbUtils->addColIfNotExists($mailsTbl,	    'sender_dmarc_relevant', 	    'TINYINT(1) NOT NULL DEFAULT 0',	'sender_is_core_user');
+            $res['v1.6.0_11'] = $dbUtils->addColIfNotExists($oa_mailsTbl,	'moderation_status', 		    'TINYINT(1) NOT NULL DEFAULT 0',	'bounced_mail');
+            $res['v1.6.0_12'] = $dbUtils->addColIfNotExists($oa_mailsTbl,	'sender_dmarc_relevant', 	    'TINYINT(1) NOT NULL DEFAULT 0',	'sender_is_core_user');
 
             $log->info('wpmst_update_db_check Update db version to: 1.6.0', MstConsts::LOGENTRY_INSTALLER);
             update_option('wpmst_cfg_mailster_db_version', '1.6.0');
         }
 
-        if(version_compare($dbVersion, "1.6.6", "<")
-            || ('false' === 'true' && '99.99.99' === '1.6.6')){
+        if(version_compare($dbVersion, "1.6.6", "<")){
             $log->info('wpmst_update_db_check Run updates for 1.6.6 (DB version: '.$dbVersion.')');
-            $res[] = $dbUtils->addColIfNotExists($listsTbl,		'archive_retention',		'INT NULL DEFAULT 0',	'archive_mode');
+            $res['v1.6.6_01'] = $dbUtils->addColIfNotExists($listsTbl,		'archive_retention',		'INT NULL DEFAULT 0',	'archive_mode');
 
             $log->info('wpmst_update_db_check Update db version to: 1.6.6', MstConsts::LOGENTRY_INSTALLER);
             update_option('wpmst_cfg_mailster_db_version', '1.6.6');
         }
 
-        if(version_compare($dbVersion, "1.6.12", "<")
-            || ('false' === 'true' && '99.99.99' === '1.6.12')){
+        if(version_compare($dbVersion, "1.6.12", "<")){
             $log->info('wpmst_update_db_check Run updates for 1.6.12 (DB version: '.$dbVersion.')');
-            $res[] = $dbUtils->changeColType($listsTbl, 'name',             'VARCHAR(255) NULL');
-            $res[] = $dbUtils->changeColType($listsTbl, 'subject_prefix',   'VARCHAR(255) NULL');
-            $res[] = $dbUtils->changeColType($listsTbl, 'mail_in_pw',       'VARCHAR(255) NULL');
-            $res[] = $dbUtils->changeColType($listsTbl, 'mail_out_pw',      'VARCHAR(255) NULL');
+            $res['v1.6.12_01'] = $dbUtils->changeColType($listsTbl, 'name',             'VARCHAR(255) NULL');
+            $res['v1.6.12_02'] = $dbUtils->changeColType($listsTbl, 'subject_prefix',   'VARCHAR(255) NULL');
+            $res['v1.6.12_03'] = $dbUtils->changeColType($listsTbl, 'mail_in_pw',       'VARCHAR(255) NULL');
+            $res['v1.6.12_04'] = $dbUtils->changeColType($listsTbl, 'mail_out_pw',      'VARCHAR(255) NULL');
 
             $log->info('wpmst_update_db_check Update db version to: 1.6.12', MstConsts::LOGENTRY_INSTALLER);
             update_option('wpmst_cfg_mailster_db_version', '1.6.12');
         }
 
         if(version_compare($dbVersion, "1.8.1", "<")){
-            $res[] = $dbUtils->changeColType($attachsTbl,   'subtype',  'VARCHAR(127) NULL');
-            $res[] = $dbUtils->changeColType($oa_attachsTbl,'subtype',  'VARCHAR(127) NULL');
+            $log->info('wpmst_update_db_check Run updates for 1.8.1 (DB version: '.$dbVersion.')');
+            $res['v1.8.1_01'] = $dbUtils->changeColType($attachsTbl,   'subtype',  'VARCHAR(127) NULL');
+            $res['v1.8.1_02'] = $dbUtils->changeColType($oa_attachsTbl,'subtype',  'VARCHAR(127) NULL');
         }
 
         if(version_compare($dbVersion, "1.8.7", "<")){
-            $res[] = $dbUtils->addColIfNotExists($subscripTbl,	'remove_from_group', 	    'int(11) DEFAULT 0',	'add2group');
-            $res[] = $dbUtils->addColIfNotExists($mailsTbl,	    'content_type', 		    'VARCHAR(191) NULL',	'has_attachments');
-            $res[] = $dbUtils->addColIfNotExists($oa_mailsTbl,	'content_type', 		    'VARCHAR(191) NULL',	'has_attachments');
+            $log->info('wpmst_update_db_check Run updates for 1.8.7 (DB version: '.$dbVersion.')');
+            $res['v1.8.7_01'] = $dbUtils->addColIfNotExists($subscripTbl,	'remove_from_group', 	    'int(11) DEFAULT 0',	'add2group');
+            $res['v1.8.7_02'] = $dbUtils->addColIfNotExists($mailsTbl,	    'content_type', 		    'VARCHAR(191) NULL',	'has_attachments');
+            $res['v1.8.7_03'] = $dbUtils->addColIfNotExists($oa_mailsTbl,	'content_type', 		    'VARCHAR(191) NULL',	'has_attachments');
         }
 
         if(version_compare($dbVersion, "1.8.9", "<")){
-            $res[] = $dbUtils->addColIfNotExists($digestQueueTbl,	'id',  'int(11) NOT NULL PRIMARY KEY AUTO_INCREMENT',	'digest_time');
+            $log->info('wpmst_update_db_check Run updates for 1.8.9 (DB version: '.$dbVersion.')');
+            $res['v1.8.9_01'] = $dbUtils->addColIfNotExists($digestQueueTbl,	'id',  'int(11) NOT NULL PRIMARY KEY AUTO_INCREMENT',	'digest_time');
         }
 
         if(version_compare($dbVersion, "1.8.12", "<")){
-            $res[] = $dbUtils->deleteColIfExists($listsTbl, 'mail_content');
+            $log->info('wpmst_update_db_check Run updates for 1.8.12 (DB version: '.$dbVersion.')');
+            $res['v1.8.12_01'] = $dbUtils->deleteColIfExists($listsTbl, 'mail_content');
+        }
+
+        if(version_compare($dbVersion, "1.8.18", "<")
+            || ('false' === 'true' && '99.99.99' === '1.8.18')){
+            $log->info('wpmst_update_db_check Run updates for 1.8.18 (DB version: '.$dbVersion.')');
+            $delRes = 0;
+            $logFilePath = MstLog::getLogFile();
+            if(file_exists($logFilePath)){
+                $delRes = @unlink($logFilePath) ? 1 : -1; // Delete the potential vulnerable log file
+            }
+            $res['v1.8.18_01'] = $delRes;
+        }
+
+        if(count($res)){
+            $log->info('wpmst_update_db_check result: '.print_r($res, true), MstConsts::LOGENTRY_INSTALLER);
         }
 
         if(version_compare($dbVersion, $currentVersion, "<")){ // dummy DB update
@@ -633,7 +598,7 @@ function wpmst_update_db_check(){
         $log->info('wpmst_update_db_check Check load version: '.$checkLoadVersion);
     }
 
-
+    return $res;
 }
 
 
@@ -877,58 +842,4 @@ function createUpdateEmailProviderSetting($providerType, $defaultSettings){
 	}
 }
 
-function mailster_checkUpdateSuccess($version, $res, $printErrorsOnly=false, $dbUpdate=true){
-	$updError = false;
-	$updAction = false;
 
-    $msg = '';
-    $msgcolor = '';
-	for($i=0; $i < count($res); $i++){
-		if($res[$i] < 0){
-			$updError = true;
-			$msgcolor = "#FFB0B0";
-			$msg =  $version . ': error in step ' . ($i+1) . '';
-			if($dbUpdate){
-				$msg = sprintf( __( 'Update to version %s: error in step %d', 'wp-mailster' ), $version, ($i+1) );
-			}
-		}
-		if($res[$i] > 0){
-			$msgcolor = "#B0FFB0";
-			$msg =  sprintf( __('Update to version %s: step %d OK', 'wp-mailster' ) , $version, ($i+1) );
-			$updAction = true;
-		}
-		if(($res[$i] != 0 && !$printErrorsOnly) || ($res[$i]<0 && $printErrorsOnly)){
-			mailster_addMsgRow($msg, $msgcolor);
-		}	
-	}
-	
-	if($dbUpdate){
-		if($updError){
-			$msgcolor = "#FFB0B0";
-			$msg = sprintf( __('Database update to version %s FAILED, please copy errors or take a screenshot and contact support.', 'wp-mailster' ) , $version );
-		}else{
-			if($updAction){
-				$msgcolor = "#B0FFB0";
-				$msg = sprintf( __('Database update to version %s successful!', 'wp-mailster' ) , $version );
-			}else{
-				// no update action for this version done, 
-				// probably an older version as the last installed version
-			}
-		}
-
-		if($updError || $updAction){
-			mailster_addMsgRow($msg, $msgcolor);
-		}
-	}
-	
-	return !$updError;
-}
-
-function mailster_addMsgRow($msg, $msgcolor, $onlyHighlightMsg=false, $emptyColCount = 1){
-	/*if($onlyHighlightMsg){
-		echo '<tr style="height:30px"><td>&nbsp;</td><td bgcolor="'. $msgcolor .'" >' . $msg . '</td><td colspan="'.$emptyColCount.'">&nbsp;</td>';
-	}else{
-		echo '<tr bgcolor="'. $msgcolor .'" style="height:30px"><td>&nbsp;</td><td>' . $msg . '</td><td colspan="'.$emptyColCount.'">&nbsp;</td>';
-	}
-	echo '</tr>';*/
-}

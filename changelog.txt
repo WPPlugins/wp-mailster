@@ -1,5 +1,12 @@
 == Changelog ==
 
+= 1.8.18 =
+*Release Date - November 27th, 2024*
+*   [Bug Fix] Fix Cross Site Scripting (XSS) vulnerabilities
+*   [Bug Fix] Fix Stored Cross Site Scripting (XSS) vulnerability (CVE-2024-11782)
+*   [Bug Fix] Fix Sensitive Data Exposure vulnerability (attacks require user role of Subscriber or higher)
+*   [Bug Fix] Fix PHP warnings
+
 = 1.8.17 =
 *Release Date - November 15th, 2024*
 *   [Bug Fix] Fix for when certain email character set conversion lead to an empty email body
