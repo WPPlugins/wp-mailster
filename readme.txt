@@ -2,7 +2,7 @@
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, mailman alternative, group email
 Tested up to: 6.7
-Stable tag: 1.8.18.0
+Stable tag: 1.8.19.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,10 +119,14 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 == Changelog ==
 
+= 1.8.19 =
+*Release Date - November 30th, 2024*
+*   [Bug Fix] Fix issue in subscribe/unsubscribe shortcodes introduced in v1.8.18
+
 = 1.8.18 =
 *Release Date - November 27th, 2024*
-*   [Bug Fix] Fix Cross Site Scripting (XSS) vulnerabilities
-*   [Bug Fix] Fix Stored Cross Site Scripting (XSS) vulnerability (CVE-2024-11782)
+*   [Bug Fix] Fix Cross-Site Scripting (XSS) vulnerabilities
+*   [Bug Fix] Fix Stored Cross-Site Scripting (XSS) vulnerability (CVE-2024-11782)
 *   [Bug Fix] Fix Sensitive Data Exposure vulnerability (attacks require user role of Subscriber or higher)
 *   [Bug Fix] Fix PHP warnings
 
@@ -130,7 +134,7 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 *Release Date - November 15th, 2024*
 *   [Bug Fix] Fix for when certain email character set conversion lead to an empty email body
 *   [Bug Fix] Fix SQL Injection vulnerabilities (attacks require user role of Contributor or higher)
-*   [Bug Fix] Fix Cross Site Scripting (XSS) vulnerabilities (attacks require user role of Contributor or higher)
+*   [Bug Fix] Fix Cross-Site Scripting (XSS) vulnerabilities (attacks require user role of Contributor or higher)
 *   [Bug Fix] Fix Sensitive Data Exposure vulnerability (vulnerability exists only when CSV exports have been done)
 *   [Bug Fix] Fix Sensitive Data Exposure vulnerability (attacks require user role of Subscriber or higher)
 *   [Bug Fix] Fix Settings change vulnerabilities
@@ -139,7 +143,7 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 = 1.8.16 =
 *Release Date - October 28th, 2024*
 *   [Improvement] WordPress 6.7 compatibility (marker)
-*   [Bug Fix] Security fix to close Cross Site Scripting (XSS) vulnerability
+*   [Bug Fix] Security fix to close Cross-Site Scripting (XSS) vulnerability
 
 = 1.8.15 =
 *Release Date - October 16th, 2024*
@@ -235,7 +239,7 @@ Fix security vulnerabilities, Fix PHP warnings
 Fix for when certain email character set conversion lead to an empty email body, Fix security vulnerabilities
 
 = 1.8.16 =
-Fix for Cross Site Scripting (XSS) vulnerability, WP 6.7 compatibility
+Fix for Cross-Site Scripting (XSS) vulnerability, WP 6.7 compatibility
 
 = 1.8.15 =
 Improve error handling and logging, code cleanup, WP 6.6 compatibility

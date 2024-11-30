@@ -146,7 +146,7 @@ class MstSubscriberPlugin
                             <?php echo $dropDown;
                         }else{
                             if(!is_null($list)){ ?>
-                                <input type="hidden" name="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>" value="<?php echo int($list->id); ?>" /><?php
+                                <input type="hidden" name="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>" value="<?php echo intval($list->id); ?>" /><?php
                                 if(!$hideListName){ ?>
                                     <label class="<?php echo esc_attr($cssPrefix); ?>listLabel wpmst-list-label" for="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>"><span><?php echo esc_html($listLabel); ?></span></label>
                                     <span class="<?php echo esc_attr($cssPrefix); ?>listName wpmst-list-name"><?php echo esc_html($list->name); ?></span><?php
@@ -334,10 +334,10 @@ class MstSubscriberPlugin
                             if(!$hideListName){ ?>
                                 <div>
                                     <label class="<?php echo esc_attr($cssPrefix); ?>listLabel wpmst-list-label" for="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>"><span><?php echo esc_html($listLabel); ?></span></label>
-                                    <span class="<?php echo esc_attr($cssPrefix); ?>listName wpmst-list-name"><?php echo esc_html($list->name); ?></span><input type="hidden" name="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>" value="<?php echo int($list->id); ?>" />
+                                    <span class="<?php echo esc_attr($cssPrefix); ?>listName wpmst-list-name"><?php echo esc_html($list->name); ?></span><input type="hidden" name="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>" value="<?php echo intval($list->id); ?>" />
                                 </div><?php
                             }else{ ?>
-                                <input type="hidden" name="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>" value="<?php echo int($list->id); ?>" /><?php
+                                <input type="hidden" name="<?php echo MstConsts::SUBSCR_ID_FIELD; ?>" value="<?php echo intval($list->id); ?>" /><?php
                             }
                         }else{ ?>
                             <div>

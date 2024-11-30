@@ -99,7 +99,7 @@
 		?>
         <form name="digestForm" method="get">
             <input type="hidden" name="bl" value="<?php echo esc_attr($backlink); ?>" />
-            <input type="hidden" name="listID" value="<?php echo int($mList->id); ?>" />
+            <input type="hidden" name="listID" value="<?php echo intval($mList->id); ?>" />
             <input type="hidden" name="digestID" value="<?php echo $digest ? $digest->id : 0; ?>" />
             <input type="hidden" name="subpage" value="digest" />
             <input type="hidden" name="submitted" value="1" />
