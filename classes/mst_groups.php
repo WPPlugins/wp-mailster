@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
+ * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
  * @license GNU/GPL, see license.txt
  * WP Mailster is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License 2
@@ -159,12 +159,13 @@ class Mst_groups extends Mst_WP_List_Table {
 				$edit_nonce,
 				__("Edit", 'wp-mailster')
 			),
-			'delete' => sprintf( 
-				'<a href="?page=%s&action=%s&id=%s&_wpnonce=%s">%s</a>',
+			'delete' => sprintf(
+                '<a href="?page=%s&action=%s&id=%s&_wpnonce=%s" onclick="return confirm(\'%s\');">%s</a>',
 				sanitize_text_field( $_REQUEST['page'] ),
 				'delete',
 				absint( $item['id'] ), 
-				$delete_nonce ,
+				$delete_nonce,
+                esc_js(__("Are you sure you want to delete the group?", 'wp-mailster')),
 				__("Delete", 'wp-mailster')
 			)
         );

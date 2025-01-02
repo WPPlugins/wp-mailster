@@ -1,6 +1,6 @@
 <?php
 	/**
-	 * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -657,7 +657,7 @@ class MstMailSender
                 if(strlen($ccAddressStr)>0){
                     $ccHeaderLine = trim(MstConsts::MAIL_HEADER_CC . ': ' .$ccAddressStr);
                     $mail2send->addCustomHeader($ccHeaderLine);
-                    $log->debug('Orig. Header addressing: Added Original CC recipient(s) as CC recipient. CC Header Line: ' . $ccHeaderLine , MstConsts::LOGENTRY_MAIL_SEND);
+                    $log->debug('Orig. Header addressing: Added Original CC recipient(s) as CC recipient. CC Header Line: ' . $ccHeaderLine, MstConsts::LOGENTRY_MAIL_SEND);
                 }
 			}
 		}else{

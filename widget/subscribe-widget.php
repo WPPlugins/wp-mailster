@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
+ * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
  * @license GNU/GPL, see license.txt
  * WP Mailster is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License 2
@@ -48,16 +48,24 @@ class MstSubscribe_Widget extends WP_Widget {
 	 * @param array $args     Widget arguments.
 	 * @param array $instance Saved values from database.
 	 */
-	public function widget( $args, $instance ) {
+	public function widget($args, $instance){
         $log = MstFactory::getLogger();
         $headerTxt = array_key_exists('title', $instance) ? $instance['title'] : '';
         $headerTxt = apply_filters( 'wpmailster_widget_header', $headerTxt );
-		echo $args['before_widget'];
-		if ( ! empty( $headerTxt ) ) {
-			echo esc_html($args['before_title'] . $headerTxt . $args['after_title']);
-		}
 
-		$settings = array();
+        echo $args['before_widget'];
+        if(!empty( $headerTxt )){
+            echo $args['before_title'] . esc_html( $headerTxt ) . $args['after_title'];
+        }
+
+		$this->getWidgetHtml($headerTxt, $args, $instance);
+
+		echo $args['after_widget'];
+	}
+
+    protected function getWidgetHtml($headerTxt, $args, $instance){
+        $log = MstFactory::getLogger();
+        $settings = array();
 
         $subscriberType = (isset($instance['subscriber_type'])) ? $instance['subscriber_type'] : 1;
         $designChoice = (isset($instance['design_choice'])) ? $instance['design_choice'] : 0;
@@ -67,13 +75,13 @@ class MstSubscribe_Widget extends WP_Widget {
         $captcha = (isset($instance['captcha'])) ? $instance['captcha'] : 0;
         $hideListName = (isset($instance['hide_list_name'])) ? $instance['hide_list_name'] : 0;
 
-		$digestChoice =  get_option('digest_choice', 0);
-		$suggestUserData = get_option('suggest_user_data', 1);
-		$enforceUserData = get_option('enforce_user_data', 0);
-		$digestChoiceLabel =  get_option('digest_choice_label', __( 'Digest Choice', 'wp-mailster' ));
+        $digestChoice =  get_option('digest_choice', 0);
+        $suggestUserData = get_option('suggest_user_data', 1);
+        $enforceUserData = get_option('enforce_user_data', 0);
+        $digestChoiceLabel =  get_option('digest_choice_label', __( 'Digest Choice', 'wp-mailster' ));
         $log->debug('subscribe-widget with args '.print_r($args, true).' has instance settings: '.print_r($instance, true));
 
-		if($subscriberType == 1){
+        if($subscriberType == 1){
             $hideSubscriberName = (isset($instance['hide_subscriber_name'])) ? $instance['hide_subscriber_name'] : "";
             $subscribeAdd2Group = (isset($instance['subscription_group_choice'])) ? $instance['subscription_group_choice'] : "";
             $unsubscribeRemoveFromGroup = 0;
@@ -84,57 +92,57 @@ class MstSubscribe_Widget extends WP_Widget {
             $submitConfirmTxt = (isset($instance['subscribe_confirm_email_msg'])) ? $instance['subscribe_confirm_email_msg'] : "";
             $errorTxt = (isset($instance['subscribe_error_msg'])) ? $instance['subscribe_error_msg'] : "";
             $smartHide = (isset($instance['subscriber_smart_hide'])) ? $instance['subscriber_smart_hide'] : "";
-		} else {
-			$hideSubscriberName = 0;
-			$subscribeAdd2Group = 0;
+        } else {
+            $hideSubscriberName = 0;
+            $subscribeAdd2Group = 0;
             $unsubscribeRemoveFromGroup = (isset($instance['unsubscription_group_choice'])) ? $instance['unsubscription_group_choice'] : "";
-			$nameLabel = '';
+            $nameLabel = '';
             $emailLabel = (isset($instance['unsubscriber_email'])) ? $instance['unsubscriber_email'] : "";
             $buttonTxt = (isset($instance['unsubscribe_button'])) ? $instance['unsubscribe_button'] : "";
             $submitTxt = (isset($instance['unsubscribe_thank_msg'])) ? $instance['unsubscribe_thank_msg'] : "";
             $submitConfirmTxt = (isset($instance['unsubscribe_confirm_email_msg'])) ? $instance['unsubscribe_confirm_email_msg'] : "";
             $errorTxt = (isset($instance['unsubscribe_error_msg'])) ? $instance['unsubscribe_error_msg'] : "";
             $smartHide = (isset($instance['unsubscriber_smart_hide'])) ? $instance['unsubscriber_smart_hide'] : "";
-		}
+        }
 
-		if($listChoice == 0){
-			$settings['allLists'] = true;
-			$settings['listIdSpecified'] = false;
-			$settings['listNameSpecified'] = false;
-			$settings['listId'] = 0;
-		}else{
-			$settings['allLists'] = false;
-			$settings['listIdSpecified'] = true;
-			$settings['listNameSpecified'] = false;
-			$settings['listId'] = $listChoice;
-		}
+        if($listChoice == 0){
+            $settings['allLists'] = true;
+            $settings['listIdSpecified'] = false;
+            $settings['listNameSpecified'] = false;
+            $settings['listId'] = 0;
+        }else{
+            $settings['allLists'] = false;
+            $settings['listIdSpecified'] = true;
+            $settings['listNameSpecified'] = false;
+            $settings['listId'] = $listChoice;
+        }
 
-		if($captcha){
-			// if captcha = 1 then take recaptcha (backward compatibility)
-			$settings['captcha'] = (($captcha == 1) ? MstConsts::CAPTCHA_ID_MATH :  $captcha);
-		}else{
-			$settings['captcha'] = false;
-		}
+        if($captcha){
+            // if captcha = 1 then take recaptcha (backward compatibility)
+            $settings['captcha'] = (($captcha == 1) ? MstConsts::CAPTCHA_ID_MATH :  $captcha);
+        }else{
+            $settings['captcha'] = false;
+        }
 
-		$settings['hideListName'] = ($hideListName == 1);
-		$settings['hideNameField'] = ($hideSubscriberName == 1);
-		$settings['smartHide'] = ($smartHide == 1);
-		$settings['suggestUserData'] = ($suggestUserData == 1);
-		$settings['enforceUserData'] = ($enforceUserData == 1);
-		$settings['subscribeAdd2Group'] = $subscribeAdd2Group;
+        $settings['hideListName'] = ($hideListName == 1);
+        $settings['hideNameField'] = ($hideSubscriberName == 1);
+        $settings['smartHide'] = ($smartHide == 1);
+        $settings['suggestUserData'] = ($suggestUserData == 1);
+        $settings['enforceUserData'] = ($enforceUserData == 1);
+        $settings['subscribeAdd2Group'] = $subscribeAdd2Group;
         $settings['unsubscribeRemoveFromGroup'] = $unsubscribeRemoveFromGroup;
-		$settings['nameLabel'] 			= $nameLabel;
-		$settings['emailLabel'] 		= $emailLabel;
-		$settings['digestChoiceLabel'] 	= $digestChoiceLabel;
-		$settings['listLabel'] 			= $listLabel;
-		$settings['buttonTxt'] 			= $buttonTxt;
-		$settings['submitTxt'] 			= $submitTxt;
-		$settings['submitConfirmTxt'] 	= $submitConfirmTxt;
-		$settings['errorTxt'] 			= $errorTxt;
-		$settings['headerTxt'] 			= $headerTxt;
-		$settings['cssPrefix'] 			= $cssPrefix;
-		$settings['designChoice'] 		= $designChoice;
-		$settings['digestChoice'] 		= $digestChoice;
+        $settings['nameLabel'] 			= $nameLabel;
+        $settings['emailLabel'] 		= $emailLabel;
+        $settings['digestChoiceLabel'] 	= $digestChoiceLabel;
+        $settings['listLabel'] 			= $listLabel;
+        $settings['buttonTxt'] 			= $buttonTxt;
+        $settings['submitTxt'] 			= $submitTxt;
+        $settings['submitConfirmTxt'] 	= $submitConfirmTxt;
+        $settings['errorTxt'] 			= $errorTxt;
+        $settings['headerTxt'] 			= $headerTxt;
+        $settings['cssPrefix'] 			= $cssPrefix;
+        $settings['designChoice'] 		= $designChoice;
+        $settings['digestChoice'] 		= $digestChoice;
 
         $settings['reqTosApproval']     = false; // we are not adding it to the legacy widget, use standard settings
         $settings['tosLabelText'] 		= __('Yes, I have read and accept the terms of service', 'wp-mailster');
@@ -142,9 +150,9 @@ class MstSubscribe_Widget extends WP_Widget {
         $settings['tosLinkUrl'] 		= __('Our Terms', 'wp-mailster');
         $settings['tosConfirmError']    = __('Please accept our terms of service first', 'wp-mailster');
 
-		if(!MstFactory::getV()->getFtSetting(MstVersionMgmt::MST_FT_ID_DIGEST)){
-			$settings['digestChoice'] = false;
-		}
+        if(!MstFactory::getV()->getFtSetting(MstVersionMgmt::MST_FT_ID_DIGEST)){
+            $settings['digestChoice'] = false;
+        }
 
         $formIdentifier = sha1(($subscriberType == 1 ? 'subscribe' : 'unsubscribe').rand(0, 999999));
 
@@ -165,14 +173,12 @@ class MstSubscribe_Widget extends WP_Widget {
         set_transient($transientId, $formSessionInfo,HOUR_IN_SECONDS);
 
         $subscrUtils = MstFactory::getSubscriberPlugin();
-		if($subscriberType == 1){
-			$subscrUtils->getSubscriberHtml($settings, $formIdentifier, false);
-		}else{
-			$subscrUtils->getUnsubscriberHtml($settings, $formIdentifier, false);
-		}
-
-		echo esc_html($args['after_widget']);
-	}
+        if($subscriberType == 1){
+            $subscrUtils->getSubscriberHtml($settings, $formIdentifier, false);
+        }else{
+            $subscrUtils->getUnsubscriberHtml($settings, $formIdentifier, false);
+        }
+    }
 
 	/**
 	 * @param array $instance
@@ -647,9 +653,6 @@ class MstSubscribe_Widget extends WP_Widget {
                 jQuery("#"+unsubscribeId).css("display", "block");
 			}
             function toggleSubscriberType(subscribeSettingId, subscribePartId, unsubscribePartId){
-                console.log(subscribeSettingId);
-                console.log(subscribePartId);
-                console.log(unsubscribePartId);
                 if(jQuery('#'+subscribeSettingId).val() == 1) {
                     jQuery("#"+subscribePartId).css("display", "block");
                     jQuery("#"+unsubscribePartId).css("display", "none");
@@ -691,7 +694,6 @@ class MstSubscribe_Widget extends WP_Widget {
 		$instance['unsubscribe_button'] = ( ! empty( $new_instance['unsubscribe_button'] ) ) ? strip_tags( $new_instance['unsubscribe_button'] ) : __( 'Unsubscribe', 'wp-mailster');
 		$instance['subscribe_thank_msg'] = ( ! empty( $new_instance['subscribe_thank_msg'] ) ) ? strip_tags( $new_instance['subscribe_thank_msg'] ) : __( 'Thank you for subscribing', 'wp-mailster');
 		$instance['subscribe_confirm_email_msg'] = ( ! empty( $new_instance['subscribe_confirm_email_msg'] ) ) ? strip_tags( $new_instance['subscribe_confirm_email_msg'] ) : __( 'Thank you for your subscription. An email was sent to confirm your subscription. Please follow the instructions in the email.', 'wp-mailster');
-		$instance['subscribe_confirm_email_msg'] = ( ! empty( $new_instance['subscribe_confirm_email_msg'] ) ) ? strip_tags( $new_instance['subscribe_confirm_email_msg'] ) : __( 'Subscription error occurred. Please try again.', 'wp-mailster' );
 		$instance['subscribe_error_msg'] = ( ! empty( $new_instance['subscribe_error_msg'] ) ) ? strip_tags( $new_instance['subscribe_error_msg'] ) : __( 'Subscription error occurred. Please try again.', 'wp-mailster' );
 
 		$instance['unsubscriber_smart_hide'] = ( ! empty( $new_instance['unsubscriber_smart_hide'] ) ) ? strip_tags( $new_instance['unsubscriber_smart_hide'] ) : 0;

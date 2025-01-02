@@ -1,7 +1,7 @@
 <?php
 
 	/**
-	 * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -24,13 +24,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	class MstVersionMgmt
 	{
         const MST_PT_NAME = 'WP Mailster Free';
-        const MST_PT_DATE = 'November 2024';
+        const MST_PT_DATE = 'January 2025';
 
         const MST_PT_TOP = '1';
         const MST_PT_SUB = '8';
-        const MST_PT_FIX = '19';
+        const MST_PT_FIX = '20';
         const MST_PT_BET = '-';
-        const MST_PT_BLD = '277';
+        const MST_PT_BLD = '279';
 
 		const MST_FT_REC_OCT    = '62';
         const MST_FT_MLT_OCT    = '3';

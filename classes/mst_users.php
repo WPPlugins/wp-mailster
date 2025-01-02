@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
+ * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
  * @license GNU/GPL, see license.txt
  * WP Mailster is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License 2
@@ -188,11 +188,10 @@ class Mst_users extends Mst_WP_List_Table {
 	function column_name( $item ) {
 		$delete_nonce = wp_create_nonce( 'mst_delete_user' );
 		$edit_nonce = wp_create_nonce( 'mst_edit_user' );
+        $username = $item["name"];
 
-		if( $item["name"] == "" ) {
+		if( is_null($username) || trim($username) === "" ) {
 			$username = __("(no name)", 'wp-mailster');
-		} else {
-			$username = $item["name"];
 		}
 
 		if ( ! $item[ 'is_core_user' ] ) {
@@ -212,17 +211,18 @@ class Mst_users extends Mst_WP_List_Table {
 					$edit_nonce,
 					__("Edit", 'wp-mailster')
 				),
-				'delete' => sprintf( 
-					'<a href="?page=%s&amp;action=%s&amp;user=%s&amp;_wpnonce=%s">%s</a>',
+				'delete' => sprintf(
+                    '<a href="?page=%s&amp;action=%s&amp;user=%s&amp;_wpnonce=%s" onclick="return confirm(\'%s\');">%s</a>',
 					sanitize_text_field( $_REQUEST['page'] ),
 					'delete',
 					absint( $item['id'] ), 
-					$delete_nonce ,
-					__("Delete", 'wp-mailster')
+					$delete_nonce,
+                    esc_js(__("Are you sure you want to delete the user?", 'wp-mailster')),
+                    __("Delete", 'wp-mailster')
 				)
             );
 		} else {
-			$title = sprintf( '<a href="?page=mst_users_add&amp;user_action=edit&amp;sid=%s&amp;core=%d&amp;_wpnonce=%s"><strong>' . $item["name"] . '</strong></a>', absint( $item['id'] ), 1, $edit_nonce );
+			$title = sprintf( '<a href="?page=mst_users_add&amp;user_action=edit&amp;sid=%s&amp;core=%d&amp;_wpnonce=%s"><strong>' . esc_html($username) . '</strong></a>', absint( $item['id'] ), 1, $edit_nonce );
 			$actions = array(
 				'edit' => sprintf( 
 					'<a href="?page=mst_users_add&amp;user_action=%s&amp;sid=%s&amp;core=%d&amp;_wpnonce=%s">%s</a>',

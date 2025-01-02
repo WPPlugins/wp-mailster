@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
+ * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
  * @license GNU/GPL, see license.txt
  * WP Mailster is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License 2
@@ -101,7 +101,7 @@ if($altTextVars){
 	$this->mst_display_truefalse_field( __("Text version in html email", 'wp-mailster'), 'mail_format_altbody', $options->mail_format_altbody, false, __("It is a good idea to include a (plain) text version in HTML emails so that the readability is ensured", 'wp-mailster') );
 
     if(MstFactory::getV()->getFtSetting(MstVersionMgmt::MST_FT_ID_D_FOOTER)){
-	    $this->mst_display_truefalse_field( __('Disable "powered by Mailster" email footer', 'wp-mailster'), 'disable_mail_footer', $options->disable_mail_footer, false, __('Disable the automatic inserted "powered by Mailster" footer', 'wp-mailster') , (MstFactory::getV()->getFtSetting(MstVersionMgmt::MST_FT_ID_D_FOOTER) == false));
+	    $this->mst_display_truefalse_field( __('Disable "powered by Mailster" email footer', 'wp-mailster'), 'disable_mail_footer', $options->disable_mail_footer, false, __('Disable the automatic inserted "powered by Mailster" footer', 'wp-mailster'), (MstFactory::getV()->getFtSetting(MstVersionMgmt::MST_FT_ID_D_FOOTER) == false));
     }else{
         $this->mst_display_sometext( __('Disable "powered by Mailster" email footer', 'wp-mailster'), sprintf(__("Available in %s", 'wp-mailster'), MstFactory::getV()->getMinV4Ft(MstVersionMgmt::MST_FT_ID_D_FOOTER)), __('Disable "powered by Mailster" email footer', 'wp-mailster'));
     }

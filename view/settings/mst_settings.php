@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
+ * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
  * @license GNU/GPL, see license.txt
  * WP Mailster is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License 2
@@ -86,7 +86,7 @@ jQuery(document).ready(function() {
         $fromEmailLabel = __($emailParam, 'wp-mailster');
         MstFactory::getLogger()->debug('mst_settings name: '.$emailParam);
         MstFactory::getLogger()->debug('mst_settings email: '.$fromEmailLabel);
-        $this->mst_display_select_field($fromEmailLabel , 'wpmst_cfg_mail_from_field',
+        $this->mst_display_select_field($fromEmailLabel, 'wpmst_cfg_mail_from_field',
 			array(
 				0 => __("Sender address", 'wp-mailster'),
 				1 => __("Mailing list address", 'wp-mailster')
@@ -106,7 +106,7 @@ jQuery(document).ready(function() {
         $fromNameLabel = __($nameParam, 'wp-mailster');
         MstFactory::getLogger()->debug('mst_settings name: '.$nameParam);
         MstFactory::getLogger()->debug('mst_settings name: '.$fromNameLabel);
-		$this->mst_display_select_field($fromNameLabel , 'wpmst_cfg_name_from_field',
+		$this->mst_display_select_field($fromNameLabel, 'wpmst_cfg_name_from_field',
 			array(
 				"sender_name" => __("Sender name", 'wp-mailster'),
 				"list_name" => __("Mailing list name", 'wp-mailster'),

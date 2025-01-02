@@ -1,7 +1,7 @@
 <?php
 
 	/**
-	 * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -308,7 +308,7 @@
 					$maxEmailSize = $mList->mail_size_limit;
 					$cause = sprintf(__('Maximum allowed email size of %d kByte was exceeded', 'wp-mailster'), $maxEmailSize );
 				}else{ // Unknown cause?! Whatever, notify sender anyway 					
-					$cause = __( 'Email not forwarded' , 'wp-mailster' );
+					$cause = __( 'Email not forwarded', 'wp-mailster' );
 				}
 				
 				$log->debug('Cause for not forwarded email: ' . $cause);

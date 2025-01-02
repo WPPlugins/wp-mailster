@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
+ * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
  * @license GNU/GPL, see license.txt
  * WP Mailster is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License 2
@@ -159,7 +159,7 @@ class Mst_servers extends Mst_WP_List_Table {
 				sanitize_text_field( $_REQUEST['page'] ),
 				'deactivate',
 				absint( $item['id'] ), 
-				$deactivate_nonce ,
+				$deactivate_nonce,
 				__("Activated - click to Deactivate", 'wp-mailster')
 			);
 		} else {
@@ -169,7 +169,7 @@ class Mst_servers extends Mst_WP_List_Table {
 				sanitize_text_field( $_REQUEST['page'] ),
 				'activate',
 				absint( $item['id'] ), 
-				$activate_nonce ,
+				$activate_nonce,
 				__("Deactivated - click to Activate", 'wp-mailster')
 			);
 		}
@@ -218,12 +218,13 @@ class Mst_servers extends Mst_WP_List_Table {
 				$edit_nonce,
 				__("Edit", 'wp-mailster')
 			),
-			'delete' => sprintf( 
-				'<a href="?page=%s&action=%s&server=%s&_wpnonce=%s">%s</a>',
+			'delete' => sprintf(
+                '<a href="?page=%s&action=%s&server=%s&_wpnonce=%s" onclick="return confirm(\'%s\');">%s</a>',
 				sanitize_text_field( $_REQUEST['page'] ),
 				'delete',
 				absint( $item['id'] ), 
-				$delete_nonce ,
+				$delete_nonce,
+                esc_js(__("Are you sure you want to delete the server?", 'wp-mailster')),
 				__("Delete", 'wp-mailster')
 			)
         );

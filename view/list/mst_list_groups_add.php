@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
+ * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
  * @license GNU/GPL, see license.txt
  * WP Mailster is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License 2
@@ -176,7 +176,7 @@ $listData = $list->getData();
                                 <td>
                                     <a href="<?php echo admin_url(); ?>admin.php?page=mst_mailing_lists&amp;subpage=recipients&amp;lid=<?php echo $lid; ?>"><?php _e("Back", 'wp-mailster'); ?></a>
                                     <input type="hidden" name="tab" value="3">
-                                    <input type="submit" class="button-primary" name="user_action" value="<?php _e("Save changes" ,'wp-mailster'); ?>">
+                                    <input type="submit" class="button-primary" name="user_action" value="<?php _e('Save changes','wp-mailster'); ?>">
                                 </td>
                             </tr>
 					</table>

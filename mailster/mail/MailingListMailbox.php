@@ -1,6 +1,6 @@
 <?php
 	/**
-	 * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -534,8 +534,12 @@ class MstMailingListMailbox
 		}
 		
 		$log->debug('Insert ID: ' . $insertId, MstConsts::LOGENTRY_MAIL_RETRIEVE);
+        if ($insertId <= 0) {
+            $log->error('storeMessageAndAttachments returning, since failed to save email "'.$mail->subject.'" of list ID '.$this->mList->id, MstConsts::LOGENTRY_MAIL_RETRIEVE);
+            return false;
+        }
+
 		$mail->id = $insertId;
-		
 		$mail = $this->storeAttachments($mail);
 				
 		$log->debug('Need to assign a thread to the mail...', MstConsts::LOGENTRY_MAIL_RETRIEVE);
@@ -550,7 +554,6 @@ class MstMailingListMailbox
 		}
 		
 		$mail->thread_id = $threadId;
-		
 		if($threadId){
 			$threadUtils->updateMailWithThreadId($mail->id, $threadId);
 		}

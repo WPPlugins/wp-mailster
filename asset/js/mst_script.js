@@ -1,5 +1,5 @@
 //
-// @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
+// @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
 // @license GNU/GPL, see license.txt
 // WP Mailster is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License 2
@@ -231,8 +231,6 @@ jQuery(document).ready(function() {
 		var data2send = '{ "task": "inboxConnCheck",  "in_server": "' + in_server +'", "in_user": "' + in_user + '", "in_pw": "'+ in_pw + '", "in_host": "'+ in_host + '", "in_port": "'+ in_port + '", "in_secure": "'+ in_secure+ '", "in_sec_auth": "' + in_sec_auth + '", "in_protocol": "' + in_protocol + '", "in_params": "' + in_params + '" }';
 		
 		jQuery('#progressIndicator1').addClass('mtrActivityIndicator');
-		
-
 		var data = {
 			'action': 'conncheck',
 			'_wpnonce': mailster_js_lang.list_tools_nonce,
@@ -263,7 +261,7 @@ jQuery(document).ready(function() {
 		var data = {
 			'action': 'conncheck',
 			'_wpnonce': mailster_js_lang.list_tools_nonce,
-			'task': 'F',
+			'task': 'outboxConnCheck',
 			'mtrAjaxData': data2send     // We pass php values differently!
 		};
 		jQuery('#progressIndicator2').addClass('mtrActivityIndicator');

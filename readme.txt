@@ -1,8 +1,8 @@
 === WP Mailster ===
 Contributors: brandtoss, svelon
-Tags: mailing list, listserv, discussion list, mailman alternative, group email
+Tags: mailing list, listserv, discussion list, mailman, group email
 Tested up to: 6.7
-Stable tag: 1.8.19.0
+Stable tag: 1.8.20.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,13 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 == Changelog ==
 
+= 1.8.20 =
+*Release Date - January 2nd, 2025*
+*   [Improvement] Add confirm delete dialog for list views (e.g. mailing lists, users, groups, emails, ...)
+*   [Bug Fix] Sender/SMTP connection checks working again
+*   [Bug Fix] Do not save attachment(s) when the email fails to be saved
+*   [Bug Fix] Fix subscribe/unsubscribe widget (to not display HTML tags for the widget title)
+
 = 1.8.19 =
 *Release Date - November 30th, 2024*
 *   [Bug Fix] Fix issue in subscribe/unsubscribe shortcodes introduced in v1.8.18
@@ -232,6 +239,12 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 
 == Upgrade Notice ==
+= 1.8.20 =
+Add confirm delete dialog for list views, Sender/SMTP connection check fixed, Do not save attachment(s) when saving mail fails, Fix subscribe/unsubscribe widget
+
+= 1.8.19 =
+Fix issue in subscribe/unsubscribe shortcodes introduced in v1.8.18
+
 = 1.8.18 =
 Fix security vulnerabilities, Fix PHP warnings
 
@@ -240,10 +253,3 @@ Fix for when certain email character set conversion lead to an empty email body,
 
 = 1.8.16 =
 Fix for Cross-Site Scripting (XSS) vulnerability, WP 6.7 compatibility
-
-= 1.8.15 =
-Improve error handling and logging, code cleanup, WP 6.6 compatibility
-
-= 1.8.14 =
-Shorten long subjects, fix Baltic encoding issues, fix admin user interface for Safari, fix email saving issues
-

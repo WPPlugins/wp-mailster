@@ -1,6 +1,6 @@
 <?php
 	/**
-	 * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -252,7 +252,7 @@ class MailsterModelGroup extends MailsterModel
             $textObj = new stdClass();
             $textObj->value = 0;
             $textObj->list_choice = $text;
-            array_unshift($result , $textObj);
+            array_unshift($result, $textObj);
         }
 		return $result;
 	}

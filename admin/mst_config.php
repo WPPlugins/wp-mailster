@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
+ * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
  * @license GNU/GPL, see license.txt
  * WP Mailster is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License 2
@@ -164,7 +164,7 @@ function mailster_setupInitialDatabaseIfNeeded(){
       list_id int(11) NOT NULL,
       user_id int(11) NOT NULL,
       is_core_user tinyint(1) NOT NULL,
-      receive_mails TINYINT(1) NULL ,
+      receive_mails TINYINT(1) NULL,
       send_mails TINYINT(1) NULL
     ) $charset_collate;";
     $wpdb->query($sql);
@@ -293,7 +293,7 @@ function mailster_setupInitialDatabaseIfNeeded(){
     "CREATE TABLE IF NOT EXISTS $table_name (
       list_id int(11) NOT NULL,
       group_id int(11) NOT NULL,
-      receive_mails TINYINT(1) NULL ,
+      receive_mails TINYINT(1) NULL,
       send_mails TINYINT(1) NULL
     ) $charset_collate;";
     $wpdb->query($sql);
@@ -490,7 +490,7 @@ function mailster_remove_cc_addressing(){
 function wpmst_update_db_check(){
     $log = MstFactory::getLogger();
     $dbUtils = MstFactory::getDBUtils();
-    $currentVersion = '1.8.19.0';
+    $currentVersion = '1.8.20.0';
     $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
     $dbVersion = get_option('wpmst_cfg_mailster_db_version');
     $res = array();

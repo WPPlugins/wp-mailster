@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
+ * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
  * @license GNU/GPL, see license.txt
  * WP Mailster is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License 2
@@ -78,7 +78,7 @@ function conncheck_callback() {
 			$imapErrors = imap_errors();				
 			if($mBox){
 				$res = __("Inbox settings OK", 'wp-mailster');
-				imap_close($mBox); // close mail box
+				imap_close($mBox); // close mailbox
 			}else{						
 				if($imapErrors){
 					$errorMsg = "\n"."\n".__("Errors", 'wp-mailster').":\n";
@@ -90,14 +90,19 @@ function conncheck_callback() {
 				}
 				$errorMsg =  $errorMsg."\n";
 				$res = __("Connection NOT ok. Check your settings!", 'wp-mailster'). $errorMsg;
+                $log->error('inboxConnCheck '.$res);
 			}
 			$chgTimeoutSuccess = imap_timeout(IMAP_OPENTIMEOUT, $openTimeoutOld);						
 		}else{
 			$res = __("Connection not possible, no IMAP extension available in PHP installation.", 'wp-mailster')."\n";
 			$res .= __("Install PHP with IMAP library support.", 'wp-mailster'); // "Install PHP with IMAP support.";
+            $log->error('inboxConnCheck '.$res);
 		}
 	
 	}else if($task == 'outboxConnCheck'){
+        $res = __("Sender check called", 'wp-mailster');
+        $sendOk = false;
+        $exceptionErrorMsg = '';
 
        	$out_server 	 = $ajaxParams->{'out_server'};
 		$list_name 		 = $ajaxParams->{'list_name'};
@@ -111,8 +116,6 @@ function conncheck_callback() {
 		$out_sec_auth  	 = $ajaxParams->{'out_sec_auth'};
 		$out_port	  	 = $ajaxParams->{'out_port'};
 		$out_name 		 = get_bloginfo("name");
-		
-		$res = __("Sender check called", 'wp-mailster');
 		 
 		$body = __("This is a test message sent from the mailing list", 'wp-mailster') . ' \'' . $list_name  . '\' ';
 		$body .= __("at the webpage", 'wp-mailster') . ' \'' . $out_name . '\'' . "\n";
@@ -132,55 +135,53 @@ function conncheck_callback() {
 		}else{
 		 	$body = $body . 'CMS Mailer'. "\n";
 		}
-		
-		$mail2send = MstFactory::getMailer();
-        if(property_exists($mail2send, 'SMTPAutoTLS')){
-            $mail2send->SMTPAutoTLS = false;
-        }
-
-        if(property_exists($mail2send, 'Debugoutput')){
-            $mailerVersion = null;
-            if(property_exists($mail2send, 'Version')){
-                $mailerVersion = $mail2send->Version;
-            }elseif(defined(get_class($mail2send).'::VERSION')){
-                $mailerVersion = $mail2send::VERSION;
-            }elseif(defined('MstMailer::VERSION')){
-                $mailerVersion = MstMailer::VERSION;
-            }
-            $mail2send->Debugoutput = function($str, $level) use ($mailerVersion, $log) {
-                if(method_exists($log, 'debug')){
-                    $vStr = is_null($mailerVersion) ? '(unknown)' : '(v'.$mailerVersion.')';
-                    $mailerLogEntry = rtrim("DEBUG PHPMAILER $vStr\t$level\t$str");
-                    $log->debug($mailerLogEntry);
-                }
-            };
-        }
-
-		if($use_cms_mailer !== '1')
-		{
-			$mail2send->From  = $out_email;
-			$mail2send->useSMTP($out_sec_auth == '0' ? false : true, $out_host, $out_user, $out_pw, $out_secure, $out_port); 
-			$mail2send->setSender(array($out_email, $list_name));	
-		}		
-		
-	    $mail2send->setSubject(__("WP Mailster - Mail Sender Test Email", 'wp-mailster'));
-		$mail2send->IsHTML(true);
-		$mail2send->Body = nl2br(htmlentities($body));
-		$mail2send->AltBody = $body;
-
-        $exceptionErrorMsg = '';
-        $sendOk = false;
-
-        if($mail2send->Mailer == 'smtp'){
-            $mail2send->SMTPDebug = 2;
-        }
 
         try{
+            $mail2send = MstFactory::getMailer();
+            if(property_exists($mail2send, 'SMTPAutoTLS')){
+                $mail2send->SMTPAutoTLS = false;
+            }
+
+            if(property_exists($mail2send, 'Debugoutput')){
+                $mailerVersion = null;
+                if(property_exists($mail2send, 'Version')){
+                    $mailerVersion = $mail2send->Version;
+                }elseif(defined(get_class($mail2send).'::VERSION')){
+                    $mailerVersion = $mail2send::VERSION;
+                }elseif(defined('MstMailer::VERSION')){
+                    $mailerVersion = MstMailer::VERSION;
+                }
+                $mail2send->Debugoutput = function($str, $level) use ($mailerVersion, $log) {
+                    if(method_exists($log, 'debug')){
+                        $vStr = is_null($mailerVersion) ? '(unknown)' : '(v'.$mailerVersion.')';
+                        $mailerLogEntry = rtrim("DEBUG PHPMAILER $vStr\t$level\t$str");
+                        $log->debug($mailerLogEntry);
+                    }
+                };
+            }
+
+            if($use_cms_mailer !== '1')
+            {
+                $mail2send->From  = $out_email;
+                $mail2send->useSMTP($out_sec_auth == '0' ? false : true, $out_host, $out_user, $out_pw, $out_secure, $out_port);
+                $mail2send->setSender(array($out_email, $list_name));
+            }
+
+            $mail2send->setSubject(__("WP Mailster - Mail Sender Test Email", 'wp-mailster'));
+            $mail2send->IsHTML(true);
+            $mail2send->Body = nl2br(htmlentities($body));
+            $mail2send->AltBody = $body;
+
+            if($mail2send->Mailer == 'smtp'){
+                $mail2send->SMTPDebug = 2;
+            }
+
             $mail2send->AddAddress($admin_email, $list_name . ' ' . __("Admin", 'wp-mailster'));
             $mail2send->addReplyTo($out_email);
             $sendOk = $mail2send->Send();
         } catch (Exception $e) {
             $exceptionErrorMsg = ' Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
+            $log->error('outboxConnCheck '.$exceptionErrorMsg);
         }
 
 		if( true === $sendOk ) {
@@ -195,11 +196,8 @@ function conncheck_callback() {
 		}		
 	}
 
-    //MstFactory::getLogger()->debug('conncheck res: '.$res);
 	$resultObj->checkresult = $res;
-    //MstFactory::getLogger()->debug('conncheck obj: '.print_r($resultObj, true));
     $json = json_encode($resultObj);
-    //MstFactory::getLogger()->debug('conncheck json: '.$json);
     echo $json;
 	wp_die(); // this is required to terminate immediately and return a proper response
 }

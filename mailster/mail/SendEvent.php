@@ -1,6 +1,6 @@
 <?php
 	/**
-	 * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -226,50 +226,50 @@ class MstSendEvent
 		switch($event->event_type){
 			case MstConsts::SEND_EVENT_NEW_QUEUE_MAIL:
 				$int2 = $int2/1024;
-				$eventDesc = sprintf(__( 'New mailing list email to %d recipients (size: %d kByte)' , 'wp-mailster'), $int1, $int2 );
+				$eventDesc = sprintf(__( 'New mailing list email to %d recipients (size: %d kByte)', 'wp-mailster'), $int1, $int2 );
 				break;
 			case MstConsts::SEND_EVENT_SENDING_RUN_STARTED:
             case MstConsts::SEND_EVENT_SENDING_RUN_STOPPED:
 				$triggerType = $mstApp->getTriggerSourceName($int1);
-				$eventDesc = sprintf(__( 'Sending run triggered by %s (Session ID: %d)' , 'wp-mailster'), $triggerType, $int2 );
+				$eventDesc = sprintf(__( 'Sending run triggered by %s (Session ID: %d)', 'wp-mailster'), $triggerType, $int2 );
 				break;
 			case MstConsts::SEND_EVENT_MAIL_PREPARED:
 			case MstConsts::SEND_EVENT_MAIL_PREPARED_FOR_RECIPS:
-				$eventDesc = sprintf(__( 'Email has %d remaining recipients and %d send errors yet.' , 'wp-mailster'), $int1, $int2 );
+				$eventDesc = sprintf(__( 'Email has %d remaining recipients and %d send errors yet.', 'wp-mailster'), $int1, $int2 );
 				break;
 			case MstConsts::SEND_EVENT_MAIL_SEND_OK:
-				$eventDesc = sprintf(__( 'Successfully sent email, no send errors' , 'wp-mailster') );
+				$eventDesc = sprintf(__( 'Successfully sent email, no send errors', 'wp-mailster') );
 				break;
 			case MstConsts::SEND_EVENT_MAIL_SEND_ERROR:
-				$eventDesc = sprintf(__( 'Send error while sending. Email has %d send errors (max. allowed: %d)' , 'wp-mailster'), $int1, $int2 ) . '<br/>' . __('ERROR', 'wp-mailster')  . ': ' . $event->msg;
+				$eventDesc = sprintf(__( 'Send error while sending. Email has %d send errors (max. allowed: %d)', 'wp-mailster'), $int1, $int2 ) . '<br/>' . __('ERROR', 'wp-mailster')  . ': ' . $event->msg;
 				break;
 			case MstConsts::SEND_EVENT_RECIP_ERROR_QUEUE_REMOVAL:
-				$eventDesc = sprintf(__( 'Recipient caused %d send errors. There are %d total send errors (max. allowed: %d)' , 'wp-mailster'), $int1, $int2, $int3 );
+				$eventDesc = sprintf(__( 'Recipient caused %d send errors. There are %d total send errors (max. allowed: %d)', 'wp-mailster'), $int1, $int2, $int3 );
 				break;
 			case MstConsts::SEND_EVENT_SENDING_ABORTED:
-				$eventDesc = sprintf(__( 'Email will not be sent anymore due to %d send errors (max. allowed: %d). %d remaining recipients in the email queue.' , 'wp-mailster'), $int1, $int2, $int3 );
+				$eventDesc = sprintf(__( 'Email will not be sent anymore due to %d send errors (max. allowed: %d). %d remaining recipients in the email queue.', 'wp-mailster'), $int1, $int2, $int3 );
 				break;
 			case MstConsts::SEND_EVENT_SENDING_FINISHED:
-				$eventDesc = sprintf(__( 'Successfully completed sending/forwarding process (%d send errors while sending)' , 'wp-mailster'), $int1 );
+				$eventDesc = sprintf(__( 'Successfully completed sending/forwarding process (%d send errors while sending)', 'wp-mailster'), $int1 );
 				break;
 			case MstConsts::SEND_EVENT_MAIL_RESEND:
 				$user = get_user_by( "ID", $int4 );
                 $userModel = MstFactory::getUserModel();
                 $userObj   = $userModel->getUserData($user->ID, true);
                 $userName = (property_exists($userObj, 'name') && $userObj->name && !empty($userObj->name) && (strlen(trim($userObj->name))>0)) ? $userObj->name : $user->display_name;
-				$eventDesc = sprintf(__( 'User %s sent email of the list %d with resend to list %d (%d recipients added to queue)' , 'wp-mailster'), $userName, $int1, $int2, $int3);
+				$eventDesc = sprintf(__( 'User %s sent email of the list %d with resend to list %d (%d recipients added to queue)', 'wp-mailster'), $userName, $int1, $int2, $int3);
 				break;
             case MstConsts::SEND_EVENT_MODERATION_APPROVAL:
-                $eventDesc = sprintf(__( 'The email was approved after being reviewed by a moderator. It is forwarded to the mailing list.' , 'wp-mailster') );
+                $eventDesc = sprintf(__( 'The email was approved after being reviewed by a moderator. It is forwarded to the mailing list.', 'wp-mailster') );
                 break;
             case MstConsts::SEND_EVENT_MODERATION_REJECTION:
-                $eventDesc = sprintf(__( 'The email was rejected after being reviewed by a moderator. It is therefore not forwarded to the mailing list. Remaining queue entries (if any) will be removed.' , 'wp-mailster') );
+                $eventDesc = sprintf(__( 'The email was rejected after being reviewed by a moderator. It is therefore not forwarded to the mailing list. Remaining queue entries (if any) will be removed.', 'wp-mailster') );
                 break;
             case MstConsts::SEND_EVENT_MODERATION_STARTED:
-                $eventDesc = sprintf(__( 'The email will be reviewed by the moderators' , 'wp-mailster') );
+                $eventDesc = sprintf(__( 'The email will be reviewed by the moderators', 'wp-mailster') );
                 break;
 			default:
-				$eventDesc = sprintf(__( 'Send event has the ID %d' , 'wp-mailster'), $event->event_type );
+				$eventDesc = sprintf(__( 'Send event has the ID %d', 'wp-mailster'), $event->event_type );
 			break;
 		}
 		return $eventDesc;

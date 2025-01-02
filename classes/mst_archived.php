@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2016 - 2024 Holger Brandt IT Solutions
+ * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
  * @license GNU/GPL, see license.txt
  * WP Mailster is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License 2
@@ -204,10 +204,11 @@ class Mst_archived extends Mst_WP_List_Table {
         }
 
 		$actions['delete'] = sprintf(
-				'<a href="?page=mst_archived&action=delete&sid=%s&_wpnonce=%s">%s</a>',
-				absint( $item['id'] ),
-				$delete_nonce,
-				__("Delete", 'wp-mailster')
+        '<a href="?page=mst_archived&action=delete&sid=%s&_wpnonce=%s" onclick="return confirm(\'%s\');">%s</a>',
+            absint( $item['id'] ),
+            $delete_nonce,
+            esc_js(__("Are you sure you want to delete the email?", 'wp-mailster')),
+            __("Delete", 'wp-mailster')
         );
 
         if($item["moderation_status"] == MstConsts::MAIL_FLAG_MODERATED_IN_MODERATION){
