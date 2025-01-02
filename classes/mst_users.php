@@ -194,10 +194,10 @@ class Mst_users extends Mst_WP_List_Table {
 			$username = __("(no name)", 'wp-mailster');
 		}
 
-		if ( ! $item[ 'is_core_user' ] ) {
+		if ( ! $item[ 'is_core_user' ] ) { // For WPMst users only, allow real edit access and deletions
 			$title = sprintf(
                 '<a href="?page=%s&amp;subpage=%s&amp;sid=%s&amp;_wpnonce=%s"><strong>' . esc_html($username) . '</strong></a>',
-                sanitize_text_field( $_REQUEST['page'] ),
+                'mst_users',
                 "edit",
                 absint( $item['id'] ),
                 $edit_nonce
@@ -205,7 +205,7 @@ class Mst_users extends Mst_WP_List_Table {
 			$actions = array(
 				'edit' => sprintf( 
 					'<a href="?page=%s&amp;subpage=%s&amp;sid=%s&amp;_wpnonce=%s">%s</a>',
-					sanitize_text_field( $_REQUEST['page'] ),
+                    'mst_users',
 					'edit',
 					absint( $item['id'] ),
 					$edit_nonce,
@@ -213,7 +213,7 @@ class Mst_users extends Mst_WP_List_Table {
 				),
 				'delete' => sprintf(
                     '<a href="?page=%s&amp;action=%s&amp;user=%s&amp;_wpnonce=%s" onclick="return confirm(\'%s\');">%s</a>',
-					sanitize_text_field( $_REQUEST['page'] ),
+                    'mst_users',
 					'delete',
 					absint( $item['id'] ), 
 					$delete_nonce,
@@ -222,6 +222,7 @@ class Mst_users extends Mst_WP_List_Table {
 				)
             );
 		} else {
+            // For WP core users, only provide mst_users_add dialog for read-only experience and link to core
 			$title = sprintf( '<a href="?page=mst_users_add&amp;user_action=edit&amp;sid=%s&amp;core=%d&amp;_wpnonce=%s"><strong>' . esc_html($username) . '</strong></a>', absint( $item['id'] ), 1, $edit_nonce );
 			$actions = array(
 				'edit' => sprintf( 

@@ -153,7 +153,7 @@ class Mst_groups extends Mst_WP_List_Table {
 		$actions = array(
 			'edit' => sprintf( 
 				'<a href="?page=%s&amp;subpage=%s&amp;sid=%s&amp;_wpnonce=%s">%s</a>',
-				sanitize_text_field( $_REQUEST['page'] ),
+				'mst_groups',
 				'edit',
 				absint( $item['id'] ),
 				$edit_nonce,
@@ -161,7 +161,7 @@ class Mst_groups extends Mst_WP_List_Table {
 			),
 			'delete' => sprintf(
                 '<a href="?page=%s&action=%s&id=%s&_wpnonce=%s" onclick="return confirm(\'%s\');">%s</a>',
-				sanitize_text_field( $_REQUEST['page'] ),
+                'mst_groups',
 				'delete',
 				absint( $item['id'] ), 
 				$delete_nonce,

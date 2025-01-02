@@ -156,7 +156,7 @@ class Mst_servers extends Mst_WP_List_Table {
 			$deactivate_nonce = wp_create_nonce( 'mst_deactivate_server' );
 			return sprintf( 
 				'<a href="?page=%s&amp;action=%s&amp;id=%s&amp;_wpnonce=%s" title="%s"><span class="dashicons dashicons-yes"></span></a>',
-				sanitize_text_field( $_REQUEST['page'] ),
+                'mst_servers',
 				'deactivate',
 				absint( $item['id'] ), 
 				$deactivate_nonce,
@@ -166,7 +166,7 @@ class Mst_servers extends Mst_WP_List_Table {
 			$activate_nonce = wp_create_nonce( 'mst_activate_server' );
 			return sprintf( 
 				'<a href="?page=%s&amp;action=%s&amp;id=%s&amp;_wpnonce=%s" title="%s"><span class="dashicons  dashicons-no-alt"></span></a>',
-				sanitize_text_field( $_REQUEST['page'] ),
+                'mst_servers',
 				'activate',
 				absint( $item['id'] ), 
 				$activate_nonce,
@@ -203,7 +203,8 @@ class Mst_servers extends Mst_WP_List_Table {
 		$title = (
             sprintf(
                 '<a href="?page=%s&amp;subpage=edit&sid=%s&_wpnonce=%s">',
-                sanitize_text_field( $_REQUEST['page'] ), absint( $item['id'] ),
+                'mst_servers',
+                absint( $item['id'] ),
                 $edit_nonce
             )
             . '<strong>' . esc_html($name) . '</strong></a>'
@@ -212,7 +213,7 @@ class Mst_servers extends Mst_WP_List_Table {
 		$actions = array(
 			'edit' => sprintf( 
 				'<a href="?page=%s&amp;subpage=%s&sid=%s&_wpnonce=%s">%s</a>',
-				sanitize_text_field( $_REQUEST['page'] ),
+                'mst_servers',
 				'edit',
 				absint( $item['id'] ),
 				$edit_nonce,
@@ -220,7 +221,7 @@ class Mst_servers extends Mst_WP_List_Table {
 			),
 			'delete' => sprintf(
                 '<a href="?page=%s&action=%s&server=%s&_wpnonce=%s" onclick="return confirm(\'%s\');">%s</a>',
-				sanitize_text_field( $_REQUEST['page'] ),
+                'mst_servers',
 				'delete',
 				absint( $item['id'] ), 
 				$delete_nonce,

@@ -2,7 +2,7 @@
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, mailman, group email
 Tested up to: 6.7
-Stable tag: 1.8.20.0
+Stable tag: 1.8.21.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -118,6 +118,10 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 10. Add members to your list (both WP users and users outside WP are possible)
 
 == Changelog ==
+
+= 1.8.21 =
+*Release Date - January 2nd, 2025*
+*   [Bug Fix] Fix Cross-Site Scripting (XSS) vulnerability
 
 = 1.8.20 =
 *Release Date - January 2nd, 2025*
@@ -239,6 +243,9 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 
 == Upgrade Notice ==
+= 1.8.21 =
+Fix Cross-Site Scripting (XSS) vulnerability
+
 = 1.8.20 =
 Add confirm delete dialog for list views, Sender/SMTP connection check fixed, Do not save attachment(s) when saving mail fails, Fix subscribe/unsubscribe widget
 
@@ -251,5 +258,3 @@ Fix security vulnerabilities, Fix PHP warnings
 = 1.8.17 =
 Fix for when certain email character set conversion lead to an empty email body, Fix security vulnerabilities
 
-= 1.8.16 =
-Fix for Cross-Site Scripting (XSS) vulnerability, WP 6.7 compatibility

@@ -28,9 +28,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
         const MST_PT_TOP = '1';
         const MST_PT_SUB = '8';
-        const MST_PT_FIX = '20';
+        const MST_PT_FIX = '21';
         const MST_PT_BET = '-';
-        const MST_PT_BLD = '279';
+        const MST_PT_BLD = '281';
 
 		const MST_FT_REC_OCT    = '62';
         const MST_FT_MLT_OCT    = '3';

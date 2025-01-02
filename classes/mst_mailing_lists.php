@@ -196,7 +196,7 @@ class Mst_mailing_lists extends Mst_WP_List_Table {
 			$deactivate_nonce = wp_create_nonce( 'mst_deactivate_list' );
 			return sprintf( 
 				'<a href="?page=%s&amp;action=%s&amp;id=%s&amp;_wpnonce=%s" title="%s"><span class="dashicons dashicons-yes"></span></a>',
-				sanitize_text_field( $_REQUEST['page'] ),
+				'mst_mailing_lists',
 				'deactivate',
 				absint( $item['id'] ), 
 				$deactivate_nonce,
@@ -206,7 +206,7 @@ class Mst_mailing_lists extends Mst_WP_List_Table {
 			$activate_nonce = wp_create_nonce( 'mst_activate_list' );
 			return sprintf( 
 				'<a href="?page=%s&amp;action=%s&amp;id=%s&amp;_wpnonce=%s" title="%s"><span class="dashicons  dashicons-no-alt"></span></a>',
-				sanitize_text_field( $_REQUEST['page'] ),
+                'mst_mailing_lists',
 				'activate',
 				absint( $item['id'] ), 
 				$activate_nonce,
@@ -230,7 +230,8 @@ class Mst_mailing_lists extends Mst_WP_List_Table {
 
 		$title = sprintf(
             '<a href="?page=%s&subpage=edit&lid=%s&_wpnonce=%s"><strong>' . esc_html($item["name"]) . '</strong></a>',
-            sanitize_text_field( $_REQUEST['page'] ), absint( $item['id'] ),
+            'mst_mailing_lists',
+            absint( $item['id'] ),
             $edit_nonce
         );
 
@@ -239,7 +240,7 @@ class Mst_mailing_lists extends Mst_WP_List_Table {
 			$deactivate_nonce = wp_create_nonce( 'mst_deactivate_list' );
 			$activeThing = sprintf(
 				'<a href="?page=%s&amp;action=%s&amp;id=%s&amp;_wpnonce=%s" title="%s"><span class="dashicons dashicons-yes"></span></a>',
-				sanitize_text_field( $_REQUEST['page'] ),
+                'mst_mailing_lists',
 				'deactivate',
 				absint( $item['id'] ),
 				$deactivate_nonce,
@@ -249,7 +250,7 @@ class Mst_mailing_lists extends Mst_WP_List_Table {
 			$activate_nonce = wp_create_nonce( 'mst_activate_list' );
 			$activeThing = sprintf(
 				'<a href="?page=%s&amp;action=%s&amp;id=%s&amp;_wpnonce=%s" title="%s"><span class="dashicons  dashicons-no-alt"></span></a>',
-				sanitize_text_field( $_REQUEST['page'] ),
+                'mst_mailing_lists',
 				'activate',
 				absint( $item['id'] ),
 				$activate_nonce,
@@ -260,7 +261,7 @@ class Mst_mailing_lists extends Mst_WP_List_Table {
 		$actions = array(
 			'edit' => sprintf( 
 				'<a href="?page=%s&subpage=%s&lid=%s&_wpnonce=%s">%s</a>',
-				sanitize_text_field( $_REQUEST['page'] ),
+                'mst_mailing_lists',
 				'edit',
 				absint( $item['id'] ),
 				$edit_nonce,
@@ -268,14 +269,14 @@ class Mst_mailing_lists extends Mst_WP_List_Table {
 			),
             'manage' => sprintf(
                 '<a href="?page=%s&subpage=%s&lid=%d">%s</a>',
-                sanitize_text_field( $_REQUEST['page'] ),
+                'mst_mailing_lists',
                 'recipients',
                 absint( $item['id'] ),
                 __("Manage recipients", 'wp-mailster')
             ),
             'copy' => sprintf(
                 '<a href="?page=%s&action=%s&list=%s&_wpnonce=%s">%s</a>',
-                sanitize_text_field( $_REQUEST['page'] ),
+                'mst_mailing_lists',
                 'copy',
                 absint( $item['id'] ),
                 $copy_nonce,
@@ -283,7 +284,7 @@ class Mst_mailing_lists extends Mst_WP_List_Table {
             ),
 			'delete' => sprintf(
                 '<a href="?page=%s&action=%s&list=%s&_wpnonce=%s" onclick="return confirm(\'%s\');">%s</a>',
-				sanitize_text_field( $_REQUEST['page'] ),
+                'mst_mailing_lists',
 				'delete',
 				absint( $item['id'] ), 
 				$delete_nonce,
@@ -298,7 +299,7 @@ class Mst_mailing_lists extends Mst_WP_List_Table {
     function column_recipCount( $item ) {
         return sprintf(
             '<a href="?page=%s&subpage=%s&lid=%d"><span title="%s">%d</span></a>',
-            sanitize_text_field( $_REQUEST['page'] ),
+            'mst_mailing_lists',
             'recipients',
             absint( $item['id'] ),
             __("Manage recipients", 'wp-mailster'),

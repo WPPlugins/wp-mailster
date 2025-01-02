@@ -5,7 +5,7 @@
  * Description: The Mailing List Plugin For WordPress
  * Author: brandtoss
  * Author URI: https://www.wpmailster.com
- * Version: 1.8.20.0
+ * Version: 1.8.21.0
  * License: GPL-2.0+
  * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
  * Requires at least: 5.3
@@ -163,7 +163,7 @@ class wpmst_mailster {
                 $log->info('mst_setup No wpmst_cfg_mailster_db_version');
                 mailster_install_or_update();
             }else{
-                $currentVersion = "1.8.20.0";
+                $currentVersion = "1.8.21.0";
                 $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
                 if(version_compare($dbVersion, $currentVersion, '<')){
                     $log->info('mst_setup DB version '.$dbVersion.' smaller than current version '.$currentVersion);
@@ -380,7 +380,7 @@ class wpmst_mailster {
 							<div class="meta-box-sortables ui-sortable">
 								<form method="get">
 									<input type="hidden" name="page"
-									       value="<?php echo sanitize_text_field( $_REQUEST['page'] ); ?>"/>
+									       value="<?php echo esc_attr(sanitize_text_field( $_REQUEST['page'] )); ?>"/>
 									<?php
 									$this->mailingLists_obj->prepare_items();
 									$this->mailingLists_obj->search_box( __( 'Search', 'wp-mailster' ), 'search_box' );
@@ -473,7 +473,7 @@ class wpmst_mailster {
 						<div id="post-body-content">
 							<div class="meta-box-sortables ui-sortable">
 								<form method="get" class="admin-table-with-custom-checks">
-									<input type="hidden" name="page" value="<?php echo sanitize_text_field( $_REQUEST['page'] ); ?>"/>
+									<input type="hidden" name="page" value="<?php echo esc_attr(sanitize_text_field( $_REQUEST['page'] )); ?>"/>
 									<?php
 									$this->queued_obj->prepare_items();
 									$this->queued_obj->search_box( __( 'Search', 'wp-mailster' ), 'search_box' );
@@ -605,7 +605,7 @@ Archived Emails
 							<div class="meta-box-sortables ui-sortable">
 								<form method="get" id="archivedMailsForm">
 									<input type="hidden" name="page"
-									       value="<?php echo sanitize_text_field( $_REQUEST['page'] ); ?>"/>
+									       value="<?php echo esc_attr(sanitize_text_field( $_REQUEST['page'] )); ?>"/>
 									<?php
 									$this->archive_obj->prepare_items();
 									$this->archive_obj->search_box( __( 'Search', 'wp-mailster' ), 'search_box' );
@@ -696,7 +696,7 @@ Archived Emails
 							<div class="meta-box-sortables ui-sortable">
 								<form method="get">
 									<input type="hidden" name="page"
-									       value="<?php echo sanitize_text_field( $_REQUEST['page'] ); ?>"/>
+									       value="<?php echo esc_attr(sanitize_text_field( $_REQUEST['page'] )); ?>"/>
 									<?php
 									$this->server_obj->prepare_items();
 									$this->server_obj->search_box( __( 'Search', 'wp-mailster' ), 'search_box' );
@@ -758,7 +758,7 @@ Archived Emails
 							<div class="meta-box-sortables ui-sortable">
 								<form method="get">
 									<input type="hidden" name="page"
-									       value="<?php echo sanitize_text_field( $_REQUEST['page'] ); ?>"/>
+									       value="<?php echo esc_attr(sanitize_text_field( $_REQUEST['page'] )); ?>"/>
 									<?php
 									$this->users_obj->prepare_items();
 									$this->users_obj->search_box(__('Search', 'wp-mailster'), 'search_box');
