@@ -90,48 +90,53 @@ class MstSendEvent
 			self::setHasSendReportFlag($mailId, true); // set flag that we have a send report for this email
 		}
 
-		global $wpdb;
-
-		if(!is_null($recips) && is_array($recips)){
+		if(is_array($recips)){
 			$recips = $mstUtils->jsonEncode($recips);
 		}
         $log->debug('storeEvent: Encoded recipients');
 
-        $recips = is_null($recips) ? 'NULL' : '\'' . str_replace("'", "\'", $recips) . '\'';
-		$msg 	= is_null($msg) ? 'NULL' : '\'' . $msg . '\'';
-		$int1 	= is_null($int1) ? -1 : $int1;
-		$int2 	= is_null($int2) ? -1 : $int2;
-		$int3 	= is_null($int3) ? -1 : $int3;
-		$int4	= is_null($int4) ? -1 : $int4;
+        $recips = is_null($recips) ? 'NULL' : $recips;
+		$msg 	= is_null($msg) ? 'NULL' : $msg;
+		$int1 	= is_null($int1) ? -1 : intval($int1);
+		$int2 	= is_null($int2) ? -1 : intval($int2);
+		$int3 	= is_null($int3) ? -1 : intval($int3);
+		$int4	= is_null($int4) ? -1 : intval($int4);
+
+        global $wpdb;
 		$result = false;
 		$errorMsg = '';
         try {
-            $query = 'INSERT INTO '
-	            . $wpdb->prefix . 'mailster_send_reports'
-	            . ' ('
-	            . ' id,'
-	            . ' mail_id,'
-	            . ' event_time,'
-	            . ' event_type,'
-	            . ' recips,'
-	            . ' int_val1,'
-	            . ' int_val2,'
-	            . ' int_val3,'
-	            . ' int_val4,'
-	            . ' msg'
-	            . ' ) VALUES ('
-	            . ' NULL,'
-	            . ' \'' . $mailId . '\','
-	            . ' NOW(),'
-	            . ' \'' . $eventId . '\','
-	            . ' ' . $recips . ','
-	            . ' \'' . $int1 . '\','
-	            . ' \'' . $int2 . '\','
-	            . ' \'' . $int3 . '\','
-	            . ' \'' . $int4 . '\','
-	            . ' ' . $msg . ''
-	            . ' )';
-	        $result = $wpdb->query( $query );
+
+            $table = $wpdb->prefix . 'mailster_send_reports';
+
+            $data = array(
+                'mail_id'    => (int) $mailId,
+                'event_time' => current_time( 'mysql', /* GMT */ true ),
+                'event_type' => (int) $eventId,
+                'recips'     => $recips,
+                'int_val1'   => $int1,
+                'int_val2'   => $int2,
+                'int_val3'   => $int3,
+                'int_val4'   => $int4,
+                'msg'        => $msg,
+            );
+
+            $formats = array(
+                '%d',   // mail_id
+                '%s',   // event_time
+                '%d',   // event_type
+                '%s',   // recips
+                '%d',   // int_val1
+                '%d',   // int_val2
+                '%d',   // int_val3
+                '%d',   // int_val4
+                '%s',   // msg
+            );
+
+            $result = $wpdb->insert( $table, $data, $formats );
+            if(false === $result){
+                $errorMsg = $wpdb->last_error;
+            }
         } catch (Exception $e) {
             $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
         }

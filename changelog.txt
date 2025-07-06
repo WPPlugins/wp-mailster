@@ -1,5 +1,23 @@
 == Changelog ==
 
+= 1.8.22 =
+*Release Date - July 6th, 2025*
+*   [Bug Fix] Fix issue where apostrophe character within SMTP error code makes it that send errors are not stored, closing SQL injection attack vector
+*   [Bug Fix] Fix PHP Deprecated: strripos(): Passing null to parameter in MailUtils.php
+*   [Bug Fix] Fix for thread/references shortening
+*   [Bug Fix] Prevent PHP warning (array_key_exists(): Argument #2 ($array) must be of type array, null given)) when a sender without TO recipient is received
+
+= 1.8.21 =
+*Release Date - January 2nd, 2025*
+*   [Bug Fix] Fix Cross-Site Scripting (XSS) vulnerability
+
+= 1.8.20 =
+*Release Date - January 2nd, 2025*
+*   [Improvement] Add confirm delete dialog for list views (e.g. mailing lists, users, groups, emails, ...)
+*   [Bug Fix] Sender/SMTP connection checks working again
+*   [Bug Fix] Do not save attachment(s) when the email fails to be saved
+*   [Bug Fix] Fix subscribe/unsubscribe widget (to not display HTML tags for the widget title)
+
 = 1.8.19 =
 *Release Date - November 30th, 2024*
 *   [Bug Fix] Fix issue in subscribe/unsubscribe shortcodes introduced in v1.8.18

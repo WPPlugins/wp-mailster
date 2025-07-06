@@ -609,7 +609,7 @@ class MstThreadUtils
     public static function shortenReferencesIfNeeded($references, $referencesLengthLimit=191){
         $log = MstFactory::getLogger();
 
-        if(strlen($references) >= $referencesLengthLimit){
+        if(!is_null($references) && (strlen($references) >= $referencesLengthLimit)){
             $log->debug('shortenReferencesIfNeeded: Shorting needed!');
             $strArrayParts = explode(' ', $references);
             $reAddReferences = true;
@@ -619,30 +619,24 @@ class MstThreadUtils
             $backEntries = array();
             while($reAddReferences){
                 if($loopCr%2 == 0){
-                    $frontEntry = trim(array_shift($strArrayParts));
-                    if(is_null($frontEntry) || strlen($frontEntry)==0){
-                        $reAddReferences = false;
-                    }else{
-                        if(($newCombinedLength+strlen($frontEntry)) >= $referencesLengthLimit){
-                            $reAddReferences = false;
-                        }else{
-                            $frontEntries[] = $frontEntry;
-                            $newCombinedLength += strlen($frontEntry);
-                            $newCombinedLength++; // for space needed for separator
-                        }
-                    }
+                    $entry = array_shift($strArrayParts);
                 }else{
-                    $backEntry = trim(array_pop($strArrayParts));
-                    if(is_null($backEntry) || strlen($backEntry)==0){
+                    $entry = array_pop($strArrayParts);
+                }
+                if(is_null($entry) || strlen(trim($entry))==0){
+                    $reAddReferences = false;
+                }else{
+                    $entry = trim($entry);
+                    if(($newCombinedLength+strlen($entry)) >= $referencesLengthLimit){
                         $reAddReferences = false;
                     }else{
-                        if(($newCombinedLength+strlen($backEntry)) >= $referencesLengthLimit){
-                            $reAddReferences = false;
+                        if($loopCr%2 == 0){
+                            $frontEntries[] = $entry;
                         }else{
-                            $backEntries[] = $backEntry;
-                            $newCombinedLength += strlen($backEntry);
-                            $newCombinedLength++; // for space needed for separator
+                            $backEntries[] = $entry;
                         }
+                        $newCombinedLength += strlen($entry);
+                        $newCombinedLength++; // for space needed for separator
                     }
                 }
                 $loopCr++;

@@ -2,7 +2,7 @@
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, mailman, group email
 Tested up to: 6.7
-Stable tag: 1.8.21.0
+Stable tag: 1.8.22.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,13 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 == Changelog ==
 
+= 1.8.22 =
+*Release Date - July 6th, 2025*
+*   [Bug Fix] Fix issue where apostrophe character within SMTP error code makes it that send errors are not stored, closing SQL injection attack vector
+*   [Bug Fix] Fix PHP Deprecated: strripos(): Passing null to parameter in MailUtils.php
+*   [Bug Fix] Fix for thread/references shortening
+*   [Bug Fix] Prevent PHP warning (array_key_exists(): Argument #2 ($array) must be of type array, null given)) when a sender without TO recipient is received
+
 = 1.8.21 =
 *Release Date - January 2nd, 2025*
 *   [Bug Fix] Fix Cross-Site Scripting (XSS) vulnerability
@@ -211,38 +218,12 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 *   [Bug Fix] Do not log to PHP error log during installation
 *   [Bug Fix] Remove unneeded code, no need to require parse_ini_file function
 
-= 1.8.7 =
-*Release Date - March 29th, 2023*
-
-*   [Feature] Add removeFromGroup option for unsubscribe forms to automatically remove a user from a user group when the user unsubscribes
-*   [Improvement] Warn about system incompatibility issues (like missing PHP IMAP extensions)
-*   [Improvement] Default order lists, users and names by name
-*   [Bug Fix] Fix timezone issue for email received and forwarded timestamps
-*   [Bug Fix] Fix for iPhone embedded images/photos
-*   [Bug Fix] Fix: date parts (like month names) are translated
-*   [Bug Fix] User interface for adding mailing list(s) is now tabbed again
-*   [Bug Fix] User interface (select list of group users) works correctly after new group was created
-*   [Bug Fix] Avoid PHP warnings
-
-= 1.8.6 =
-*Release Date - February 8th, 2023*
-
-*   [Bug Fix] Fix PHP include problem related to library Html2Text in free edition as well
-*   [Bug Fix] Sender (SMTP) connection check feedback working again
-*   [Bug Fix] Avoid some PHP warnings in PHP 8.x
-
-= 1.8.5 =
-*Release Date - February 2nd, 2023*
-
-*   [Bug Fix] Email without TO recipient will not stop email(s) from being retrieved from mailing list inbox
-*   [Bug Fix] Fix PHP include problem related to library Html2Text (and others)
-*   [Bug Fix] The add2Group parameter works in the subscribe-shortcode
-*   [Bug Fix] Ability to deal with charset collation differences (between WP users and WP Mailster database tables)
-*   [Bug Fix] Avoid PHP warnings in PHP 8.1
-
 
 
 == Upgrade Notice ==
+= 1.8.22 =
+Fix SQL injection vulnerability, Fix thread/reference shortening, Avoid PHP warnings
+
 = 1.8.21 =
 Fix Cross-Site Scripting (XSS) vulnerability
 
@@ -254,7 +235,4 @@ Fix issue in subscribe/unsubscribe shortcodes introduced in v1.8.18
 
 = 1.8.18 =
 Fix security vulnerabilities, Fix PHP warnings
-
-= 1.8.17 =
-Fix for when certain email character set conversion lead to an empty email body, Fix security vulnerabilities
 

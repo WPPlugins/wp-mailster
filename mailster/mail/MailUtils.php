@@ -641,105 +641,114 @@ class MstMailUtils
 		$altTextVars = $mstConfig->isUseAlternativeTextVars();
 		if($htmlRepresentation){
 			$body = $mail->html;
-			$log->debug('Will search for html footer markers...');
-			$footerStart = MstConsts::CUSTOM_HTML_MAIL_FOOTER_START;
-			$footerEnd = MstConsts::CUSTOM_HTML_MAIL_FOOTER_STOP;	
-			$log->debug('Searching: ' . $footerStart);			
-			$footerStartPos = strripos($body, $footerStart); // case insens. rev. search
-			if($footerStartPos !== false){		
-				$log->debug('Footer start: ' . $footerStartPos . ', now searching: ' . $footerEnd);			
-				$footerEndPos = strripos($body, $footerEnd); // case insens. rev. search
-				$log->debug('Footer end: ' . $footerEndPos);
-				if($footerEndPos !== false){
-					$log->debug('Found start and end pos, start: ' . $footerStartPos . ', end: ' . $footerEndPos);
-					$part1 = substr($body, 0, $footerStartPos);
-					$part2 = substr($body, ($footerEndPos+strlen($footerEnd)));
-					$body = $part1 . $part2;
-					$log->debug('After deleting footer: ' . $body);
-				}else{	
-					$log->debug('Could not find footer end marker');
-				}
-			}else{	
-				$log->debug('Could not find footer start marker');
-			}
+            if($body){
+                $log->debug('Will search for html footer markers...');
+                $footerStart = MstConsts::CUSTOM_HTML_MAIL_FOOTER_START;
+                $footerEnd = MstConsts::CUSTOM_HTML_MAIL_FOOTER_STOP;
+                $log->debug('Searching: ' . $footerStart);
+                $footerStartPos = strripos($body, $footerStart); // case insens. rev. search
+                if($footerStartPos !== false){
+                    $log->debug('Footer start: ' . $footerStartPos . ', now searching: ' . $footerEnd);
+                    $footerEndPos = strripos($body, $footerEnd); // case insens. rev. search
+                    $log->debug('Footer end: ' . $footerEndPos);
+                    if($footerEndPos !== false){
+                        $log->debug('Found start and end pos, start: ' . $footerStartPos . ', end: ' . $footerEndPos);
+                        $part1 = substr($body, 0, $footerStartPos);
+                        $part2 = substr($body, ($footerEndPos+strlen($footerEnd)));
+                        $body = $part1 . $part2;
+                        $log->debug('After deleting footer: ' . $body);
+                    }else{
+                        $log->debug('Could not find footer end marker');
+                    }
+                }else{
+                    $log->debug('Could not find footer start marker');
+                }
+            }else{
+                $log->debug('No HTML body for replacements');
+            }
 		}else{
 			$body = $mail->body;
-			$customFooter = $mList->custom_footer_plain;
-			if( (!is_null($customFooter)) && (strlen(trim($customFooter)) > 0) ){
-				
-				$txt_email = MstConsts::TEXT_VARIABLES_EMAIL;
-				$txt_name = MstConsts::TEXT_VARIABLES_NAME;
-				$txt_date = MstConsts::TEXT_VARIABLES_DATE;
-				$txt_unsub_url = MstConsts::TEXT_VARIABLES_UNSUBSCRIBE_URL;
-				if($altTextVars){
-					$txt_email = MstConsts::TEXT_VARIABLES_EMAIL_ALT;
-					$txt_name = MstConsts::TEXT_VARIABLES_NAME_ALT;
-					$txt_date = MstConsts::TEXT_VARIABLES_DATE_ALT;
-					$txt_unsub_url = MstConsts::TEXT_VARIABLES_UNSUBSCRIBE_URL_ALT;
-				}
-				$txtVars = array($txt_email, $txt_name, $txt_date, $txt_unsub_url); 
-				$repVals = array('', '', '', '');
-				$customFooter = str_replace($txtVars, $repVals, $customFooter); // eliminate wildcards that now cannot be found
-				$footer = trim(MstMailUtils::replaceWildcards($customFooter, $mList, $mail));
-				if(strlen($footer) > 0 ){
-					$log->debug('footer to search: ' . $footer);
-					$footerPos = strpos($body, $footer);
-					$log->debug('Search Result: ' . $footerPos);
-					if($footerPos !== false){
-						$part1 = substr($body, 0, $footerPos);
-						$part2 = '';
-						if($footerPos+strlen($footer)<strlen($body)){						
-							$part2 = substr($body, $footerPos+strlen($footer));
-						}
-						$body = $part1 . $part2;
-						$log->debug('After deleting footer: ' . $body);
-					}
-				}
-			}
-			
-			$disableFooter = ($mList->disable_mail_footer == 1 ? true : false);
-			if(!$disableFooter){
-				$s1 = "\x0d\x0a" . "\x0d\x0a" . "\x0d\x0a" 
-					. "\x0d\x0a" . "\x0d\x0a" . __( 'powered by WP Mailster - the flexible mailing list solution for WordPress, more information: ', 'wp-mailster'). "https://wpmailster.com\x0d\x0a" ;
-				$pos = strpos($body, $s1);
-				if($pos===false){
-					$s1 = __( 'powered by WP Mailster - the flexible mailing list solution for WordPress, more information: ', 'wp-mailster'). "https://wpmailster.com\x0d\x0a" ;
-					$pos = strpos($body, $s1);
-				}
-				if($pos===false){
-					$s1 = __( 'powered by WP Mailster - the flexible mailing list solution for WordPress, more information: ', 'wp-mailster'). "https://wpmailster.com";
-					$pos = strpos($body, $s1);
-				}
-				if($pos!==false){
-                    $log->debug('Located footer, will remove: "'.$s1.'"');
-					$body = str_replace($s1, '', $body);
-				}else{	
-					$log->debug('Did not locate footer yet');
-					$s1 = __( 'powered by WP Mailster - the flexible mailing list solution for WordPress, more information: https://wpmailster.com', 'wp-mailster');
-					$len = strlen($s1);
-					$cutP = floor($len/3);
-					$subPos1 = strpos($s1, ' ', $cutP);
-					$subPos2 = strpos($s1, ' ', $cutP*2-1);
-					if(($subPos1 !== false) && ($subPos2  !== false)
-						 && ($subPos1 > 0) && ($subPos2 > 0)){
-						$ss1 = substr($s1, 0, $subPos1);
-						$ss3 = substr($s1, $subPos2);
-						$log->debug('Could split footer for searching, ss1=' . $ss1 . ', ss2=' . $ss3);
-						$pos1 = strpos($body, $ss1);
-						$pos3 = strpos($body, $ss3);
-						if(($pos1 !== false) && ($pos3  !== false)
-						 && ($pos1 > 0) && ($pos3 > 0)){
-							$log->debug('Found outer parts at pos ' . $pos1 . ' and ' . $pos3 . ' (total: ' . strlen($body) . '), string to remove: '. substr($body,$pos1,$pos3+strlen($ss3)));
-						 	$b1 = substr($body, 0, $pos1);
-						 	$b2 = substr($body, $pos3+strlen($ss3));
-						 	$body = $b1 . $b2;
-						 }
-					}				
-				}	
-				$log->debug('After deleting footer: ' . $body);
-			}else{				
-				$log->debug('Could not find footer, Copyright footer disabled, nothing will be removed');
-			}
+            if($body){
+                $customFooter = $mList->custom_footer_plain;
+                if( (!is_null($customFooter)) && (strlen(trim($customFooter)) > 0) ){
+
+                    $txt_email = MstConsts::TEXT_VARIABLES_EMAIL;
+                    $txt_name = MstConsts::TEXT_VARIABLES_NAME;
+                    $txt_date = MstConsts::TEXT_VARIABLES_DATE;
+                    $txt_unsub_url = MstConsts::TEXT_VARIABLES_UNSUBSCRIBE_URL;
+                    if($altTextVars){
+                        $txt_email = MstConsts::TEXT_VARIABLES_EMAIL_ALT;
+                        $txt_name = MstConsts::TEXT_VARIABLES_NAME_ALT;
+                        $txt_date = MstConsts::TEXT_VARIABLES_DATE_ALT;
+                        $txt_unsub_url = MstConsts::TEXT_VARIABLES_UNSUBSCRIBE_URL_ALT;
+                    }
+                    $txtVars = array($txt_email, $txt_name, $txt_date, $txt_unsub_url);
+                    $repVals = array('', '', '', '');
+                    $customFooter = str_replace($txtVars, $repVals, $customFooter); // eliminate wildcards that now cannot be found
+                    $footer = trim(MstMailUtils::replaceWildcards($customFooter, $mList, $mail));
+                    if(strlen($footer) > 0 ){
+                        $log->debug('footer to search: ' . $footer);
+                        $footerPos = strpos($body, $footer);
+                        $log->debug('Search Result: ' . $footerPos);
+                        if($footerPos !== false){
+                            $part1 = substr($body, 0, $footerPos);
+                            $part2 = '';
+                            if($footerPos+strlen($footer)<strlen($body)){
+                                $part2 = substr($body, $footerPos+strlen($footer));
+                            }
+                            $body = $part1 . $part2;
+                            $log->debug('After deleting footer: ' . $body);
+                        }
+                    }
+                }
+
+                $disableFooter = ($mList->disable_mail_footer == 1 ? true : false);
+                if(!$disableFooter){
+                    $s1 = "\x0d\x0a" . "\x0d\x0a" . "\x0d\x0a"
+                        . "\x0d\x0a" . "\x0d\x0a" . __( 'powered by WP Mailster - the flexible mailing list solution for WordPress, more information: ', 'wp-mailster'). "https://wpmailster.com\x0d\x0a" ;
+                    $pos = strpos($body, $s1);
+                    if($pos===false){
+                        $s1 = __( 'powered by WP Mailster - the flexible mailing list solution for WordPress, more information: ', 'wp-mailster'). "https://wpmailster.com\x0d\x0a" ;
+                        $pos = strpos($body, $s1);
+                    }
+                    if($pos===false){
+                        $s1 = __( 'powered by WP Mailster - the flexible mailing list solution for WordPress, more information: ', 'wp-mailster'). "https://wpmailster.com";
+                        $pos = strpos($body, $s1);
+                    }
+                    if($pos!==false){
+                        $log->debug('Located footer, will remove: "'.$s1.'"');
+                        $body = str_replace($s1, '', $body);
+                    }else{
+                        $log->debug('Did not locate footer yet');
+                        $s1 = __( 'powered by WP Mailster - the flexible mailing list solution for WordPress, more information: https://wpmailster.com', 'wp-mailster');
+                        $len = strlen($s1);
+                        $cutP = floor($len/3);
+                        $subPos1 = strpos($s1, ' ', $cutP);
+                        $subPos2 = strpos($s1, ' ', $cutP*2-1);
+                        if(($subPos1 !== false) && ($subPos2  !== false)
+                             && ($subPos1 > 0) && ($subPos2 > 0)){
+                            $ss1 = substr($s1, 0, $subPos1);
+                            $ss3 = substr($s1, $subPos2);
+                            $log->debug('Could split footer for searching, ss1=' . $ss1 . ', ss2=' . $ss3);
+                            $pos1 = strpos($body, $ss1);
+                            $pos3 = strpos($body, $ss3);
+                            if(($pos1 !== false) && ($pos3  !== false)
+                             && ($pos1 > 0) && ($pos3 > 0)){
+                                $log->debug('Found outer parts at pos ' . $pos1 . ' and ' . $pos3 . ' (total: ' . strlen($body) . '), string to remove: '. substr($body,$pos1,$pos3+strlen($ss3)));
+                                $b1 = substr($body, 0, $pos1);
+                                $b2 = substr($body, $pos3+strlen($ss3));
+                                $body = $b1 . $b2;
+                             }
+                        }
+                    }
+                    $log->debug('After deleting footer: ' . $body);
+                }else{
+                    $log->debug('Could not find footer, Copyright footer disabled, nothing will be removed');
+                }
+
+            }else{
+                $log->debug('No plain body for replacements');
+            }
 		}
 	
 		if($htmlRepresentation){

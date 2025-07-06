@@ -270,9 +270,8 @@ class MstMailingListMailbox
 					if($mailSize > $mailSizeLimit){
 						$log->info('Email has ' . $mailSize . 'kByte -> larger than allowed maximum of ' . $mailSizeLimit . 'kByte, will be dropped');
 						$dropMail = true; // mail too large, will be dropped	
-						
-						$senderName	= $convUtils->imapUtf8(array_key_exists('personal', $header['from'][0]) ? $header['from'][0]['personal'] : '');
-						$senderEmail = $convUtils->imapUtf8($header['from'][0]['mailbox'] . '@' . $header['from'][0]['host']);	
+
+                        list($senderName, $senderEmail) = $this->getNameAndEmailFromHeader($header, 'from');
 						$emailTooLarge = true;
 
                         $allowPrecedenceBulkMessages = ($this->mList->allow_bulk_precedence > 0 ? true : false);
@@ -326,6 +325,18 @@ class MstMailingListMailbox
 		$log->debug('getOriginalRecipientsOfMail for "'.$toOrCC.'": '.print_r($recips, true));
 		return $recips;
 	}
+
+    function getNameAndEmailFromHeader($headerArray, $arrayKey = 'to', $default = ''){
+        $convUtils 	= MstFactory::getConverterUtils();
+        $name = $default;
+        $email = $default;
+        if(array_key_exists($arrayKey, $headerArray) && count($headerArray[$arrayKey])){
+            $theHeader = $headerArray[$arrayKey][0];
+            $name = array_key_exists('personal', $theHeader) ? $convUtils->imapUtf8($theHeader['personal']) : $default;
+            $email = (array_key_exists('mailbox', $theHeader) && array_key_exists('host', $theHeader)) ? $convUtils->imapUtf8($theHeader['mailbox'] . '@' . $theHeader['host']) : $default;
+        }
+        return array($name, $email);
+    }
 	
 	function getMessage($nr){					
 		$log = MstFactory::getLogger();
@@ -361,16 +372,9 @@ class MstMailingListMailbox
         $log->debug('From udate '.$header['udate'].' to UTC date '.$mail->receive_timestamp); // prior v1.8.7, we had localized dates in the DB :-/
 		$mail->subject				= $convUtils->getStringAsNativeUtf8($header['subject']);
 
-        if(array_key_exists('to', $header)){
-            $mail->to_name			= array_key_exists('personal', $header['to'][0]) ? $convUtils->imapUtf8($header['to'][0]['personal']) : '';
-            $mail->to_email			= (array_key_exists('mailbox', $header['to'][0]) && array_key_exists('host', $header['to'][0])) ? $convUtils->imapUtf8($header['to'][0]['mailbox'] . '@' . $header['to'][0]['host']) : '';
-        }else{
-            $mail->to_name          = '';
-            $mail->to_email         = '';
-        }
+        list($mail->to_name, $mail->to_email) = $this->getNameAndEmailFromHeader($header, 'to');
+        list($mail->from_name, $mail->from_email) = $this->getNameAndEmailFromHeader($header, 'from');
 
-		$mail->from_name			= $convUtils->imapUtf8(array_key_exists('personal', $header['from'][0]) ? $header['from'][0]['personal'] : '');
-		$mail->from_email			= $convUtils->imapUtf8($header['from'][0]['mailbox'] . '@' . $header['from'][0]['host']);
 		$mail->orig_to_recips		= $mstUtils->jsonEncode($this->getOriginalRecipientsOfMail($header, 'to'));
 		$mail->orig_cc_recips		= $mstUtils->jsonEncode($this->getOriginalRecipientsOfMail($header, 'cc'));
 		$mail->rawHeader			= $rawHeader;	
