@@ -1,6 +1,6 @@
 <?php
 	/**
-	 * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2026 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -84,11 +84,13 @@ class MstAttachmentsUtils
                     $ok = wp_mkdir_p($attachDirPath);
                     $ok ? $log->debug('Attachment specific dir creation was ok') : $fileUtils->isDirWritable($attachDirPath, true, 'ERROR');
 
-                    $filename = "";
-					$filename = utf8_decode($convUtils->imapUtf8($attachs[$a]['filename']));
-					$log->debug('Untouched filename: '.$attachs[$a]['filename']);
-					$log->debug('imapUtf8 filename: '.$convUtils->imapUtf8($attachs[$a]['filename']));
-					$log->debug('UTF8 decoded filename: '.$filename);
+                    $filename = $attachs[$a]['filename'];
+                    $log->debug('Untouched filename: '.$filename);
+                    $filename = $convUtils->imapUtf8($filename);
+                    $log->debug('imapUtf8 filename: '.$filename);
+                    $filename = $convUtils->utf8_decode_compat($filename);
+                    $log->debug('UTF8 decoded filename: '.$filename);
+
 					if ($filename == '') {
 						$log->warning('We have to insert attachment file name "' .  MstConsts::ATTACHMENT_NO_FILENAME_FOUND . '" as no name is given...');
 						$filename = MstConsts::ATTACHMENT_NO_FILENAME_FOUND;

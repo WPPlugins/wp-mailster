@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
+ * @copyright (C) 2016 - 2026 Holger Brandt IT Solutions
  * @license GNU/GPL, see license.txt
  * WP Mailster is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License 2
@@ -490,7 +490,7 @@ function mailster_remove_cc_addressing(){
 function wpmst_update_db_check(){
     $log = MstFactory::getLogger();
     $dbUtils = MstFactory::getDBUtils();
-    $currentVersion = '1.8.22.0';
+    $currentVersion = '1.8.23.0';
     $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
     $dbVersion = get_option('wpmst_cfg_mailster_db_version');
     $res = array();

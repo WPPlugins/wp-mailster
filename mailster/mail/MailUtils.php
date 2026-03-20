@@ -1,6 +1,6 @@
 <?php
 	/**
-	 * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2026 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -56,14 +56,14 @@ class MstMailUtils
 			$value = $headers->fieldContents[$index];
 			$log->debug('MailUtils::getHeaderValue() Found header '.$field.' -> val: '.$value);
 		}else{
-			$log->debug('MailUtils::getHeaderValue() Did not find header '.$field.' in: '.print_r($headers->shrinkedHeaders, true));
+			$log->debug('MailUtils::getHeaderValue() Did not find header '.$field.' in: '.print_r($headers->shrunkHeaders, true));
 		}
 		return $value;
 	}
 	
 	public static function getHeaderFieldsAndContents($rawHeader){
 		$headers = new stdClass();
-		$shrinkedHeaders = array();
+		$shrunkHeaders = array();
 		$headerFields = array();
 		$fieldContents = array();
 		$patternHeaderLines = '/^(\w+(?:[-.]?\w+)*)\s*:\s*(.*\n(?:^[ \t].*\n)*)/m';
@@ -74,11 +74,13 @@ class MstMailUtils
 		    $matches[0][$i] = str_replace("\r", "", $matches[0][$i]);
 		    $matches[0][$i] = str_replace("\n", " ", $matches[0][$i]);
 		    preg_match($patternLine, $matches[0][$i], $lineElements);
-		    $shrinkedHeaders[trim($lineElements[1])] = trim($lineElements[2]);
-			$headerFields[] = trim($lineElements[1]);
-			$fieldContents[] = trim($lineElements[2]);
+            $hdName = isset($lineElements[1]) ? trim($lineElements[1]) : null;
+            $hdValue = isset($lineElements[2]) ? trim($lineElements[2]) : null;
+            $shrunkHeaders[$hdName] = $hdValue;
+            $headerFields[] = $hdName;
+            $fieldContents[] = $hdValue;
 		}
-		$headers->shrinkedHeaders = $shrinkedHeaders;
+		$headers->shrunkHeaders = $shrunkHeaders;
 		$headers->headerFields = $headerFields;
 		$headers->fieldContents = $fieldContents;
 		return $headers;
@@ -127,7 +129,7 @@ class MstMailUtils
 	public static function getContentId($mailPart){
 		$log = MstFactory::getLogger();
 		if(!is_null($mailPart)){
-			$contentId = array_key_exists('id', $mailPart) ? trim($mailPart['id']) : null;
+            $contentId = isset($mailPart['id']) ? trim($mailPart['id']) : null;
 			if(!is_null($contentId) && (strlen($contentId)>0)){
 				$contentId = str_replace('<', '', $contentId);
 				$contentId = str_replace('>', '', $contentId);

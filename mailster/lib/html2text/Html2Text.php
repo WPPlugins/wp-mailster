@@ -230,7 +230,9 @@ class MstHtml2Text
     private function legacyConstruct($html = '', $fromFile = false, array $options = array())
     {
         $this->set_html($html, $fromFile);
-        $this->options = array_merge($this->options, $options);
+        if($options){
+            $this->options = array_merge($this->options, $options);
+        }
     }
 
     /**
@@ -245,7 +247,9 @@ class MstHtml2Text
         }
 
         $this->html = $html;
-        $this->options = array_merge($this->options, $options);
+        if($options){
+            $this->options = array_merge($this->options, $options);
+        }
         $this->htmlFuncFlags = (PHP_VERSION_ID < 50400)
             ? ENT_QUOTES
             : ENT_QUOTES | ENT_HTML5;

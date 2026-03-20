@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
+ * @copyright (C) 2016 - 2026 Holger Brandt IT Solutions
  * @license GNU/GPL, see license.txt
  * WP Mailster is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License 2
@@ -82,6 +82,38 @@ class MstConverterUtils{
 		return $ret;
 	}
 
+    // replacing utf8_decode
+    public static function utf8_decode_compat($s){
+        if (class_exists('UConverter')) {
+            return UConverter::transcode($s, 'ISO-8859-1', 'UTF-8');
+        }
+        if (function_exists('mb_convert_encoding')) {
+            return mb_convert_encoding($s, 'ISO-8859-1', 'UTF-8');
+        }
+        if (function_exists('iconv')) {
+            return iconv('UTF-8', 'ISO-8859-1//TRANSLIT', $s);
+        }
+        // last resort: return original
+        return $s;
+    }
+
+    // replacing utf8_encode
+    public static function utf8_encode_compat(string $s): string {
+        // Same semantics as utf8_encode(): ISO-8859-1 -> UTF-8
+        if (class_exists('UConverter')) {
+            return UConverter::transcode($s, 'UTF-8', 'ISO-8859-1');
+        }
+        if (function_exists('mb_convert_encoding')) {
+            return mb_convert_encoding($s, 'UTF-8', 'ISO-8859-1');
+        }
+        if (function_exists('iconv')) {
+            $out = iconv('ISO-8859-1', 'UTF-8//TRANSLIT', $s);
+            return $out === false ? $s : $out;
+        }
+        // last resort: return original
+        return $s;
+    }
+
 	public static function getStringAsNativeUtf8($str){
 		$log = MstFactory::getLogger();
 		$log->debug('getStringAsNativeUtf8 called for: ' . $str);
@@ -111,8 +143,7 @@ class MstConverterUtils{
 	public static function decode_qprint($str) {
 		$str = preg_replace("/\=([A-F][A-F0-9])/","%$1",$str);
 		$str = urldecode($str);
-		$str = utf8_encode($str);
-		return $str;
+        return self::utf8_encode_compat($str);
 	}
 
     public static function iconv_Wrapper($inCharset, $outCharset, $str){

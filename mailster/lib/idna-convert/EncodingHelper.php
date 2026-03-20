@@ -19,17 +19,18 @@ class EncodingHelper
      */
     public static function toUtf8($string = '', $encoding = 'iso-8859-1', $safe_mode = false)
     {
+        $convUtils = \MstFactory::getConverterUtils();
         $safe = ($safe_mode) ? $string : false;
         if (strtoupper($encoding) == 'UTF-8' || strtoupper($encoding) == 'UTF8') {
             return $string;
         }
 
         if (strtoupper($encoding) === 'ISO-8859-1') {
-            return \utf8_encode($string);
+            return $convUtils->utf8_encode_compat($string);
         }
 
         if (strtoupper($encoding) === 'WINDOWS-1252') {
-            return \utf8_encode(self::map_w1252_iso8859_1($string));
+            return $convUtils->utf8_encode_compat(self::map_w1252_iso8859_1($string));
         }
 
         if (strtoupper($encoding) === 'UNICODE-1-1-UTF-7') {
@@ -71,6 +72,7 @@ class EncodingHelper
      */
     public static function fromUtf8($string = '', $encoding = 'iso-8859-1', $safe_mode = false)
     {
+        $convUtils = \MstFactory::getConverterUtils();
         $safe = ($safe_mode) ? $string : false;
         if (!$encoding) {
             $encoding = 'ISO-8859-1';
@@ -81,11 +83,11 @@ class EncodingHelper
         }
 
         if (strtoupper($encoding) === 'ISO-8859-1') {
-            return utf8_decode($string);
+            return $convUtils->utf8_decode_compat($string);
         }
 
         if (strtoupper($encoding) === 'WINDOWS-1252') {
-            return self::map_iso8859_1_w1252(utf8_decode($string));
+            return self::map_iso8859_1_w1252($convUtils->utf8_decode_compat($string));
         }
 
         if (strtoupper($encoding) === 'UNICODE-1-1-UTF-7') {

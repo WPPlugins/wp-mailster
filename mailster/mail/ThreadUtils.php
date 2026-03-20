@@ -1,6 +1,6 @@
 <?php
 	/**
-	 * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2026 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -437,7 +437,8 @@ class MstThreadUtils
 	public static function getAllMessagesOfThread($threadId){		
 		global $wpdb;
 		$query = 'SELECT * FROM ' . $wpdb->prefix . 'mailster_mails '
-				. ' WHERE thread_id =\'' . $threadId . '\'';
+				. ' WHERE thread_id =\'' . $threadId . '\''
+                . ' ORDER BY id ASC';
 		$res = $wpdb->get_results( $query );
 		return $res;
 	}
@@ -524,26 +525,27 @@ class MstThreadUtils
 	
 	public static function cleanUpReferencesString($referencesStr){
 		if((!is_null($referencesStr)) && (strlen($referencesStr)>0)){
-			$referencesStr = preg_replace('/\r\n|\r|\t/', " ", $referencesStr); // replace line breaks with withespaces
+			$referencesStr = preg_replace('/\r\n|\r|\t/', " ", $referencesStr); // replace line breaks with whitespaces
 			$refs = explode(' ', $referencesStr); // explode at whitespaces
 			$refs = array_unique($refs); // make unique
 			$refs = array_values($refs); // re-index
-			
-			
-			foreach ($refs as $i => $ref) {
-				$ref = trim($ref);
-				$len = strlen($ref);
-				if(is_null($ref) || $len<1){
-					unset($refs[$i]); // delete empty element
-				}elseif($ref[0] === '<'){
-					if($ref[$len-1] !== '>'){
-						unset($refs[$i]); // delete incomplete element
-					}
-				}
-			}
-			$refs = array_values($refs); // re-index
-			
-			$referencesStr = implode(' ', $refs);
+
+            $len = 0;
+            foreach ($refs as $i => $ref) {
+                if(!is_null($ref)){
+                    $ref = trim($ref);
+                    $len = strlen($ref);
+                }
+                if(is_null($ref) || $len<1){
+                    unset($refs[$i]); // delete empty element
+                }elseif($ref[0] === '<'){
+                    if($ref[$len-1] !== '>'){
+                        unset($refs[$i]); // delete incomplete element
+                    }
+                }
+            }
+            $refs = array_values($refs); // re-index
+            $referencesStr = implode(' ', $refs);
 		}
 		return $referencesStr;
 	}
@@ -553,14 +555,18 @@ class MstThreadUtils
 		$threadMails = self::getAllMessagesOfThread($threadId);
 		for($i=0; $i < count($threadMails); $i++){
 			$mail = $threadMails[$i];
-			$references = trim($mail->references_to);
-			if((!is_null($references)) && (strlen($references)>0)){
-				$references = preg_replace('/\r\n|\r|\t/', " ", $references); // replace line breaks with withespaces
-				$refs = explode(' ', $references); // explode at whitespaces
-				$allRefs = array_merge($allRefs, $refs); // merge together
-				$allRefs = array_unique($allRefs); // make unique
-				$allRefs = array_values($allRefs); // re-index
-			}
+            if($mail->references_to){
+                $references = trim($mail->references_to);
+                if((!is_null($references)) && (strlen($references)>0)){
+                    $references = preg_replace('/\r\n|\r|\t/', " ", $references); // replace line breaks with whitespaces
+                    $refs = explode(' ', $references); // explode at whitespaces
+                    if($refs){
+                        $allRefs = array_merge($allRefs, $refs); // merge together
+                        $allRefs = array_unique($allRefs); // make unique
+                        $allRefs = array_values($allRefs); // re-index
+                    }
+                }
+            }
 		}
 		if($referencesLimit > 0){
 			if(count($allRefs) > $referencesLimit){

@@ -1,5 +1,11 @@
 == Changelog ==
 
+= 1.8.23 =
+*Release Date - March 20th, 2026*
+*   [Bug Fix] Avoid PHP 8.3 warnings Deprecated: Creation of dynamic property
+*   [Bug Fix] Fix: avoid "array_merge(): Argument #2 must be of type array, null given"
+*   [Bug Fix] Fix deprecation warnings about utf8_encode and utf8_decode
+
 = 1.8.22 =
 *Release Date - July 6th, 2025*
 *   [Bug Fix] Fix issue where apostrophe character within SMTP error code makes it that send errors are not stored, closing SQL injection attack vector

@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
+ * @copyright (C) 2016 - 2026 Holger Brandt IT Solutions
  * @license GNU/GPL, see license.txt
  * WP Mailster is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License 2
@@ -26,8 +26,8 @@ class MstFactory
 	private $instances = array();
 	private $classMapping = array();
 	private $prefix = 'Mst';
-	private $basePath = 'mailster';
     private $scriptMapping = array();
+    private $objList = array();
 
 	/** Private constructor -> no direct class instantiation */
 	private function __construct() {}
@@ -52,7 +52,6 @@ class MstFactory
 						'Log'					=> 'app/Log',
                         'VersionMgmt'		   	=> 'app/VersionMgmt',
 						'Configuration'			=> 'conf/Configuration',
-						'Parameter'				=> 'conf/Parameter',
 						'AttachmentsUtils'		=> 'mail/AttachmentsUtils',
 						'DigestSender'			=> 'mail/DigestSender',
                         'Mailer'				=> 'mail/MstMailer',
@@ -380,12 +379,6 @@ class MstFactory
 	 */
 	public static function &getNotifyUtils(){
 		return self::getClassInstance('NotifyUtils');
-	}
-	
-	public static function getParameter($jParameter){
-        /** @var MstParameter $tmp */
-		$tmp = self::getClassInstance('Parameter');			
-		return $tmp->getParameterFromJParameter($jParameter);
 	}
 
 	public static function loadLibrary($libName){

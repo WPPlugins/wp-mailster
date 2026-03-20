@@ -1,7 +1,7 @@
 <?php
 
 	/**
-	 * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2026 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -103,15 +103,48 @@ if ( ! defined( 'ABSPATH' ) ) {
             $log->debug('Time left: ' . ($execEnd - time()) . ' for performing maintenance (execEnd: ' . $execEnd . ', minDuration: ' . $minDuration . ')');
 
             $log->debug('Maintenance Task #1: Delete old blocked (older '.$keepBlockedEmailsForDays.' days) and bounced (older '.$keepBouncedEmailsForDays.' days) mails');
-            $oldBlockedMails = $mailsModel->getEmailsOlderThanDays($keepBlockedEmailsForDays, 0, true);
-            $oldBouncedMails = $mailsModel->getEmailsOlderThanDays($keepBouncedEmailsForDays, 0, false, true);
-            $oldBlockedMails = $objects = array_map(function($o) { return $o->id; }, $oldBlockedMails);
-            $oldBouncedMails = $objects = array_map(function($o) { return $o->id; }, $oldBouncedMails);
-            $log->debug('Found '.count($oldBlockedMails).' blocked mails with IDs: '.implode(',', $oldBlockedMails));
-            $log->debug('Found '.count($oldBouncedMails).' bounced mails with IDs: '.implode(',', $oldBouncedMails));
-            $oldBlockedAndBouncedMailIds = array_merge($oldBlockedMails, $oldBouncedMails);
-            $oldBlockedAndBouncedMailIds = array_unique($oldBlockedAndBouncedMailIds);
-            $oldBlockedAndBouncedMailIds = array_merge($oldBlockedAndBouncedMailIds);
+
+            // Helper function 1
+            $toList = function ($value) {
+                // Accept arrays or Traversable; otherwise return empty array
+                if ($value instanceof Traversable) {
+                    return iterator_to_array($value, false);
+                }
+                return is_array($value) ? $value : array();
+            };
+
+            // Helper function 2
+            $toId = function ($row) {
+                if (is_object($row) && isset($row->id)) {
+                    return $row->id;
+                }
+                if (is_array($row) && array_key_exists('id', $row)) {
+                    return $row['id'];
+                }
+                return null;
+            };
+
+            $blockedRaw = $mailsModel->getEmailsOlderThanDays($keepBlockedEmailsForDays, 0, true, false, true, 100); // return max. 100 blocked emails' IDs
+            $bouncedRaw = $mailsModel->getEmailsOlderThanDays($keepBouncedEmailsForDays, 0, false, true, true, 100); // return max. 100 bounced emails' IDs
+
+            $blockedRows = $toList($blockedRaw);
+            $bouncedRows = $toList($bouncedRaw);
+
+            // Map to IDs and filter out null/empty
+            $oldBlockedIds = array_values(array_filter(array_map($toId, $blockedRows), function($v) {
+                return $v !== null && $v !== '';
+            }));
+            $oldBouncedIds = array_values(array_filter(array_map($toId, $bouncedRows), function($v) {
+                return $v !== null && $v !== '';
+            }));
+
+            $log->debug('Found '.count($oldBlockedIds).' blocked mails with IDs: '.implode(',', $oldBlockedIds));
+            $log->debug('Found '.count($oldBouncedIds).' bounced mails with IDs: '.implode(',', $oldBouncedIds));
+
+            $oldBlockedAndBouncedMailIds = array_merge($oldBlockedIds, $oldBouncedIds);
+            $oldBlockedAndBouncedMailIds = array_unique($oldBlockedAndBouncedMailIds, SORT_STRING);
+            $oldBlockedAndBouncedMailIds = array_values($oldBlockedAndBouncedMailIds);
+
             $log->debug('Combined set and will now delete '.count($oldBlockedAndBouncedMailIds).' blocked/bounced mails with IDs: '.implode(',', $oldBlockedAndBouncedMailIds));
             $mailsModel->delete($oldBlockedAndBouncedMailIds);
 
@@ -207,11 +240,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 			$allLists = $listUtils->getAllMailingLists();
 			foreach($allLists AS $list){
 				if($list->id > 0 && $list->archive_retention > 0){ // for lists that don't have an indefinite retention period
-					$oldMails = $mailsModel->getEmailsOlderThanDays($list->archive_retention, $list->id, false, false, true, 100); // return max. 100 blocked emails' IDs
-					$oldMails = $objects = array_map(function($o) { return $o->id; }, $oldMails);
-					if(count($oldMails)>0) {
-						$log->debug('Clear emails of list ID ' . $list->id . ' out of retention period, found ' . count($oldMails) . ' old mails, with IDs: ' . implode(',', $oldMails));
-						$mailsModel->delete($oldMails);
+                    $oldRows = $toList($mailsModel->getEmailsOlderThanDays($list->archive_retention, $list->id, false, false, true, 100));
+                    $oldIds  = array_values(array_filter(array_map($toId, $oldRows), function ($v) {
+                        return $v !== null && $v !== '';
+                    }));
+					if(count($oldIds)>0) {
+						$log->debug('Clear emails of list ID ' . $list->id . ' out of retention period, found ' . count($oldIds) . ' old mails, with IDs: ' . implode(',', $oldIds));
+						$mailsModel->delete($oldIds);
 					}else{
 						$log->debug('No emails to clear for list ID ' . $list->id);
 					}
@@ -219,7 +254,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 					if(($execEnd > 0) && (($execEnd - time()) <= $minDuration)){
 						$log->debug('Timeout after/while deleting emails out of retention period, skip further maintenance tasks');
 						return;
-					}
+					}else{
+                        $log->debug('Time left: ' . ($execEnd - time()) . ' for performing maintenance (execEnd: ' . $execEnd . ', minDuration: ' . $minDuration . ')');
+                    }
 				}
 			}
 
@@ -242,12 +279,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 				$log->debug('Completed maintenance tasks');
 			}
 
-		}
-		
-
-		//todelete
-		public static function getInstallInformation(){
-			return false;
 		}
 
 		public static function getTriggerSourceName($triggerSrc){

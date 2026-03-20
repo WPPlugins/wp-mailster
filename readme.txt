@@ -1,8 +1,8 @@
 === WP Mailster ===
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, mailman, group email
-Tested up to: 6.7
-Stable tag: 1.8.22.0
+Tested up to: 6.9
+Stable tag: 1.8.23.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,7 +53,7 @@ Simply write an email to the mailing list's address - and nothing else. So use G
 
 = Why take the emails so long to be delivered? How can I speed up sending? =
 WP Mailster is a part of WordPress which is a PHP based web application. That means: it can not act/run without being triggered and it can not run forever when triggered. This is a technical limitation coming from PHP, not from WP Mailster or WordPress.
-Triggering means that somebody accesses the site. During the page load WP Mailster is handling the jobs to do (mail retrieving/sending). Thus mails can only be send/retrieved when somebody is browsing your site, otherwise the delivery is delayed or never done. As your site might not be browsed every few minutes 24×7 we recommend you to use a cronjob that opens the site periodically. We have a guide on our website on how to set that up.
+Triggering means that somebody accesses the site. During the page load WP Mailster is handling the jobs to do (mail retrieving/sending). Thus mails can only be sent/retrieved when somebody is browsing your site, otherwise the delivery is delayed or never done. As your site might not be browsed every few minutes 24×7 we recommend you to use a cronjob that opens the site periodically. We have a guide on our website on how to set that up.
 
 = What are send errors? =
 The send errors are messages your email server is giving back to WP Mailster basically saying "I will not forward this message". Then WP Mailster sending for some time but eventually stops which is what you see happening.
@@ -65,20 +65,20 @@ You might get an error message like this when checking the connection settings: 
 This is often the case when you use your own mailing server (with a self-signed certificate). To get a connection established, you need to deactivate the automated certificate check. Do this by adding the following line in the special parameter box: <strong>/novalidate-cert</strong>
 
 = What does the message "Problem identified: PHP IMAP extension not installed" mean? =
-Your server needs the PHP IMAP extension installed, otherwise WP Mailster can not work at all. There is nothing that we can do about that, you need to contact your webhoster and see whether they can enable/install the PHP IMAP extension.
-If that is not possible you need to use a different webhoster providing a more suitable environment.
+Your server needs the PHP IMAP extension installed, otherwise WP Mailster can not work at all. There is nothing that we can do about that, you need to contact your web hoster and see whether they can enable/install the PHP IMAP extension.
+If that is not possible you need to use a different web hoster providing a more suitable environment.
 Please note that it does not matter whether you want to use IMAP or POP3 for accessing the mailing list inbox. You need the extension in both cases, it is not specific to the IMAP protocol.
 
 = Why do I get "Connection refused" or "Network is unreachable" messages, although I use the correct mailbox settings? =
-In most situations this connection errors show up when your webhoster (where WordPress/WP Mailster is installed) is blocking outgoing connections such as connection attempts to 3rd party email servers. This is done to avoid spam sending.
-Please contact your webhoster, so they configure their firewall to allow you to send emails.
+In most situations this connection errors show up when your web hoster (where WordPress/WP Mailster is installed) is blocking outgoing connections such as connection attempts to 3rd party email servers. This is done to avoid spam sending.
+Please contact your web hoster, so they configure their firewall to allow you to send emails.
 
 = Why does my website show this error "Fatal error: Out of memory (allocated [...]) (tried to allocate [...] bytes) in [...]/wp-content/plugins/wp-mailster/[...]" =
 Your issue is very likely coming from a large email causing an PHP out of memory error. This is resulting from the fact that every PHP environment has a memory limit. This limit is hit when the email is tried to be retrieved from the mail server.
-Please remove this email from the mailing list in question. Either through a mail webfrontend or with the “Delete first email in inbox” tool the “Tools” section in the mailing list’s settings.
+Please remove this email from the mailing list in question. Either through a mail web-frontend or with the “Delete first email in inbox” tool the “Tools” section in the mailing list’s settings.
 In order to prevent have this happen in the future:
 
-* Raise the PHP memory limit. Your webhoster can help you with that.
+* Raise the PHP memory limit. Your web hoster can help you with that.
 * Introduce a maximum email size for WP Mailster. You can find this setting in the “List behaviour” tab of the mailing lists settings. If larger emails are in the inbox, WP Mailster will not try to process them but simply delete it and tell the sender what happened.
 
 = What is the difference between a Mailing List and a Group? =
@@ -118,6 +118,12 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 10. Add members to your list (both WP users and users outside WP are possible)
 
 == Changelog ==
+
+= 1.8.23 =
+*Release Date - March 20th, 2026*
+*   [Bug Fix] Avoid PHP 8.3 warnings Deprecated: Creation of dynamic property
+*   [Bug Fix] Fix: avoid "array_merge(): Argument #2 must be of type array, null given"
+*   [Bug Fix] Fix deprecation warnings about utf8_encode and utf8_decode
 
 = 1.8.22 =
 *Release Date - July 6th, 2025*
@@ -209,18 +215,12 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 *   [Bug Fix] Fix two bugs related to email digests that could prevent digests from being sent (Society & Enterprise edition)
 *   [Bug Fix] Avoid warnings with PHP 8.2
 
-= 1.8.8 =
-*Release Date - June 6th, 2023*
-
-*   [Bug Fix] When formatted HTML with very long lines are encountered, the automatic line splitting may run into issues. e.g. when formatted Text from Google Docs is copied into email body. This is now fixed.
-*   [Bug Fix] Fix subscriber module problem with PHP 8.1/8.2
-*   [Bug Fix] Anticipate problems with apostrophes and quotes characters being part of users' names and notes
-*   [Bug Fix] Do not log to PHP error log during installation
-*   [Bug Fix] Remove unneeded code, no need to require parse_ini_file function
-
 
 
 == Upgrade Notice ==
+= 1.8.23 =
+Avoid PHP deprecation warnings, Avoid PHP warnings with PHP 8.3+
+
 = 1.8.22 =
 Fix SQL injection vulnerability, Fix thread/reference shortening, Avoid PHP warnings
 
@@ -232,7 +232,4 @@ Add confirm delete dialog for list views, Sender/SMTP connection check fixed, Do
 
 = 1.8.19 =
 Fix issue in subscribe/unsubscribe shortcodes introduced in v1.8.18
-
-= 1.8.18 =
-Fix security vulnerabilities, Fix PHP warnings
 

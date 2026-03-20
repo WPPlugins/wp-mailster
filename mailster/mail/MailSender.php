@@ -1,6 +1,6 @@
 <?php
 	/**
-	 * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2026 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -797,7 +797,7 @@ class MstMailSender
     function prepareMail4Recipients($mail2send, $recipients, $mList, $nrRecipientsPlanned2Add){
 		$log = MstFactory::getLogger();
 		$mailUtils = MstFactory::getMailUtils();
-		$listEmail = $mList->list_mail;
+        $listEmail = is_null($mList) ? null : $mList->list_mail;
 		$recipientMail = clone($mail2send);
 		$recipCount = count($recipients);
 		$nrRecipsAdded = 0;

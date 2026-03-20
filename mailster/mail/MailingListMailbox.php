@@ -1,6 +1,6 @@
 <?php
 	/**
-	 * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
+	 * @copyright (C) 2016 - 2026 Holger Brandt IT Solutions
 	 * @license GNU/GPL, see license.txt
 	 * WP Mailster is free software; you can redistribute it and/or
 	 * modify it under the terms of the GNU General Public License 2
@@ -654,7 +654,7 @@ class MstMailingListMailbox
 			$res['body'] = (!is_null($res['body'])) ? str_replace(' '.CHR(13).CHR(10),' ',$res['body']) : $res['body'];
 		}
 		$log->debug('Plain text (if available) - remove html entities...', MstConsts::LOGENTRY_MAIL_RETRIEVE);
-		$res['body'] = array_key_exists('body', $res) ? html_entity_decode($res['body']) : null;
+        $res['body'] = isset($res['body']) ? html_entity_decode($res['body']) : null;
 		
 		return $res;
 	}

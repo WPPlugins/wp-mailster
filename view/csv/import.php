@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2016 - 2025 Holger Brandt IT Solutions
+ * @copyright (C) 2016 - 2026 Holger Brandt IT Solutions
  * @license GNU/GPL, see license.txt
  * WP Mailster is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License 2
@@ -51,6 +51,7 @@ if(isset($_POST['task'])){ // if any post/submit has been done check for replay
 if(isset($_POST['task']) && $_POST['task'] == "startimport") {
     $log       = MstFactory::getLogger();
     $mailUtils = MstFactory::getMailUtils();
+    $convUtils = MstFactory::getConverterUtils();
 
     $filePath = ( isset( $_POST['filepath'] ) ) ? sanitize_text_field( $_POST['filepath'] ) : "";
     $autoFormat = ( isset( $_POST['autoformat'] ) ) ? intval( $_POST['autoformat'] ) : 0;
@@ -143,7 +144,7 @@ if(isset($_POST['task']) && $_POST['task'] == "startimport") {
 
                         $firstEnc  = mb_detect_encoding( $data[0] . ' ', 'UTF-8, ISO-8859-1, ISO-8859-15' );
                         if ( $firstEnc == 'UTF-8' ) {
-                            $first = utf8_decode( $data[0] );
+                            $first = $convUtils->utf8_decode_compat( $data[0] );
                             if ( substr( $first, 0, 1 ) == '?' ) {
                                 $first = substr( $first, 1 );
                             }
@@ -154,7 +155,7 @@ if(isset($_POST['task']) && $_POST['task'] == "startimport") {
                         if(isset($data[1])){
                             $secondEnc = mb_detect_encoding( $data[1] . ' ', 'UTF-8, ISO-8859-1, ISO-8859-15' );
                             if ( $secondEnc == 'UTF-8' ) {
-                                $second = utf8_decode( $data[1] );
+                                $second = $convUtils->utf8_decode_compat( $data[1] );
                             } else {
                                 $second = mb_convert_encoding( $data[1], 'UTF-8', $secondEnc );
                             }
