@@ -253,8 +253,16 @@ class MstConfiguration
 			return $imapOpenTimeout;
 		}
 		return $default;
-	}	
-	
+	}
+
+    public static function getMailboxBackend() {
+        $backend = trim(get_option('wpmst_cfg_mailbox_backend', MstConsts::MAILBOX_BACKEND_AUTO));
+        if($backend === ''){
+            return MstConsts::MAILBOX_BACKEND_AUTO;
+        }
+        return $backend;
+    }
+		
 	public static function getReplyPrefix() {		
 		$replyPrefix = get_option('wpmst_cfg_reply_prefix', 'Re:');
         if($replyPrefix){

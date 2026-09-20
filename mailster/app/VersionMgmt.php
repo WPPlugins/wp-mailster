@@ -24,13 +24,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	class MstVersionMgmt
 	{
         const MST_PT_NAME = 'WP Mailster Free';
-        const MST_PT_DATE = 'March 2026';
+        const MST_PT_DATE = 'September 2026';
 
         const MST_PT_TOP = '1';
-        const MST_PT_SUB = '8';
-        const MST_PT_FIX = '23';
+        const MST_PT_SUB = '9';
+        const MST_PT_FIX = '0';
         const MST_PT_BET = '-';
-        const MST_PT_BLD = '285';
+        const MST_PT_BLD = '295';
 
 		const MST_FT_REC_OCT    = '62';
         const MST_FT_MLT_OCT    = '3';
@@ -49,7 +49,7 @@ if ( ! defined( 'ABSPATH' ) ) {
         const MST_FT_EARCHIVE   = 'yeah';
         const MST_FT_REG_PLG    = 'yeah';
 
-        const MST_UD_OK = 'true';
+        const MST_UD_OK = 'yes';
         const MST_UD_VERSION = 'Mailster Club';
         const MST_UD_OPT_1 = 'WP Mailster Club';
         const MST_UD_OPT_2 = 'WP Mailster Society';
@@ -76,24 +76,31 @@ if ( ! defined( 'ABSPATH' ) ) {
         /**
          * @return array
          */
+        private static function isEnabledSetting($value){
+            return in_array(strtolower(trim((string) $value)), array('true', 'yes', '1', 'on'), true);
+        }
+
+        /**
+         * @return array
+         */
         public static function getFtMap(){
             $ftMap = array();
             $ftMap[self::MST_FT_ID_REC]      = octdec(self::MST_FT_REC_OCT);
             $ftMap[self::MST_FT_ID_MLT]      = octdec(self::MST_FT_MLT_OCT);
-            $ftMap[self::MST_FT_ID_CAPTCHA]  = (self::MST_FT_CAPTCHA === 'true');
-            $ftMap[self::MST_FT_ID_D_FOOTER] = (self::MST_FT_D_FOOTER === 'true');
-            $ftMap[self::MST_FT_ID_DBL_OPT]  = (self::MST_FT_DBL_OPT === 'true');
-            $ftMap[self::MST_FT_ID_FILTER]   = (self::MST_FT_FILTER === 'true');
-            $ftMap[self::MST_FT_ID_NOTIFY]   = (self::MST_FT_NOTIFY === 'true');
-            $ftMap[self::MST_FT_ID_THROTTLE] = (self::MST_FT_THROTTLE === 'true');
-            $ftMap[self::MST_FT_ID_FARCHIVE] = (self::MST_FT_FARCHIVE === 'true');
-            $ftMap[self::MST_FT_ID_CB_INT]   = (self::MST_FT_CB_INT === 'true');
-            $ftMap[self::MST_FT_ID_DD_CRON]  = (self::MST_FT_DD_CRON === 'true');
-            $ftMap[self::MST_FT_ID_MODERATE]  = (self::MST_FT_MODERATE === 'true');
-            $ftMap[self::MST_FT_ID_DIGEST]   = (self::MST_FT_DIGEST === 'true');
-            $ftMap[self::MST_FT_ID_D_ARCHIVE] = (self::MST_FT_D_ARCHIVE === 'true');
-            $ftMap[self::MST_FT_ID_EARCHIVE] = (self::MST_FT_EARCHIVE === 'true');
-            $ftMap[self::MST_FT_ID_REG_PLG] = (self::MST_FT_REG_PLG === 'true');
+            $ftMap[self::MST_FT_ID_CAPTCHA]  = self::isEnabledSetting(self::MST_FT_CAPTCHA);
+            $ftMap[self::MST_FT_ID_D_FOOTER] = self::isEnabledSetting(self::MST_FT_D_FOOTER);
+            $ftMap[self::MST_FT_ID_DBL_OPT]  = self::isEnabledSetting(self::MST_FT_DBL_OPT);
+            $ftMap[self::MST_FT_ID_FILTER]   = self::isEnabledSetting(self::MST_FT_FILTER);
+            $ftMap[self::MST_FT_ID_NOTIFY]   = self::isEnabledSetting(self::MST_FT_NOTIFY);
+            $ftMap[self::MST_FT_ID_THROTTLE] = self::isEnabledSetting(self::MST_FT_THROTTLE);
+            $ftMap[self::MST_FT_ID_FARCHIVE] = self::isEnabledSetting(self::MST_FT_FARCHIVE);
+            $ftMap[self::MST_FT_ID_CB_INT]   = self::isEnabledSetting(self::MST_FT_CB_INT);
+            $ftMap[self::MST_FT_ID_DD_CRON]  = self::isEnabledSetting(self::MST_FT_DD_CRON);
+            $ftMap[self::MST_FT_ID_MODERATE]  = self::isEnabledSetting(self::MST_FT_MODERATE);
+            $ftMap[self::MST_FT_ID_DIGEST]   = self::isEnabledSetting(self::MST_FT_DIGEST);
+            $ftMap[self::MST_FT_ID_D_ARCHIVE] = self::isEnabledSetting(self::MST_FT_D_ARCHIVE);
+            $ftMap[self::MST_FT_ID_EARCHIVE] = self::isEnabledSetting(self::MST_FT_EARCHIVE);
+            $ftMap[self::MST_FT_ID_REG_PLG] = self::isEnabledSetting(self::MST_FT_REG_PLG);
             return $ftMap;
         }
         
@@ -168,7 +175,7 @@ if ( ! defined( 'ABSPATH' ) ) {
          * @return bool
          */
         public static function upgradePossible(){
-            return (self::MST_UD_OK === 'true');
+            return self::isEnabledSetting(self::MST_UD_OK);
         }
 
         /**

@@ -26,6 +26,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php
 	$this->mst_display_input_field( __("Mailing list name", 'wp-mailster'), 'name', $options->name, null, true, false,  __("Choose a unique and presentable name - the name of the mailing list is also used in the frontend.", 'wp-mailster'));
 	$this->mst_display_input_field( __("Mailing list address", 'wp-mailster'), 'list_mail', $options->list_mail, null, true, false, __("Email address used for sending emails to the mailing list. Belongs to the mailbox settings defined in the next tab.", 'wp-mailster'));
+    $connectedMailboxEmail = isset($options->mail_in_oauth_connected_email) ? trim((string)$options->mail_in_oauth_connected_email) : '';
+    if($connectedMailboxEmail !== ''){
+        $listMail = trim((string)$options->list_mail);
+        ?>
+        <tr>
+            <td colspan="2">
+                <em>
+                    <?php
+                    if($listMail !== '' && (strtolower($listMail) !== strtolower($connectedMailboxEmail))){
+                        printf(
+	                            __("Connected OAuth mailbox: %1\$s. The mailing list address may be different if you use aliases or forwarding, but please double-check that this is intentional.", 'wp-mailster'),
+                            esc_html($connectedMailboxEmail)
+                        );
+                    }
+                    ?>
+                </em>
+            </td>
+        </tr>
+        <?php
+    }
 	$this->mst_display_input_field( __("Mailing list admin email", 'wp-mailster'), 'admin_mail', $options->admin_mail, null, true, false, __("The mailing list administrator is responsible for managing the mailing list. Please provide an existing email address so that the mailing list administrator can get important notifications.", 'wp-mailster'));
 	$this->mst_display_truefalse_field( __("Active", 'wp-mailster'), 'active', $options->active, false, __("Determines whether or not the mailing list retrieves the emails in the mailing list's inbox and forwards them to the recipients.", 'wp-mailster'));
 

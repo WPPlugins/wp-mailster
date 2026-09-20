@@ -17,26 +17,197 @@
 //
 
 jQuery(document).ready(function() {
+		function updateServerAddEditFormVisibility() {
+			var serverType = jQuery("#server_type").val();
+			var oauthProvider = jQuery("#oauth_provider").val();
+			var isInboxServer = (String(serverType) === '0');
+			var isOauthProvider = (oauthProvider === 'google' || oauthProvider === 'microsoft');
+			var isServerAddEditPage = jQuery("#server_type").length && jQuery("#oauth_provider").length;
+
+		if(isServerAddEditPage) {
+			var $authChoices = jQuery('input[name="server_auth_method"]');
+			var authMethod = $authChoices.filter(':checked').val();
+			var showOauth = isInboxServer && authMethod === 'oauth';
+			var showPassword = !isInboxServer || authMethod === 'password';
+			var hasProvider = showOauth && isOauthProvider;
+			jQuery('#mst_server_form').toggleClass('mst-server-choice-pending', isInboxServer && !authMethod);
+			jQuery('#server_auth_choice_row').toggle(isInboxServer);
+			$authChoices.prop('disabled', !isInboxServer).prop('required', isInboxServer);
+			jQuery('#oauth_provider').prop('disabled', !showOauth).prop('required', showOauth);
+			jQuery('#protocol, #connection_parameter').prop('disabled', !isInboxServer);
+			jQuery('#mst_server_form input[name="server_action"]').prop('disabled', isInboxServer && (!authMethod || (showOauth && !isOauthProvider)));
+			jQuery('#server_settings_help').toggle(showPassword);
+			var $protocolRow = jQuery("#protocol").closest("tr");
+			var $paramsRow = jQuery("#connection_parameter").closest("tr");
+			var $oauthProviderRow = jQuery("#oauth_provider").closest("tr");
+			var $oauthClientIdRow = jQuery("#oauth_client_id").closest("tr");
+			var $oauthClientSecretRow = jQuery("#oauth_client_secret").closest("tr");
+			var $oauthCallbackRow = jQuery("#oauth_provider_callback");
+			var $oauthHintRow = jQuery("#oauth_provider_hint");
+			var $oauthSetupHintRow = jQuery("#oauth_provider_setup_hint");
+			var $hostRow = jQuery("#server_host").closest("tr");
+			var $portRow = jQuery("#server_port").closest("tr");
+			var $secureProtocolRow = jQuery("#secure_protocol").closest("tr");
+			var $secureAuthRow = jQuery('input[name="secure_authentication"]').first().closest("tr");
+
+			$protocolRow.toggle(isInboxServer && showPassword);
+			$paramsRow.toggle(isInboxServer && showPassword);
+			$oauthProviderRow.toggle(showOauth);
+			$oauthClientIdRow.toggle(hasProvider);
+			$oauthClientSecretRow.toggle(hasProvider);
+			$oauthCallbackRow.toggle(hasProvider);
+			$oauthHintRow.toggle(hasProvider);
+			$oauthSetupHintRow.toggle(hasProvider);
+			jQuery(".oauth-provider-detail").hide();
+			if(hasProvider){
+				jQuery(".oauth-provider-detail[data-provider='" + oauthProvider + "']").show();
+			}
+
+			$hostRow.toggle(showPassword);
+			$portRow.toggle(showPassword);
+			$secureProtocolRow.toggle(showPassword);
+			$secureAuthRow.toggle(showPassword);
+			// OAuth connection defaults are applied on save; keep manual inputs intact when switching methods.
+		} else if(isInboxServer) {
+			jQuery("#inbox_settings").addClass("mst_open_setting").css("display", "table-row");
+		} else {
+			jQuery("#inbox_settings").removeClass("mst_open_setting").css("display", "none");
+		}
+	}
+
+	function updateMailingListInboxAuthVisibility() {
+		if(!jQuery("#mail_in_auth_mode").length){
+			return;
+		}
+
+			var selectedInboxOauthProvider = jQuery("#selected_inbox_oauth_provider").val();
+			var isOauthServer = (selectedInboxOauthProvider === 'google' || selectedInboxOauthProvider === 'microsoft');
+		var showMailboxAuthUi = shouldShowMailboxCredentialFields();
+		if(isOauthServer){
+			jQuery("#mail_in_auth_mode").val("oauth2");
+			jQuery("#mail_in_auth_mode_hint").toggle(showMailboxAuthUi);
+		}else{
+			jQuery("#mail_in_auth_mode").val("password");
+			jQuery("#mail_in_auth_mode_hint").hide();
+		}
+
+		var isOauthMode = (jQuery("#mail_in_auth_mode").val() === 'oauth2');
+		var $passwordRow = jQuery("#mail_in_pw").closest("tr");
+		$passwordRow.toggle(showMailboxAuthUi && !isOauthMode);
+
+		var isConnectedOauthMailbox = (String(jQuery("#mailbox_oauth_is_connected").val() || '0') === '1');
+		var initialServerId = String(jQuery("#initial_server_inb_id").val() || '');
+		var currentServerId = String(jQuery("#server_inb_id").val() || '');
+		var showConnectedMailboxRow = (showMailboxAuthUi && isOauthMode && isConnectedOauthMailbox && initialServerId === currentServerId);
+		jQuery("#mail_in_user_row").toggle(showMailboxAuthUi && !showConnectedMailboxRow);
+		jQuery("#mailbox_oauth_connected_mailbox_row").toggle(showConnectedMailboxRow);
+		jQuery("#mailbox_oauth_status_row").toggle(showMailboxAuthUi && isOauthMode);
+		jQuery("#inbox_connection_check_row").toggle(showMailboxAuthUi);
+	}
+
+	function shouldShowMailboxCredentialFields() {
+		if(!jQuery("#server_inb_id").length){
+			return true;
+		}
+
+		if(String(jQuery("#server_inb_id").val() || '') !== '0'){
+			return true;
+		}
+
+		return (jQuery.trim(String(jQuery("#server_host_in").val() || '')) !== '');
+	}
+
+	function shouldAutoOpenInboxSettings() {
+		if(!jQuery("#inbox_settings").length || !jQuery("#server_inb_id").length){
+			return false;
+		}
+
+		if(isSelectedInboxOauthServer()){
+			return false;
+		}
+
+		if(String(jQuery("#server_inb_id").val() || '') === '0'){
+			return true;
+		}
+
+		return (jQuery.trim(String(jQuery("#server_host_in").val() || '')) === '');
+	}
+
+		function isSelectedInboxOauthServer() {
+			var selectedProvider = String(jQuery("#selected_inbox_oauth_provider").val() || '');
+			return (selectedProvider === 'google' || selectedProvider === 'microsoft');
+		}
+
+	function applyInboxSettingsVisibility(shouldOpen) {
+		if(!jQuery("#inbox_settings").length){
+			return;
+		}
+
+		if(isSelectedInboxOauthServer()){
+			jQuery("#inbox_settings").hide();
+			jQuery("#inbox_settings").removeClass("mst_open_setting");
+			jQuery("#inbox_settings_toggle_row").hide();
+			return;
+		}
+
+		jQuery("#inbox_settings_toggle_row").show();
+
+		if(shouldOpen){
+			jQuery("#inbox_settings").css("display", "table-row").show();
+			jQuery("#inbox_settings").addClass("mst_open_setting");
+			jQuery("#show_settings_inb").hide();
+		}else{
+			jQuery("#inbox_settings").hide();
+			jQuery("#inbox_settings").removeClass("mst_open_setting");
+			jQuery("#show_settings_inb").show();
+		}
+	}
+
+	function hasUnsavedMailboxOauthChanges() {
+		if(!jQuery("#server_inb_id").length){
+			return false;
+		}
+
+			var selectedInboxOauthProvider = jQuery("#selected_inbox_oauth_provider").val();
+			if(selectedInboxOauthProvider !== 'google' && selectedInboxOauthProvider !== 'microsoft'){
+				return false;
+			}
+
+		var initialServerId = String(jQuery("#initial_server_inb_id").val() || '');
+		var currentServerId = String(jQuery("#server_inb_id").val() || '');
+		var initialUser = String(jQuery("#initial_mail_in_user").val() || '');
+		var currentUser = String(jQuery("#mail_in_user").val() || '');
+		var inboxEdited = String(jQuery("#inb_edited").val() || '0');
+
+		return (initialServerId !== currentServerId) || (initialUser !== currentUser) || (inboxEdited !== '0');
+	}
+
+	function updateMailboxOauthSaveFirstHint() {
+		if(!jQuery("#mailbox_oauth_save_first_hint").length){
+			return;
+		}
+
+		jQuery("#mailbox_oauth_save_first_hint").toggle(hasUnsavedMailboxOauthChanges());
+	}
+
 	var servernamed = true;
 	if( !jQuery("#server_name_in").val() ||  !jQuery("#server_name_out").val() ||  !jQuery("#server_name").val()) {
 		servernamed = false;
 	}
-	//for new mailing lists
-	if( jQuery("#server_inb_id").val() == 0 ) {
-		jQuery("#inbox_settings").show();
-		jQuery("#inbox_settings").addClass("mst_open_setting");
-	}
+	applyInboxSettingsVisibility(shouldAutoOpenInboxSettings());
 
 	if( jQuery("#server_out_id").val() == 0 ) {
 		jQuery("#outbox_settings").show();
 		jQuery("#outbox_settings").addClass("mst_open_setting");
 	}
 
-	jQuery("#server_host_in").change(function() {
+	jQuery("#server_host_in").on('input change', function() {
 		if( !servernamed ) {
 			server_name = jQuery(this).val() + " (" + jQuery("#protocol_in").val() + ")";
 			jQuery("#server_name_in").val(server_name);
 		}
+		updateMailingListInboxAuthVisibility();
+		updateMailboxOauthSaveFirstHint();
 	});
 
 	jQuery("#protocol_in").change(function() {
@@ -44,6 +215,8 @@ jQuery(document).ready(function() {
 			server_name = jQuery("#server_host_in").val() + " (" + jQuery(this).val() + ")";
 			jQuery("#server_name_in").val(server_name);
 		}
+		updateMailingListInboxAuthVisibility();
+		updateMailboxOauthSaveFirstHint();
 	});
 
 	jQuery("#server_host_out").change(function() {
@@ -215,11 +388,54 @@ jQuery(document).ready(function() {
 	});
 
 	//tabs
-	jQuery( "#tabs" ).tabs();
+	var activeTabIndex = 0;
+	if(jQuery("#tabs").length){
+		var activeTabSelector = '';
+		if(window.location.hash){
+			activeTabSelector = window.location.hash;
+		}else if(typeof URLSearchParams !== 'undefined'){
+			var urlParams = new URLSearchParams(window.location.search);
+			if(urlParams.has('active_tab')){
+				activeTabSelector = '#' + urlParams.get('active_tab');
+				}else if(urlParams.has('oauth_google_status') || urlParams.has('oauth_microsoft_status')){
+					activeTabSelector = '#mailbox_settings';
+				}
+		}
+		if(activeTabSelector === '' && jQuery("#active_tab").length && jQuery("#active_tab").val() !== ''){
+			activeTabSelector = '#' + jQuery("#active_tab").val();
+		}
+
+		if(activeTabSelector !== ''){
+			var $activeTabLink = jQuery('#tabs > ul a[href="' + activeTabSelector + '"]');
+			if($activeTabLink.length){
+				activeTabIndex = $activeTabLink.parent().index();
+			}
+		}
+	}
+	if(jQuery.fn.tabs) {
+		jQuery( "#tabs" ).tabs({
+			active: activeTabIndex,
+			activate: function(event, ui) {
+				if(jQuery("#active_tab").length && ui && ui.newPanel && ui.newPanel.attr('id')){
+					jQuery("#active_tab").val(ui.newPanel.attr('id'));
+				}
+			}
+		});
+	}
+
+	if(jQuery("#tabs").length && jQuery("#active_tab").length){
+		var initialActivePanel = jQuery("#tabs").find(".ui-tabs-panel").eq(activeTabIndex);
+		if(initialActivePanel.length && initialActivePanel.attr('id')){
+			jQuery("#active_tab").val(initialActivePanel.attr('id'));
+		}
+	}
 
 	//list test inbox connection
-	jQuery('#inboxConnectionCheck2').click(function(){
+	jQuery('#inboxConnectionCheck2').click(function(e){
+		e.preventDefault();
+		var list_id = jQuery('#lid').val();
 		var in_server = jQuery('#server_inb_id').val();
+		var in_auth_mode = jQuery('#mail_in_auth_mode').val();
 		var in_user = jQuery('#mail_in_user').val();
 		var in_pw = jQuery('#mail_in_pw').val();
 		var in_host = jQuery('#server_host_in').val();
@@ -228,7 +444,20 @@ jQuery(document).ready(function() {
 		var in_sec_auth = jQuery('input:radio[name=secure_authentication_in]:checked').val();
 		var in_protocol = jQuery('#protocol_in').val();
 		var in_params = jQuery('#connection_parameter_in').val();
-		var data2send = '{ "task": "inboxConnCheck",  "in_server": "' + in_server +'", "in_user": "' + in_user + '", "in_pw": "'+ in_pw + '", "in_host": "'+ in_host + '", "in_port": "'+ in_port + '", "in_secure": "'+ in_secure+ '", "in_sec_auth": "' + in_sec_auth + '", "in_protocol": "' + in_protocol + '", "in_params": "' + in_params + '" }';
+		var data2send = JSON.stringify({
+			task: 'inboxConnCheck',
+			list_id: list_id,
+			in_server: in_server,
+			in_auth_mode: in_auth_mode,
+			in_user: in_user,
+			in_pw: in_pw,
+			in_host: in_host,
+			in_port: in_port,
+			in_secure: in_secure,
+			in_sec_auth: in_sec_auth,
+			in_protocol: in_protocol,
+			in_params: in_params
+		});
 		
 		jQuery('#progressIndicator1').addClass('mtrActivityIndicator');
 		var data = {
@@ -236,13 +465,28 @@ jQuery(document).ready(function() {
 			'_wpnonce': mailster_js_lang.list_tools_nonce,
 			'task': 'inboxConnCheck',
 			'mtrAjaxData': data2send     // We pass php values differently!
-		};
-		// We can also pass the url value separately from ajaxurl for front end AJAX implementations
-		jQuery.post(ajaxurl, data, function(response) {
-			console.log(response);
-			var resultObject = JSON.parse(response);
+			};
+			// We can also pass the url value separately from ajaxurl for front end AJAX implementations
+			jQuery.post(ajaxurl, data, function(response) {
+				var resultObject = response;
+				if(typeof response === 'string'){
+				try{
+					resultObject = JSON.parse(response);
+				}catch(err){
+					jQuery('#progressIndicator1').removeClass('mtrActivityIndicator');
+					alert('Connection check returned an unexpected response. Please inspect the debug log.');
+					return;
+				}
+			}
 			jQuery('#progressIndicator1').removeClass('mtrActivityIndicator');
-	    	alert(resultObject.checkresult);
+			if(resultObject && typeof resultObject.checkresult !== 'undefined'){
+	    		alert(resultObject.checkresult);
+			}else{
+				alert('Connection check returned no result.');
+			}
+		}).fail(function(){
+			jQuery('#progressIndicator1').removeClass('mtrActivityIndicator');
+			alert('Could not complete ajax request');
 		});
 	});
 	jQuery('#outboxConnectionCheck2').click( function(){
@@ -257,32 +501,60 @@ jQuery(document).ready(function() {
 		var out_port = jQuery('#server_port_out').val();
 		var out_secure = jQuery('#secure_protocol_out').val();
 		var out_sec_auth = jQuery('input:radio[name=secure_authentication_out]:checked').val();
-		var data2send = '{ "task": "outboxConnCheck", "out_server": "' + out_server + '", "out_user": "' + out_user + '", "out_pw": "'+ out_pw + '", "out_email": "'+ out_email + '", "out_host": "'+ out_host + '", "out_port": "'+ out_port + '", "out_secure": "'+ out_secure+ '", "out_sec_auth": "' + out_sec_auth + '", "list_name": "'+ list_name + '", "admin_email": "'+ admin_email+ '", "use_cms_mailer": "' + use_cms_mailer+ '" }';
+		var data2send = JSON.stringify({
+			task: 'outboxConnCheck',
+			out_server: out_server,
+			out_user: out_user,
+			out_pw: out_pw,
+			out_email: out_email,
+			out_host: out_host,
+			out_port: out_port,
+			out_secure: out_secure,
+			out_sec_auth: out_sec_auth,
+			list_name: list_name,
+			admin_email: admin_email,
+			use_cms_mailer: use_cms_mailer
+		});
 		var data = {
 			'action': 'conncheck',
 			'_wpnonce': mailster_js_lang.list_tools_nonce,
 			'task': 'outboxConnCheck',
 			'mtrAjaxData': data2send     // We pass php values differently!
-		};
-		jQuery('#progressIndicator2').addClass('mtrActivityIndicator');
-		// We can also pass the url value separately from ajaxurl for front end AJAX implementations
-		jQuery.post(ajaxurl, data, function(response) {
-			console.log(response);
-			var resultObject = JSON.parse(response);
-			jQuery('#progressIndicator2').removeClass('mtrActivityIndicator');
-			alert(resultObject.checkresult);
+			};
+			jQuery('#progressIndicator2').addClass('mtrActivityIndicator');
+			// We can also pass the url value separately from ajaxurl for front end AJAX implementations
+			jQuery.post(ajaxurl, data, function(response) {
+				var resultObject = response;
+				if(typeof response === 'string'){
+					try{
+						resultObject = JSON.parse(response);
+					}catch(err){
+						jQuery('#progressIndicator2').removeClass('mtrActivityIndicator');
+						alert('Connection check returned an unexpected response. Please inspect the debug log.');
+						return;
+					}
+				}
+				jQuery('#progressIndicator2').removeClass('mtrActivityIndicator');
+				if(resultObject && typeof resultObject.checkresult !== 'undefined'){
+					alert(resultObject.checkresult);
+				}else{
+					alert('Connection check returned no result.');
+				}
+			}).fail(function(){
+				jQuery('#progressIndicator2').removeClass('mtrActivityIndicator');
+				alert('Could not complete ajax request');
+			});
 		});
-	});
 
 	//show hide server settings
 	jQuery("#server_inb_id").on('change', function() {
   		//show fields for server edit
 		if( jQuery(this).val() == 0 ) {
-  			jQuery("#inbox_settings").show();
-			jQuery("#inbox_settings").addClass("mst_open_setting");
-  			jQuery("#show_settings_inb").hide();
+			jQuery("#selected_inbox_oauth_provider").val('');
+			updateMailingListInboxAuthVisibility();
+			updateMailboxOauthSaveFirstHint();
+			applyInboxSettingsVisibility(true);
   		} else {
-			jQuery("#show_settings_inb").show();
 			jQuery("#server_inb_id").removeClass('mtrActivityIndicator').addClass('mtrActivityIndicator');
 			//change values on all server fields
 			jQuery.ajax({
@@ -304,6 +576,10 @@ jQuery(document).ready(function() {
 					jQuery("#secure_protocol_in").val(response['secure_protocol']);
 					jQuery("#secure_authentication_in").val(response['secure_authentication']);
 					jQuery("#connection_parameter_in").val(response['connection_parameter']);
+					jQuery("#selected_inbox_oauth_provider").val(response['oauth_provider'] ? response['oauth_provider'] : '');
+					updateMailingListInboxAuthVisibility();
+					updateMailboxOauthSaveFirstHint();
+					applyInboxSettingsVisibility(shouldAutoOpenInboxSettings());
 					jQuery("#server_inb_id").removeClass('mtrActivityIndicator');
 				},
 				error: function(textStatus) //post didnt work
@@ -311,8 +587,7 @@ jQuery(document).ready(function() {
 					alert('Error Occurred! Please try again later');
 				}
 			});
-  			jQuery("#inbox_settings").hide();
-			jQuery("#inbox_settings").removeClass("mst_open_setting");
+			applyInboxSettingsVisibility(false);
   		}
 	});
 	jQuery("#server_out_id").on('change', function() {
@@ -358,6 +633,7 @@ jQuery(document).ready(function() {
 	jQuery("#show_settings_inb").click( function(e){
 		e.preventDefault();
 		jQuery("#inb_edited").val(1);
+		updateMailboxOauthSaveFirstHint();
 		if(jQuery("#inbox_settings").hasClass("mst_open_setting")) {
 			jQuery("#inbox_settings").removeClass("mst_open_setting");
 			jQuery("#inbox_settings").hide();
@@ -381,14 +657,37 @@ jQuery(document).ready(function() {
 
 	//show hide server settings in server add-edit page
 	jQuery("#server_type").on('change', function() {
-  		if( jQuery(this).val() == 0 ) {
-			jQuery("#inbox_settings").addClass("mst_open_setting");
-  			jQuery("#inbox_settings").show();
-  		} else {
-			jQuery("#inbox_settings").removeClass("mst_open_setting");
-  			jQuery("#inbox_settings").hide();
-  		}
+		updateServerAddEditFormVisibility();
 	});
+
+	jQuery("#oauth_provider").on('change', function() {
+		updateServerAddEditFormVisibility();
+	});
+	jQuery('input[name="server_auth_method"]').on('change', function() {
+		updateServerAddEditFormVisibility();
+	});
+
+	updateServerAddEditFormVisibility();
+
+	updateMailingListInboxAuthVisibility();
+	updateMailboxOauthSaveFirstHint();
+
+	jQuery("#mail_in_user").on('input change', function() {
+		updateMailboxOauthSaveFirstHint();
+	});
+
+	jQuery("#server_port_in, #secure_protocol_in, input[name='secure_authentication_in'], #connection_parameter_in").on('input change', function() {
+		updateMailingListInboxAuthVisibility();
+		updateMailboxOauthSaveFirstHint();
+	});
+
+		jQuery(document).on('click', '.wpmst-oauth-start, .wpmst-google-oauth-start', function(e) {
+			if(hasUnsavedMailboxOauthChanges()){
+				e.preventDefault();
+				updateMailboxOauthSaveFirstHint();
+				alert('Please save the mailing list first before connecting the OAuth mailbox.');
+			}
+		});
 
 	//multi selects
 	jQuery(document).ready(function($) {

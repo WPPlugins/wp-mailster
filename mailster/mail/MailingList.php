@@ -29,8 +29,16 @@ class MstMailingList
     public $admin_mail;
     public $list_mail;
     public $subject_prefix;
+    public $mail_in_auth_mode;
     public $mail_in_user;
     public $mail_in_pw;
+    public $mail_in_oauth_access_token;
+    public $mail_in_oauth_access_token_expires;
+    public $mail_in_oauth_refresh_token;
+    public $mail_in_oauth_connected_email;
+    public $mail_in_oauth_last_error;
+    public $mail_in_oauth_last_refresh;
+    public $mail_in_oauth_provider;
     public $mail_in_host;
     public $mail_in_port;
     public $mail_in_use_secure;

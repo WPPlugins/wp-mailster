@@ -56,8 +56,6 @@ if ( ! defined( 'ABSPATH' ) ) {
                     $msg = serialize($msg);
                 }
 
-                $requestId = sprintf("%08x", abs(crc32($_SERVER['REMOTE_ADDR'] . $_SERVER['REQUEST_TIME'] . $_SERVER['REMOTE_PORT'])));
-
                 $loggingPossible = self::loggingPossible();
                 $loggingForced = self::isLoggingForced();
 
@@ -75,6 +73,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                 if( $loggingPossible || $loggingForced ){
                     $logFile = fopen($logFileName, "a");
                     if($logFile){
+                        $requestId = self::getRequestId();
                         $msg = date("Y-m-d H:i:s") . ' ' . $requestId . ' ' . $level . ' ' . $msg;
                         if(fwrite($logFile, $msg . "\n") !== false){ //write to the file
                             return true;
@@ -85,6 +84,13 @@ if ( ! defined( 'ABSPATH' ) ) {
             }
             return false;
 	    }
+
+        protected static function getRequestId(){
+            $addr = array_key_exists('REMOTE_ADDR', $_SERVER) ? $_SERVER['REMOTE_ADDR'] : '127.0.0.1';
+            $time = array_key_exists('REQUEST_TIME', $_SERVER) ? $_SERVER['REQUEST_TIME'] : time();
+            $port = array_key_exists('REMOTE_PORT', $_SERVER) ? $_SERVER['REMOTE_PORT'] : 0;
+            return sprintf("%08x", abs(crc32($addr . $time . $port)));
+        }
 	    
 	    public static function warning($msg, $typeNr=0)
 	    {
@@ -216,6 +222,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	    		$lSize = filesize($logFile);
 	    		return ($lSize > $fileLimitInByte);
 	    	}
+            return false;
 	    }
 
 		protected static function generateFileHeader()

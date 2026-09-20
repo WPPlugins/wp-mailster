@@ -75,10 +75,11 @@ for($i=0, $n=count( $allRecipients ); $i < $n; $i++) {
 }
 
 $listData = $list->getData();
+$listName = (!empty($listData) && isset($listData[0]->name)) ? $listData[0]->name : __("Mailing List", 'wp-mailster');
 ?>
 <div class="mst_container">
 	<div class="wrap">
-		<h2><?php echo $listData[0]->name . " - " . __("Mailing List Recipient Management", 'wp-mailster'); ?></h2>
+		<h2><?php echo esc_html($listName . " - " . __("Mailing List Recipient Management", 'wp-mailster')); ?></h2>
 		<?php echo (isset($message) && $message!=''?$message:'');?>
 		<div id="tabs">
 			<ul>
@@ -102,6 +103,8 @@ $listData = $list->getData();
 </div>
 <script>
 jQuery(document).ready(function($) {
-	$( "#tabs" ).tabs();
+	if ($.fn.tabs) {
+		$( "#tabs" ).tabs();
+	}
 });
 </script>

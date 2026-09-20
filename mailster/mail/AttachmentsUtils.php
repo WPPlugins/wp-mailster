@@ -225,6 +225,45 @@ class MstAttachmentsUtils
 		return $attach;
 	}
 
+	public static function getAttachmentAbsoluteFilePath($attachment){
+		if(is_null($attachment)){
+			return false;
+		}
+
+		$filePath = '';
+		$fileName = '';
+		if(is_object($attachment)){
+			$filePath = isset($attachment->filepath) ? $attachment->filepath : '';
+			$fileName = isset($attachment->filename) ? $attachment->filename : '';
+		}elseif(is_array($attachment)){
+			$filePath = array_key_exists('filepath', $attachment) ? $attachment['filepath'] : '';
+			$fileName = array_key_exists('filename', $attachment) ? $attachment['filename'] : '';
+		}
+
+		if($filePath === '' || $fileName === ''){
+			return false;
+		}
+
+		$uploads = wp_get_upload_dir();
+		$attachmentFolder = trailingslashit($uploads['basedir']).ltrim($filePath,'/\\');
+		return trailingslashit($attachmentFolder).ltrim($fileName,'/\\');
+	}
+
+	public static function getAttachmentFileContents($attachment){
+		$log = MstFactory::getLogger();
+		$absolutePath = self::getAttachmentAbsoluteFilePath($attachment);
+		if($absolutePath === false){
+			return false;
+		}
+
+		if(!file_exists($absolutePath) || !is_readable($absolutePath)){
+			$log->warning('Attachment file can not be read for archive/details view: ' . $absolutePath);
+			return false;
+		}
+
+		return file_get_contents($absolutePath);
+	}
+
 	public static function deleteAttachmentsOfMail($mailId, $removeEntryFromDB=true){
 		$log = MstFactory::getLogger();
 		$mailModel = MstFactory::getMailModel();

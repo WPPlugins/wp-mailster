@@ -114,29 +114,32 @@ class MailsterModel
 	public function saveData($options, $action = 'add') {
 		global $wpdb;
         $result = false;
-
+        // Server/list options can contain passwords and OAuth secrets. Do not let
+        // wpdb print the failing SQL or include it in our diagnostic log.
+        $previousSuppress = $wpdb->suppress_errors(true);
+        try {
 		if ( $action == 'add' ) { //adding a new item
 			$columns = $wpdb->insert( $this->getTable(), $options ); 
-			$wpdb->show_errors(true);
 			if ( $columns ) {
 				$result = $wpdb->insert_id;
 				$this->setId($wpdb->insert_id);
 			} else {
 				$result = false;
-                MstFactory::getLogger()->error('MailsterModel->saveData, action: '.$action.', options: '.print_r($options, true));
-                MstFactory::getLogger()->error('MailsterModel->saveData wpdb last error: '.$wpdb->last_error.', last query: '.print_r($wpdb->last_query, true));
+                MstFactory::getLogger()->error('MailsterModel->saveData: insert failed for table '.$this->getTable().'; query and field values omitted for credential safety');
 			}
 		} else if ( $action == 'edit' ) { //editing an existing item
 			$result = $wpdb->update( $this->getTable(), $options, array( 'id' => $this->_id ) ); 
 			if( false === $result ) {
                 // do nothing, this is surely an error
-                MstFactory::getLogger()->error('MailsterModel->saveData, action: '.$action.', options: '.print_r($options, true));
-                MstFactory::getLogger()->error('MailsterModel->saveData wpdb last error: '.$wpdb->last_error.', last query: '.print_r($wpdb->last_query, true));
+                MstFactory::getLogger()->error('MailsterModel->saveData: update failed for table '.$this->getTable().'; query and field values omitted for credential safety');
 			} else { //even if result = 0
 				$result = true;
 			}
 		//	$this->_loadData();
 		}			
+        } finally {
+            $wpdb->suppress_errors($previousSuppress);
+        }
 		return $result;			
 	}
 

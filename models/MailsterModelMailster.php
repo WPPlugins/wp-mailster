@@ -89,10 +89,11 @@ require_once plugin_dir_path( __FILE__ )."../mailster/app/PluginUtils.php";
 			$table_name = $wpdb->prefix . "mailster_lists";
 			$data->lists = array();
 			
-			$query = 'SELECT * '
-						. ' FROM ' . $table_name
+			$query = 'SELECT l.*, inbox.oauth_provider AS mail_in_oauth_provider '
+						. ' FROM ' . $table_name . ' l'
+						. ' LEFT JOIN ' . $wpdb->prefix . 'mailster_servers inbox ON (l.server_inb_id = inbox.id)'
 						. ' WHERE 1'
-						. ' ORDER BY name';
+						. ' ORDER BY l.name';
 						
 			$lists = $this->_getList($query);
 			$i=0;
@@ -210,4 +211,3 @@ require_once plugin_dir_path( __FILE__ )."../mailster/app/PluginUtils.php";
 
 		
 	}//Class end
-

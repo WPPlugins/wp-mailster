@@ -186,6 +186,7 @@ foreach( $listMembers as $listmember ) {
 // get all users with names and emails
 $allUsers  = $User->getAllUsers();
 $listData = $list->getData();
+$listName = (!empty($listData) && isset($listData[0]->name)) ? $listData[0]->name : __("Mailing List", 'wp-mailster');
 //$log->debug('allUsers: '.print_r($allUsers, true));
 $nonMembers = array();
 $existingMembers = array();
@@ -211,7 +212,7 @@ if($haveDoneActions){
 ?>
 <div class="mst_container">
 	<div class="wrap">
-		<h2><?php echo $listData[0]->name . " - " . __("Manage Members", 'wp-mailster'); ?></h2>
+		<h2><?php echo esc_html($listName . " - " . __("Manage Members", 'wp-mailster')); ?></h2>
 		<?php $this->wpmst_print_messages($messages); ?>
 		<div id="mst_list_members" class="mst_listing mst_list_members">
 			<div class="wptl_container">

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @copyright (C) 2016 - 2026 Holger Brandt IT Solutions
  * @license GNU/GPL, see license.txt
@@ -17,8 +18,8 @@
  * or see http://www.gnu.org/licenses/.
  */
 
-if ( ! defined( 'ABSPATH' ) ) {
-    exit; // Not the droids
+if (! defined('ABSPATH')) {
+	exit; // Not the droids
 }
 
 class MstFactory
@@ -26,8 +27,8 @@ class MstFactory
 	private $instances = array();
 	private $classMapping = array();
 	private $prefix = 'Mst';
-    private $scriptMapping = array();
-    private $objList = array();
+	private $scriptMapping = array();
+	private $objList = array();
 
 	/** Private constructor -> no direct class instantiation */
 	private function __construct() {}
@@ -35,57 +36,65 @@ class MstFactory
 	/**
 	 * Gets a single instance of our Factory
 	 */
-	protected static function &getInstance() {
+	protected static function &getInstance()
+	{
 		static $factory;
-		if(!is_object($factory)){
-				$factory = new self();										
-				if(empty($factory->classMapping))
-				{
-					$factory->classMapping = array(
-						'Application'			=> 'app/Application',
-						'Authorization'			=> 'app/Authorization',
-						'CacheUtils'			=> 'app/CacheUtils',
-						'Events'				=> 'app/Events',
-						'Notify'				=> 'app/Notify',
-						'NotifyUtils'			=> 'app/NotifyUtils',
-						'PluginUtils'			=> 'app/PluginUtils',
-						'Log'					=> 'app/Log',
-                        'VersionMgmt'		   	=> 'app/VersionMgmt',
-						'Configuration'			=> 'conf/Configuration',
-						'AttachmentsUtils'		=> 'mail/AttachmentsUtils',
-						'DigestSender'			=> 'mail/DigestSender',
-                        'Mailer'				=> 'mail/MstMailer',
-						'MailingList'			=> 'mail/MailingList',
-						'MailingListMailbox'	=> 'mail/MailingListMailbox',
-						'MailingListUtils'		=> 'mail/MailingListUtils',
-						'MailQueue'				=> 'mail/MailQueue',						
-						'MailRetriever'			=> 'mail/MailRetriever',
-						'MailSender'			=> 'mail/MailSender',
-						'MailUtils'				=> 'mail/MailUtils',
-                        'ModerationUtils'		=> 'mail/ModerationUtils',
-						'Recipients'			=> 'mail/Recipients',
-						'SendEvent'				=> 'mail/SendEvent',
-						'ThreadUtils'			=> 'mail/ThreadUtils',
-						'SubscriberPlugin'		=> 'subscr/SubscriberPlugin',
-						'SubscribeUtils'		=> 'subscr/SubscribeUtils',
-						'ConverterUtils'		=> 'utils/ConverterUtils',
-						'DateUtils'				=> 'utils/DateUtils',
-                        'DB'				    => 'utils/DB',
-						'DBUtils'				=> 'utils/DBUtils',
-						'Environment'			=> 'utils/Environment',
-						'FileUtils'				=> 'utils/FileUtils',
-						'HashUtils'				=> 'utils/HashUtils',
-						'Utils'					=> 'utils/Utils'
-					);
-				}									
-				if(count($factory->scriptMapping) < 1)
-				{
-					$factory->scriptMapping = array(
-						'lib_mathcaptcha'	=> 'lib/mathcaptcha/MathCaptcha',
-						'lib_html2text'		=> 'lib/html2text/Html2Text'
-					);
-				}
-				
+		if (!is_object($factory)) {
+			$factory = new self();
+			if (empty($factory->classMapping)) {
+				$factory->classMapping = array(
+					'Application'			=> 'app/Application',
+					'Authorization'			=> 'app/Authorization',
+					'CacheUtils'			=> 'app/CacheUtils',
+					'Events'				=> 'app/Events',
+					'Notify'				=> 'app/Notify',
+					'NotifyUtils'			=> 'app/NotifyUtils',
+					'PluginUtils'			=> 'app/PluginUtils',
+					'Log'					=> 'app/Log',
+					'VersionMgmt'		   	=> 'app/VersionMgmt',
+					'Configuration'			=> 'conf/Configuration',
+					'AttachmentsUtils'		=> 'mail/AttachmentsUtils',
+					'DigestSender'			=> 'mail/DigestSender',
+	                    'GoogleOAuthProvider'   => 'mail/GoogleOAuthProvider',
+	                    'MicrosoftOAuthProvider'=> 'mail/MicrosoftOAuthProvider',
+	                    'OAuthProvider'         => 'mail/OAuthProvider',
+					'Mailer'				=> 'mail/MstMailer',
+					'MailboxBackendResolver' => 'mail/MailboxBackendResolver',
+					'MailingList'			=> 'mail/MailingList',
+					'MailingListMailbox'	=> 'mail/MailingListMailbox',
+					'PhpImapMailboxAdapter' => 'mail/PhpImapMailboxAdapter',
+					'WebklexLoader'         => 'mail/WebklexLoader',
+					'WebklexMailboxAdapter' => 'mail/WebklexMailboxAdapter',
+					'MailingListUtils'		=> 'mail/MailingListUtils',
+					'MailQueue'				=> 'mail/MailQueue',
+					'MailRetriever'			=> 'mail/MailRetriever',
+					'MailSender'			=> 'mail/MailSender',
+					'MailUtils'				=> 'mail/MailUtils',
+					'ModerationUtils'		=> 'mail/ModerationUtils',
+					'Recipients'			=> 'mail/Recipients',
+					'SendEvent'				=> 'mail/SendEvent',
+					'ThreadUtils'			=> 'mail/ThreadUtils',
+					'SubscriberPlugin'		=> 'subscr/SubscriberPlugin',
+					'SubscribeUtils'		=> 'subscr/SubscribeUtils',
+					'ConverterUtils'		=> 'utils/ConverterUtils',
+                    'MimeHeaderDecoderResolver'=> 'utils/MimeHeaderDecoderResolver',
+                    'NativeMimeHeaderDecoder'  => 'utils/NativeMimeHeaderDecoder',
+                    'PhpImapMimeHeaderDecoder' => 'utils/PhpImapMimeHeaderDecoder',
+					'DateUtils'				=> 'utils/DateUtils',
+					'DB'				    => 'utils/DB',
+					'DBUtils'				=> 'utils/DBUtils',
+					'Environment'			=> 'utils/Environment',
+					'FileUtils'				=> 'utils/FileUtils',
+					'HashUtils'				=> 'utils/HashUtils',
+					'Utils'					=> 'utils/Utils'
+				);
+			}
+			if (count($factory->scriptMapping) < 1) {
+				$factory->scriptMapping = array(
+					'lib_mathcaptcha'	=> 'lib/mathcaptcha/MathCaptcha',
+					'lib_html2text'		=> 'lib/html2text/Html2Text'
+				);
+			}
 		}
 		return $factory;
 	}
@@ -95,35 +104,49 @@ class MstFactory
 	 * @param string $className
 	 * @return object
 	 */
-	protected static function &getClassInstance($className) {
+	protected static function &getClassInstance($className)
+	{
 		$self = self::getInstance();
-        $inclFolder = plugin_dir_path( __FILE__ );
-		if(!isset($self->objList[$className])){
-			foreach($self->classMapping as $classNameKey => $path)
-			{
-				if($classNameKey === $className){
-					require_once($inclFolder.$path . '.php');
+		$inclFolder = plugin_dir_path(__FILE__);
+		if (!isset($self->objList[$className])) {
+			foreach ($self->classMapping as $classNameKey => $path) {
+				if ($classNameKey === $className) {
+					require_once($inclFolder . $path . '.php');
 					break;
 				}
 			}
-			$className = $self->prefix.$className;
+			$className = $self->prefix . $className;
 			$self->objList[$className] = new $className;
 		}
 		return $self->objList[$className];
 	}
-	
+
+	public static function createClassInstance($className)
+	{
+		$self = self::getInstance();
+		$inclFolder = plugin_dir_path(__FILE__);
+		foreach ($self->classMapping as $classNameKey => $path) {
+			if ($classNameKey === $className) {
+				require_once($inclFolder . $path . '.php');
+				break;
+			}
+		}
+		$className = $self->prefix . $className;
+		return new $className;
+	}
+
 	/**
 	 * Gets/includes scripts
 	 * @param string $scriptId
 	 * @return bool
 	 */
-	protected static function getScript($scriptId) {
+	protected static function getScript($scriptId)
+	{
 		$self = self::getInstance();
-        $inclFolder = plugin_dir_path( __FILE__ );
-		foreach($self->scriptMapping as $scriptKey => $path)
-		{
-			if($scriptKey === $scriptId){
-				require_once($inclFolder.$path . '.php');
+		$inclFolder = plugin_dir_path(__FILE__);
+		foreach ($self->scriptMapping as $scriptKey => $path) {
+			if ($scriptKey === $scriptId) {
+				require_once($inclFolder . $path . '.php');
 				return true;
 			}
 		}
@@ -134,10 +157,10 @@ class MstFactory
 	 * Removes class instances
 	 * @param string $className
 	 */
-	protected static function &unsetClassInstance($className) {
+	protected static function &unsetClassInstance($className)
+	{
 		$self = self::getInstance();
-		if(isset($self->objList[$className]))
-		{
+		if (isset($self->objList[$className])) {
 			$self->objList[$className] = null;
 			unset($self->objList[$className]);
 		}
@@ -147,269 +170,387 @@ class MstFactory
 	/**
 	 * @return MstMailer
 	 */
-	public static function &getMailer(){
+	public static function &getMailer()
+	{
 		return self::getClassInstance('Mailer');
 	}
 	/**
 	 * @return MstApplication
 	 */
-	public static function &getApplication(){
+	public static function &getApplication()
+	{
 		return self::getClassInstance('Application');
 	}
 
 	/**
 	 * @return MstAuthorization
 	 */
-	public static function &getAuthorization(){
+	public static function &getAuthorization()
+	{
 		return self::getClassInstance('Authorization');
 	}
 
 	/**
 	 * @return MstConfiguration
 	 */
-	public static function &getConfig(){
+	public static function &getConfig()
+	{
 		return self::getClassInstance('Configuration');
 	}
 
 	/**
 	 * @return MstCacheUtils
 	 */
-	public static function &getCacheUtils(){
+	public static function &getCacheUtils()
+	{
 		return self::getClassInstance('CacheUtils');
 	}
 
 	/**
 	 * @return MstDigestSender
 	 */
-	public static function &getDigestSender(){
+	public static function &getDigestSender()
+	{
 		return self::getClassInstance('DigestSender');
 	}
 
 	/**
 	 * @return MstFileUtils
 	 */
-	public static function &getFileUtils(){
+	public static function &getFileUtils()
+	{
 		return self::getClassInstance('FileUtils');
 	}
-	
+
 	/**
 	 * @return MstLog
 	 */
-	public static function &getLogger(){
+	public static function &getLogger()
+	{
 		return self::getClassInstance('Log');
 	}
-	
+
 	/**
 	 * @return MstMailUtils
 	 */
-	public static function &getMailUtils(){
+	public static function &getMailUtils()
+	{
 		return self::getClassInstance('MailUtils');
 	}
 
 	/**
 	 * @return MstMailRetriever
 	 */
-	public static function &getMailRetriever(){
+	public static function &getMailRetriever()
+	{
 		return self::getClassInstance('MailRetriever');
 	}
 
 	/**
 	 * @return MstMailSender
 	 */
-	public static function &getMailSender(){
+	public static function &getMailSender()
+	{
 		return self::getClassInstance('MailSender');
 	}
 
-    /**
-     * @return MstModerationUtils
-     */
-    public static function &getModerationUtils(){
-        return self::getClassInstance('ModerationUtils');
-    }
-	
+	/**
+	 * @return MstModerationUtils
+	 */
+	public static function &getModerationUtils()
+	{
+		return self::getClassInstance('ModerationUtils');
+	}
+
 	/**
 	 * @return MstRecipients
 	 */
-	public static function &getRecipients(){
+	public static function &getRecipients()
+	{
 		return self::getClassInstance('Recipients');
 	}
 
 	/**
 	 * @return MstSendEvent
 	 */
-	public static function &getSendEvents(){
+	public static function &getSendEvents()
+	{
 		return self::getClassInstance('SendEvent');
 	}
 
 	/**
 	 * @return MstSubscriberPlugin
 	 */
-	public static function &getSubscriberPlugin(){
+	public static function &getSubscriberPlugin()
+	{
 		return self::getClassInstance('SubscriberPlugin');
 	}
-	
+
 	/**
 	 * @return MstSubscribeUtils
 	 */
-	public static function &getSubscribeUtils(){
+	public static function &getSubscribeUtils()
+	{
 		return self::getClassInstance('SubscribeUtils');
 	}
 
 	/**
 	 * @return MstThreadUtils
 	 */
-	public static function &getThreadUtils(){
+	public static function &getThreadUtils()
+	{
 		return self::getClassInstance('ThreadUtils');
 	}
 
-    /**
-     * @return MstVersionMgmt
-     */
-    public static function &getV(){
-        return self::getClassInstance('VersionMgmt');
-    }
+	/**
+	 * @return MstVersionMgmt
+	 */
+	public static function &getV()
+	{
+		return self::getClassInstance('VersionMgmt');
+	}
 
 	/**
 	 * @return MstUtils
 	 */
-	public static function &getUtils(){
+	public static function &getUtils()
+	{
 		return self::getClassInstance('Utils');
 	}
-	
+
 	/**
 	 * @return MstPluginUtils
 	 */
-	public static function &getPluginUtils(){
+	public static function &getPluginUtils()
+	{
 		return self::getClassInstance('PluginUtils');
 	}
-	
+
 	/**
 	 * @return MstAttachmentsUtils
 	 */
-	public static function &getAttachmentsUtils(){
+	public static function &getAttachmentsUtils()
+	{
 		return self::getClassInstance('AttachmentsUtils');
 	}
-	
+
 	/**
 	 * @return MstMailQueue
 	 */
-	public static function &getMailQueue(){
+	public static function &getMailQueue()
+	{
 		return self::getClassInstance('MailQueue');
 	}
-	
+
 	/**
 	 * @return MstMailingListMailbox
 	 */
-	public static function &getMailingListMailbox(){
-		return self::getClassInstance('MailingListMailbox');
+	public static function getMailingListMailbox()
+	{
+		return self::createClassInstance('MailingListMailbox');
 	}
+
+	/**
+	 * @return MstMailboxBackendResolver
+	 */
+	public static function &getMailboxBackendResolver()
+	{
+		return self::getClassInstance('MailboxBackendResolver');
+	}
+
+	/**
+	 * @return MstWebklexLoader
+	 */
+	public static function &getWebklexLoader()
+	{
+		return self::getClassInstance('WebklexLoader');
+	}
+
+    /**
+     * @return MstGoogleOAuthProvider
+     */
+	    public static function &getGoogleOAuthProvider()
+	    {
+	        return self::getClassInstance('GoogleOAuthProvider');
+	    }
+
+	    /**
+	     * @return MstMicrosoftOAuthProvider
+	     */
+	    public static function &getMicrosoftOAuthProvider()
+	    {
+	        return self::getClassInstance('MicrosoftOAuthProvider');
+	    }
+
+	    /**
+	     * @param string $providerKey
+	     * @return MstOAuthProvider|false
+	     */
+	    public static function getOAuthProvider($providerKey)
+	    {
+	        $providerKey = strtolower(trim((string)$providerKey));
+	        if($providerKey === MstConsts::OAUTH_PROVIDER_GOOGLE){
+	            return self::getGoogleOAuthProvider();
+	        }
+	        if($providerKey === MstConsts::OAUTH_PROVIDER_MICROSOFT){
+	            return self::getMicrosoftOAuthProvider();
+	        }
+	        return false;
+	    }
+
+	/**
+	 * @param string|null $backendKey
+	 * @return MstMailboxAdapter|false
+	 */
+	public static function createMailboxAdapter($backendKey = null)
+	{
+		$resolver = self::getMailboxBackendResolver();
+		return $resolver->createAdapter($backendKey);
+	}
+
+	public static function createMailboxAdapterForMailingList($mailingList, $backendKey = null)
+	{
+		$resolver = self::getMailboxBackendResolver();
+		return $resolver->createAdapterForMailingList($mailingList, $backendKey);
+	}
+
+    /**
+     * @return MstMimeHeaderDecoderResolver
+     */
+    public static function &getMimeHeaderDecoderResolver()
+    {
+        return self::getClassInstance('MimeHeaderDecoderResolver');
+    }
+
+    /**
+     * @param string|null $backendKey
+     * @return MstMimeHeaderDecoder
+     */
+    public static function createMimeHeaderDecoder($backendKey = null)
+    {
+        $resolver = self::getMimeHeaderDecoderResolver();
+        return $resolver->createDecoder($backendKey);
+    }
 
 	/**
 	 * @return MstConverterUtils
 	 */
-	public static function &getConverterUtils(){
+	public static function &getConverterUtils()
+	{
 		return self::getClassInstance('ConverterUtils');
 	}
-	
+
 	/**
 	 * @return MstDateUtils
 	 */
-	public static function &getDateUtils(){
+	public static function &getDateUtils()
+	{
 		return self::getClassInstance('DateUtils');
 	}
 
-    /**
-     * @return MstDB
-     */
-    public static function &getDB(){
-        return self::getClassInstance('DB');
-    }
+	/**
+	 * @return MstDB
+	 */
+	public static function &getDB()
+	{
+		return self::getClassInstance('DB');
+	}
 
-    /**
-     * @return MstDBUtils
-     */
-    public static function &getDBUtils(){
-        return self::getClassInstance('DBUtils');
-    }
+	/**
+	 * @return MstDBUtils
+	 */
+	public static function &getDBUtils()
+	{
+		return self::getClassInstance('DBUtils');
+	}
 
 	/**
 	 * @return MstEnvironment
 	 */
-	public static function &getEnvironment(){
+	public static function &getEnvironment()
+	{
 		return self::getClassInstance('Environment');
 	}
 
 	/**
 	 * @return MstEvents
 	 */
-	public static function &getEvents(){
+	public static function &getEvents()
+	{
 		return self::getClassInstance('Events');
 	}
 
 	/**
 	 * @return MstHashUtils
 	 */
-	public static function &getHashUtils(){
+	public static function &getHashUtils()
+	{
 		return self::getClassInstance('HashUtils');
 	}
-	
+
 	/**
 	 * @return MstMailingListUtils
 	 */
-	public static function &getMailingListUtils(){
+	public static function &getMailingListUtils()
+	{
 		return self::getClassInstance('MailingListUtils');
 	}
-	
+
 	/**
 	 * @return MstMailingList
 	 */
-	public static function &getMailingList(){
+	public static function &getMailingList()
+	{
 		return self::getClassInstance('MailingList');
 	}
-	
+
 	/**
 	 * @return MstNotify
 	 */
-	public static function &getNotify(){
+	public static function &getNotify()
+	{
 		return self::getClassInstance('Notify');
 	}
 
 	/**
 	 * @return MstNotifyUtils
 	 */
-	public static function &getNotifyUtils(){
+	public static function &getNotifyUtils()
+	{
 		return self::getClassInstance('NotifyUtils');
 	}
 
-	public static function loadLibrary($libName){
+	public static function loadLibrary($libName)
+	{
 		return self::getScript('lib_' . strtolower($libName));
 	}
 
-	public static function &getModel($modelName){
-		
+	public static function &getModel($modelName)
+	{
+
 		$model = null;
-		$modelClassName = 'MailsterModel'.ucfirst($modelName);
-		
-		$model = self::getModelInstance( $modelName, 'MailsterModel' );
-		
+		$modelClassName = 'MailsterModel' . ucfirst($modelName);
+
+		$model = self::getModelInstance($modelName, 'MailsterModel');
+
 		return $model;
 	}
 
-	static function &getModelInstance( $type, $prefix = '', $config = array() ) {
+	static function &getModelInstance($type, $prefix = '', $config = array())
+	{
 		$type           = preg_replace('/[^A-Z0-9_\.-]/i', '', $type);
-		$modelClass     = $prefix.ucfirst($type);
+		$modelClass     = $prefix . ucfirst($type);
 		$result         = false;
 
-		if (!class_exists( $modelClass )) {
-			$path = plugin_dir_path( __FILE__ )."../models/".$modelClass.".php";
+		if (!class_exists($modelClass)) {
+			$path = plugin_dir_path(__FILE__) . "../models/" . $modelClass . ".php";
 			if ($path) {
 				require_once $path;
-				if (!class_exists( $modelClass )) {
-					error_log('Model class ' . $modelClass . ' not found in file.' );
+				if (!class_exists($modelClass)) {
+					error_log('Model class ' . $modelClass . ' not found in file.');
 					return $result;
 				}
-			}
-			else return $result;
+			} else return $result;
 		}
 
 		$result = new $modelClass($config);
@@ -419,92 +560,106 @@ class MstFactory
 	/**
 	 * @return MailsterModelUser
 	 */
-	public static function &getUserModel() {
+	public static function &getUserModel()
+	{
 		return self::getModel("user");
 	}
 	/**
 	 * @return MailsterModelDigest
 	 */
-	public static function &getDigestModel() {
+	public static function &getDigestModel()
+	{
 		return self::getModel("digest");
 	}
 	/**
 	 * @return MailsterModelServer
 	 */
-	public static function &getServerModel() {
+	public static function &getServerModel()
+	{
 		return self::getModel('server');
 	}
 	/**
 	 * @return MailsterModelServer
 	 */
-	public static function &getServersModel() {
+	public static function &getServersModel()
+	{
 		return self::getModel('server');
 	}
 	/**
 	 * @return MailsterModelMail
 	 */
-	public static function &getMailModel() {
+	public static function &getMailModel()
+	{
 		return self::getModel('mail');
 	}
 	/**
 	 * @return MailsterModelMails
 	 */
-	public static function &getMailsModel() {
+	public static function &getMailsModel()
+	{
 		return self::getModel('mails');
 	}
 	/**
 	 * @return MailsterModelGroupusers
 	 */
-	public static function &getGroupUsersModel() {
+	public static function &getGroupUsersModel()
+	{
 		return self::getModel('groupusers');
 	}
 	/**
 	 * @return MailsterModelUserGroups
 	 */
-	public static function &getUserGroupsModel() {
+	public static function &getUserGroupsModel()
+	{
 		return self::getModel('usergroups');
 	}
 	/**
 	 * @return MailsterModelThread
 	 */
-	public static function &getThreadModel() {
+	public static function &getThreadModel()
+	{
 		return self::getModel('thread');
 	}
 	/**
 	 * @return MailsterModelThreads
 	 */
-	public static function &getThreadsModel() {
+	public static function &getThreadsModel()
+	{
 		return self::getModel('threads');
 	}
 	/**
 	 * @return MailsterModelGroup
 	 */
-	public static function &getGroupModel() {
+	public static function &getGroupModel()
+	{
 		return self::getModel('group');
 	}
 	/**
 	 * @return MailsterModelListGroups
 	 */
-	public static function &getListgroupsModel() {
+	public static function &getListgroupsModel()
+	{
 		return self::getModel('listGroups');
 	}
 	/**
 	 * @return MailsterModelList
 	 */
-	public static function &getListModel() {
+	public static function &getListModel()
+	{
 		return self::getModel('list');
 	}
 	/**
 	 * @return MailsterModelLists
 	 */
-	public static function &getListsModel() {
+	public static function &getListsModel()
+	{
 		return self::getModel('lists');
 	}
 	/**
 	 * @return MailsterModelQueue
 	 */
-	public static function &getQueueModel() {
+	public static function &getQueueModel()
+	{
 		return self::getModel('queue');
 	}
-
 }

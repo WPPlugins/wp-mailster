@@ -60,7 +60,7 @@ if(!MstFactory::getV()->getFtSetting(MstVersionMgmt::MST_FT_ID_MODERATE)){
                     $modDisabled);?><?php
 
                     include_once $this->WPMST_PLUGIN_DIR."/models/MailsterModelGroup.php";
-                    $Groups = new Mst_groups();
+                    $Groups = new MailsterModelGroup();
                     $groups = $Groups->getAllGroups();
                     if( $groups ) { ?>
                         <select name="mod_moderated_group" id="mod_moderated_group" >

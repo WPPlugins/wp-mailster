@@ -199,7 +199,7 @@ class Mst_servers extends Mst_WP_List_Table {
 		$delete_nonce = wp_create_nonce( 'mst_delete_server' );
 		$edit_nonce = wp_create_nonce( 'mst_edit_server' );
 
-		$name = $item['server_host'] . ':' . $item['server_port'] . ' (' . strtoupper($item['protocol']) . ')';
+		$name = MailsterModelServer::getDisplayName($item);
 		$title = (
             sprintf(
                 '<a href="?page=%s&amp;subpage=edit&sid=%s&_wpnonce=%s">',

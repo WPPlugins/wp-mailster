@@ -42,9 +42,10 @@ class MstMailingListUtils
                 .' inbox.server_port AS mail_in_port,'
                 .' inbox.secure_protocol AS mail_in_use_secure,'
                 .' inbox.secure_authentication AS mail_in_use_sec_auth,'
-                .' inbox.protocol AS mail_in_protocol,'
-                .' inbox.connection_parameter AS mail_in_params,'
-                .' outbox.server_host AS mail_out_host,'
+	                .' inbox.protocol AS mail_in_protocol,'
+	                .' inbox.connection_parameter AS mail_in_params,'
+	                .' inbox.oauth_provider AS mail_in_oauth_provider,'
+	                .' outbox.server_host AS mail_out_host,'
                 .' outbox.server_port AS mail_out_port,'
                 .' outbox.secure_protocol AS mail_out_use_secure,'
                 .' outbox.secure_authentication AS mail_out_use_sec_auth'
@@ -98,9 +99,10 @@ class MstMailingListUtils
                     .' inbox.server_port AS mail_in_port,'
                     .' inbox.secure_protocol AS mail_in_use_secure,'
                     .' inbox.secure_authentication AS mail_in_use_sec_auth,'
-                    .' inbox.protocol AS mail_in_protocol,'
-                    .' inbox.connection_parameter AS mail_in_params,'
-                    .' outbox.server_host AS mail_out_host,'
+	                    .' inbox.protocol AS mail_in_protocol,'
+	                    .' inbox.connection_parameter AS mail_in_params,'
+	                    .' inbox.oauth_provider AS mail_in_oauth_provider,'
+	                    .' outbox.server_host AS mail_out_host,'
                     .' outbox.server_port AS mail_out_port,'
                     .' outbox.secure_protocol AS mail_out_use_secure,'
                     .' outbox.secure_authentication AS mail_out_use_sec_auth'
@@ -135,6 +137,21 @@ class MstMailingListUtils
         return false;
     }
 
+    public static function requiresModernInboxAuth($mailingList){
+        if(!$mailingList){
+            return false;
+        }
+
+        $authMode = '';
+        if(is_object($mailingList)){
+            $authMode = isset($mailingList->mail_in_auth_mode) ? $mailingList->mail_in_auth_mode : '';
+        }elseif(is_array($mailingList)){
+            $authMode = array_key_exists('mail_in_auth_mode', $mailingList) ? $mailingList['mail_in_auth_mode'] : '';
+        }
+
+        return (strtolower(trim((string)$authMode)) === MstConsts::MAIL_AUTH_MODE_OAUTH2);
+    }
+
 	public static function getAllMailingLists($orderByName=true){
 		global $wpdb;
 		$mstList = MstFactory::getMailingList();
@@ -143,9 +160,10 @@ class MstMailingListUtils
                 .' inbox.server_port AS mail_in_port,'
                 .' inbox.secure_protocol AS mail_in_use_secure,'
                 .' inbox.secure_authentication AS mail_in_use_sec_auth,'
-                .' inbox.protocol AS mail_in_protocol,'
-                .' inbox.connection_parameter AS mail_in_params,'
-                .' outbox.server_host AS mail_out_host,'
+	                .' inbox.protocol AS mail_in_protocol,'
+	                .' inbox.connection_parameter AS mail_in_params,'
+	                .' inbox.oauth_provider AS mail_in_oauth_provider,'
+	                .' outbox.server_host AS mail_out_host,'
                 .' outbox.server_port AS mail_out_port,'
                 .' outbox.secure_protocol AS mail_out_use_secure,'
                 .' outbox.secure_authentication AS mail_out_use_sec_auth'

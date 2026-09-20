@@ -33,16 +33,51 @@ class MstMailUtils
 	
 	public static function extractCharset($parameters){
 		$charset = '';
+		if(!is_array($parameters)){
+			return $charset;
+		}
 		for($p = 0; $p < count($parameters); $p++){
 			$keyValArray = $parameters[$p];
-			$attr = $keyValArray['attribute'];
-			$val = $keyValArray['value'];
+			$attr = array_key_exists('attribute', $keyValArray) ? $keyValArray['attribute'] : '';
+			$val = array_key_exists('value', $keyValArray) ? $keyValArray['value'] : '';
 			if(strtoupper($attr) == "CHARSET"){
-				$charset = $val;
+				$charset = self::normalizeHeaderParameterValue($val);
 				break;
 			}					
 		}		
 		return $charset;
+	}
+
+	private static function normalizeHeaderParameterValue($value){
+		if(is_array($value)){
+			$normalizedValues = array();
+			foreach($value as $item){
+				$normalizedItem = self::normalizeHeaderParameterValue($item);
+				if($normalizedItem !== ''){
+					$normalizedValues[] = $normalizedItem;
+				}
+			}
+
+			if(count($normalizedValues) === 0){
+				return '';
+			}
+
+			return implode(', ', $normalizedValues);
+		}
+
+		if(is_bool($value)){
+			return ($value ? '1' : '0');
+		}
+
+		if(is_scalar($value)){
+			return trim((string)$value);
+		}
+
+		if(is_object($value) && method_exists($value, '__toString')){
+			return trim((string)$value);
+		}
+
+		return '';
 	}
 	
 	public static function getHeaderValue($rawHeader, $field){
@@ -242,6 +277,292 @@ class MstMailUtils
         }
         return $attachmentFileName;
     }
+
+	public static function extractCalendarEventSummary($calendarContent){
+		if(!is_string($calendarContent) || trim($calendarContent) === ''){
+			return false;
+		}
+
+		$calendarContent = self::unfoldCalendarLines($calendarContent);
+		if(strpos($calendarContent, 'BEGIN:VCALENDAR') === false){
+			return false;
+		}
+
+		$lines = preg_split("/\r\n|\n|\r/", $calendarContent);
+		if(!is_array($lines) || count($lines) === 0){
+			return false;
+		}
+
+		$calendarSummary = array(
+			'method' => '',
+			'summary' => '',
+			'location' => '',
+			'description' => '',
+			'organizer_name' => '',
+			'organizer_email' => '',
+			'start' => '',
+			'start_tzid' => '',
+			'end' => '',
+			'end_tzid' => '',
+			'status' => '',
+			'uid' => ''
+		);
+
+		$foundEvent = false;
+		$insideEvent = false;
+
+		for($i = 0; $i < count($lines); $i++){
+			$line = trim($lines[$i]);
+			if($line === ''){
+				continue;
+			}
+
+			if(strtoupper($line) === 'BEGIN:VEVENT'){
+				$insideEvent = true;
+				$foundEvent = true;
+				continue;
+			}
+
+			if(strtoupper($line) === 'END:VEVENT'){
+				break;
+			}
+
+			$parsedLine = self::parseCalendarPropertyLine($line);
+			if($parsedLine === false){
+				continue;
+			}
+
+			if(!$insideEvent){
+				if($parsedLine['name'] === 'METHOD' && $calendarSummary['method'] === ''){
+					$calendarSummary['method'] = self::decodeCalendarTextValue($parsedLine['value']);
+				}
+				continue;
+			}
+
+			switch($parsedLine['name']){
+				case 'SUMMARY':
+					$calendarSummary['summary'] = self::decodeCalendarTextValue($parsedLine['value']);
+					break;
+				case 'LOCATION':
+					$calendarSummary['location'] = self::decodeCalendarTextValue($parsedLine['value']);
+					break;
+				case 'DESCRIPTION':
+					$calendarSummary['description'] = self::decodeCalendarTextValue($parsedLine['value']);
+					break;
+				case 'DTSTART':
+					$calendarSummary['start'] = trim($parsedLine['value']);
+					$calendarSummary['start_tzid'] = array_key_exists('TZID', $parsedLine['parameters']) ? $parsedLine['parameters']['TZID'] : '';
+					break;
+				case 'DTEND':
+					$calendarSummary['end'] = trim($parsedLine['value']);
+					$calendarSummary['end_tzid'] = array_key_exists('TZID', $parsedLine['parameters']) ? $parsedLine['parameters']['TZID'] : '';
+					break;
+				case 'ORGANIZER':
+					$calendarSummary['organizer_name'] = array_key_exists('CN', $parsedLine['parameters']) ? self::decodeCalendarTextValue($parsedLine['parameters']['CN']) : '';
+					$calendarSummary['organizer_email'] = self::normalizeCalendarEmailValue($parsedLine['value']);
+					break;
+				case 'STATUS':
+					$calendarSummary['status'] = self::decodeCalendarTextValue($parsedLine['value']);
+					break;
+				case 'UID':
+					$calendarSummary['uid'] = trim($parsedLine['value']);
+					break;
+			}
+		}
+
+		if(!$foundEvent){
+			return false;
+		}
+
+		if($calendarSummary['summary'] === '' && $calendarSummary['start'] === '' && $calendarSummary['location'] === ''){
+			return false;
+		}
+
+		return $calendarSummary;
+	}
+
+	public static function formatCalendarDateForDisplay($calendarDateValue, $timezoneId = ''){
+		if(!is_string($calendarDateValue) || trim($calendarDateValue) === ''){
+			return '';
+		}
+
+		$dateInfo = self::parseCalendarDateValue($calendarDateValue, $timezoneId);
+		if($dateInfo === false){
+			return trim($calendarDateValue);
+		}
+
+		$formatStr = null;
+		if(class_exists('MstFactory') && method_exists('MstFactory', 'getConfig')){
+			$mstConf = MstFactory::getConfig();
+			if($mstConf){
+				$formatStr = ($dateInfo['all_day'] ? $mstConf->getDateFormatWithoutTime() : $mstConf->getDateFormat());
+			}
+		}
+
+		if(is_null($formatStr) || $formatStr === ''){
+			$formatStr = ($dateInfo['all_day'] ? '%Y-%m-%d' : '%Y-%m-%d %H:%M:%S');
+		}
+
+		if(class_exists('MstDateUtils') && method_exists('MstDateUtils', 'strftime2date')){
+			$formatStr = MstDateUtils::strftime2date($formatStr);
+		}
+
+		if(function_exists('date_i18n')){
+			return date_i18n($formatStr, $dateInfo['timestamp']);
+		}
+
+		return date($formatStr, $dateInfo['timestamp']);
+	}
+
+	public static function isCalendarAttachment($attachment){
+		$subtype = '';
+		$fileName = '';
+
+		if(is_object($attachment)){
+			$subtype = isset($attachment->subtype) ? $attachment->subtype : '';
+			$fileName = isset($attachment->filename) ? $attachment->filename : '';
+		}elseif(is_array($attachment)){
+			$subtype = array_key_exists('subtype', $attachment) ? $attachment['subtype'] : '';
+			$fileName = array_key_exists('filename', $attachment) ? $attachment['filename'] : '';
+		}
+
+		$subtype = strtoupper(trim((string)$subtype));
+		$fileName = strtolower(trim((string)$fileName));
+
+		if($subtype === 'CALENDAR' || $subtype === 'ICS'){
+			return true;
+		}
+
+		if(substr($fileName, -4) === '.ics'){
+			return true;
+		}
+
+		return false;
+	}
+
+	private static function unfoldCalendarLines($calendarContent){
+		$calendarContent = str_replace("\r\n ", '', $calendarContent);
+		$calendarContent = str_replace("\r\n\t", '', $calendarContent);
+		$calendarContent = str_replace("\n ", '', $calendarContent);
+		$calendarContent = str_replace("\n\t", '', $calendarContent);
+		return $calendarContent;
+	}
+
+	private static function parseCalendarPropertyLine($line){
+		$posOfSeparator = strpos($line, ':');
+		if($posOfSeparator === false){
+			return false;
+		}
+
+		$nameAndParameters = substr($line, 0, $posOfSeparator);
+		$value = substr($line, $posOfSeparator + 1);
+		$nameAndParametersParts = explode(';', $nameAndParameters);
+		$name = strtoupper(trim(array_shift($nameAndParametersParts)));
+		if($name === ''){
+			return false;
+		}
+
+		$parameters = array();
+		for($i = 0; $i < count($nameAndParametersParts); $i++){
+			$parameterPart = $nameAndParametersParts[$i];
+			$posOfEquals = strpos($parameterPart, '=');
+			if($posOfEquals === false){
+				continue;
+			}
+
+			$parameterName = strtoupper(trim(substr($parameterPart, 0, $posOfEquals)));
+			$parameterValue = trim(substr($parameterPart, $posOfEquals + 1));
+			$parameterValue = trim($parameterValue, "\"'");
+			$parameters[$parameterName] = $parameterValue;
+		}
+
+		return array(
+			'name' => $name,
+			'parameters' => $parameters,
+			'value' => $value
+		);
+	}
+
+	private static function decodeCalendarTextValue($value){
+		$value = (string)$value;
+		$value = str_replace('\\N', "\n", $value);
+		$value = str_replace('\\n', "\n", $value);
+		$value = str_replace('\\,', ',', $value);
+		$value = str_replace('\\;', ';', $value);
+		$value = str_replace('\\\\', '\\', $value);
+		return trim($value);
+	}
+
+	private static function normalizeCalendarEmailValue($value){
+		$value = trim((string)$value);
+		if(stripos($value, 'mailto:') === 0){
+			$value = substr($value, 7);
+		}
+		return trim($value);
+	}
+
+	private static function parseCalendarDateValue($calendarDateValue, $timezoneId = ''){
+		$calendarDateValue = trim((string)$calendarDateValue);
+		if($calendarDateValue === ''){
+			return false;
+		}
+
+		$targetTimezone = self::getCalendarTargetTimezone();
+		$sourceTimezone = self::getCalendarTimezone($timezoneId, $targetTimezone);
+		$format = false;
+		$allDay = false;
+
+		if(preg_match('/^\d{8}$/', $calendarDateValue)){
+			$format = 'Ymd';
+			$allDay = true;
+		}elseif(preg_match('/^\d{8}T\d{6}Z$/', $calendarDateValue)){
+			$format = 'Ymd\THis\Z';
+			$sourceTimezone = new DateTimeZone('UTC');
+		}elseif(preg_match('/^\d{8}T\d{6}$/', $calendarDateValue)){
+			$format = 'Ymd\THis';
+		}elseif(preg_match('/^\d{8}T\d{4}Z$/', $calendarDateValue)){
+			$format = 'Ymd\THi\Z';
+			$sourceTimezone = new DateTimeZone('UTC');
+		}elseif(preg_match('/^\d{8}T\d{4}$/', $calendarDateValue)){
+			$format = 'Ymd\THi';
+		}
+
+		if($format === false){
+			return false;
+		}
+
+		$dateTime = DateTime::createFromFormat($format, $calendarDateValue, $sourceTimezone);
+		if($dateTime === false){
+			return false;
+		}
+
+		$dateTime->setTimezone($targetTimezone);
+		return array(
+			'timestamp' => (int)$dateTime->format('U'),
+			'all_day' => $allDay
+		);
+	}
+
+	private static function getCalendarTargetTimezone(){
+		if(class_exists('MstDateUtils') && method_exists('MstDateUtils', 'getWpTimezone')){
+			return MstDateUtils::getWpTimezone();
+		}
+
+		return new DateTimeZone(date_default_timezone_get());
+	}
+
+	private static function getCalendarTimezone($timezoneId, $fallbackTimezone){
+		$timezoneId = trim((string)$timezoneId);
+		if($timezoneId === ''){
+			return $fallbackTimezone;
+		}
+
+		try{
+			return new DateTimeZone($timezoneId);
+		}catch(Exception $e){
+			return $fallbackTimezone;
+		}
+	}
 
     public static function ucwordsWithDelimiters($string, $delimiters = false){
         if(!$delimiters){
@@ -575,60 +896,68 @@ class MstMailUtils
 		$altTextVars = $mstConfig->isUseAlternativeTextVars();
 		if($htmlRepresentation){
 			$body = $mail->html;
-			$log->debug('removeMailHeader() Will search for HTML header markers...');
-			$headerStart = MstConsts::CUSTOM_HTML_MAIL_HEADER_START;
-			$headerEnd = MstConsts::CUSTOM_HTML_MAIL_HEADER_STOP;		
-			$log->debug('removeMailHeader() Searching: ' . $headerStart);
-			$headerStartPos = stripos($body, $headerStart); // case insens. search
-			if($headerStartPos !== false){		
-				$log->debug('removeMailHeader() Header start HTML: ' . $headerStartPos . ', now searching: ' . $headerEnd);
-				$headerEndPos = stripos($body, $headerEnd); // case insens. search
-				$log->debug('removeMailHeader() Header end HTML: ' . $headerEndPos);
-				if($headerEndPos !== false){
-					$log->debug('removeMailHeader() Found HTML start and end pos, start: ' . $headerStartPos . ', end: ' . $headerEndPos);
-					$part1 = substr($body, 0, $headerStartPos);
-					$part2 = substr($body, ($headerEndPos+strlen($headerEnd)));
-					$body = $part1 . $part2;
-					$log->debug('removeMailHeader() After deleting HTML header: ' . $body);
-				}else{	
-					$log->debug('removeMailHeader() Could not find HTML header end marker');
-				}
-			}else{	
-				$log->debug('removeMailHeader() Could not find HTML header start marker');
-			}
+            if($body){
+                $log->debug('removeMailHeader() Will search for HTML header markers...');
+                $headerStart = MstConsts::CUSTOM_HTML_MAIL_HEADER_START;
+                $headerEnd = MstConsts::CUSTOM_HTML_MAIL_HEADER_STOP;
+                $log->debug('removeMailHeader() Searching: ' . $headerStart);
+                $headerStartPos = stripos($body, $headerStart); // case insens. search
+                if($headerStartPos !== false){
+                    $log->debug('removeMailHeader() Header start HTML: ' . $headerStartPos . ', now searching: ' . $headerEnd);
+                    $headerEndPos = stripos($body, $headerEnd); // case insens. search
+                    $log->debug('removeMailHeader() Header end HTML: ' . $headerEndPos);
+                    if($headerEndPos !== false){
+                        $log->debug('removeMailHeader() Found HTML start and end pos, start: ' . $headerStartPos . ', end: ' . $headerEndPos);
+                        $part1 = substr($body, 0, $headerStartPos);
+                        $part2 = substr($body, ($headerEndPos+strlen($headerEnd)));
+                        $body = $part1 . $part2;
+                        $log->debug('removeMailHeader() After deleting HTML header: ' . $body);
+                    }else{
+                        $log->debug('removeMailHeader() Could not find HTML header end marker');
+                    }
+                }else{
+                    $log->debug('removeMailHeader() Could not find HTML header start marker');
+                }
+            }else{
+                $log->debug('removeMailHeader() No HTML body for replacements');
+            }
 		}else{
 			$body = $mail->body;
-			$customHeader = $mList->custom_header_plain;
-			if((!is_null($customHeader)) && (strlen(trim($customHeader)) > 0) ){
-				$txt_email = MstConsts::TEXT_VARIABLES_EMAIL;
-				$txt_name = MstConsts::TEXT_VARIABLES_NAME;
-				$txt_date = MstConsts::TEXT_VARIABLES_DATE;
-				$txt_unsub_url = MstConsts::TEXT_VARIABLES_UNSUBSCRIBE_URL;
-				if($altTextVars){
-					$txt_email = MstConsts::TEXT_VARIABLES_EMAIL_ALT;
-					$txt_name = MstConsts::TEXT_VARIABLES_NAME_ALT;
-					$txt_date = MstConsts::TEXT_VARIABLES_DATE_ALT;
-					$txt_unsub_url = MstConsts::TEXT_VARIABLES_UNSUBSCRIBE_URL_ALT;
-				}
-				$txtVars = array($txt_email, $txt_name, $txt_date, $txt_unsub_url);
-				$repVals = array('', '', '', '');
-				$customHeader = str_replace($txtVars, $repVals, $customHeader); // eliminate wildcards that now cannot be found
-				$header = trim(MstMailUtils::replaceWildcards($customHeader, $mList, $mail));
-				if(strlen($header) > 0 ){
-					$log->debug('removeMailHeader() Header to search: ' . $header);
-					$headerPos = strpos($body, $header);
-					$log->debug('removeMailHeader() Search PLAIN Header Result: ' . $headerPos);
-					if($headerPos !== false){
-						$part1 = substr($body, 0, $headerPos);
-						$part2 = substr($body, $headerPos+strlen($header));
-						$body = $part1 . $part2;
-						$log->debug('removeMailHeader() After deleting PLAIN header: ' . $body);
-					}else{	
-						$log->debug('removeMailHeader() Could not find PLAIN header, nothing will be removed');
-					}
-				}
-			}
-		}	
+            if($body){
+                $customHeader = $mList->custom_header_plain;
+                if((!is_null($customHeader)) && (strlen(trim($customHeader)) > 0) ){
+                    $txt_email = MstConsts::TEXT_VARIABLES_EMAIL;
+                    $txt_name = MstConsts::TEXT_VARIABLES_NAME;
+                    $txt_date = MstConsts::TEXT_VARIABLES_DATE;
+                    $txt_unsub_url = MstConsts::TEXT_VARIABLES_UNSUBSCRIBE_URL;
+                    if($altTextVars){
+                        $txt_email = MstConsts::TEXT_VARIABLES_EMAIL_ALT;
+                        $txt_name = MstConsts::TEXT_VARIABLES_NAME_ALT;
+                        $txt_date = MstConsts::TEXT_VARIABLES_DATE_ALT;
+                        $txt_unsub_url = MstConsts::TEXT_VARIABLES_UNSUBSCRIBE_URL_ALT;
+                    }
+                    $txtVars = array($txt_email, $txt_name, $txt_date, $txt_unsub_url);
+                    $repVals = array('', '', '', '');
+                    $customHeader = str_replace($txtVars, $repVals, $customHeader); // eliminate wildcards that now cannot be found
+                    $header = trim(MstMailUtils::replaceWildcards($customHeader, $mList, $mail));
+                    if(strlen($header) > 0 ){
+                        $log->debug('removeMailHeader() Header to search: ' . $header);
+                        $headerPos = strpos($body, $header);
+                        $log->debug('removeMailHeader() Search PLAIN Header Result: ' . $headerPos);
+                        if($headerPos !== false){
+                            $part1 = substr($body, 0, $headerPos);
+                            $part2 = substr($body, $headerPos+strlen($header));
+                            $body = $part1 . $part2;
+                            $log->debug('removeMailHeader() After deleting PLAIN header: ' . $body);
+                        }else{
+                            $log->debug('removeMailHeader() Could not find PLAIN header, nothing will be removed');
+                        }
+                    }
+                }
+            }else{
+                $log->debug('removeMailHeader() No plain text body for replacements');
+            }
+		}
 		if($htmlRepresentation){
 			$mail->html = $body;
 		}else{

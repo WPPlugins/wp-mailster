@@ -24,17 +24,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 <table class="form-table">
 	<tbody>
 		<?php 
-		$this->mst_display_truefalse_field( __("Use WordPress mailer", 'wp-mailster'), 'use_cms_mailer', $options->use_cms_mailer, false,  __("You can either use the settings of WordPress's global configuration or use a connection to a SMTP server", 'wp-mailster') );
+		$this->mst_display_truefalse_field( __("Use WordPress mailer", 'wp-mailster'), 'use_cms_mailer', (isset($options->use_cms_mailer) ? $options->use_cms_mailer : false), false,  __("You can either use the settings of WordPress's global configuration or use a connection to a SMTP server", 'wp-mailster') );
 		
 		$this->mst_display_select_field( __("Server", 'wp-mailster'), 'server_out_id',
 			$ServerOut->getSMTPServers(),
-			$options->server_out_id, 
+			(isset($options->server_out_id) ? $options->server_out_id : null), 
 			null,
 			false,
 			 __("SMTP server", 'wp-mailster')
 		);
-		$this->mst_display_input_field( __("User/Login", 'wp-mailster'), 'mail_out_user', $options->mail_out_user, null, false, false, __("User that is used to login to the mailbox. Often the email address or the email address without the domain part.", 'wp-mailster') );
-		$this->mst_display_password_field( __("Password", 'wp-mailster'), 'mail_out_pw', $options->mail_out_pw, null, false, false, __("Email Password. Allowed special characters: @!$%&/~*#.:,_", 'wp-mailster'), '<span id="mail_out_pw_msg" class="invalidCharMsg"></span>');
+		$this->mst_display_input_field( __("User/Login", 'wp-mailster'), 'mail_out_user', (isset($options->mail_out_user) ? $options->mail_out_user : null), null, false, false, __("User that is used to login to the mailbox. Often the email address or the email address without the domain part.", 'wp-mailster') );
+		$this->mst_display_password_field( __("Password", 'wp-mailster'), 'mail_out_pw', (isset($options->mail_out_pw) ? $options->mail_out_pw : null), null, false, false, __("Email Password. Allowed special characters: @!$%&/~*#.:,_", 'wp-mailster'), '<span id="mail_out_pw_msg" class="invalidCharMsg"></span>');
 		
 		?>
 		<tr>

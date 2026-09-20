@@ -26,7 +26,7 @@ add_action( 'wp_ajax_conncheck', 'conncheck_callback' );
 function conncheck_callback() {
     $log = MstFactory::getLogger();
     if(!isset( $_POST['_wpnonce'] ) || !wp_verify_nonce($_POST['_wpnonce'], 'wpmst_list_tools_action')){
-        $log->error('conncheck_callback Invalid nonce '.print_r($_POST, true));
+        $log->error('conncheck_callback Invalid nonce');
         wp_send_json_error( 'Invalid nonce' );
         wp_die();
     }
@@ -45,76 +45,104 @@ function conncheck_callback() {
 	$resultObj = new stdClass();
 	$res = __("Connection Check called", 'wp-mailster');
 	$mailSettingsLink = 'https://wpmailster.com/doc/mail-provider-settings';
-	$ajaxParams =sanitize_text_field($_POST['mtrAjaxData']);
-	$ajaxParams = $mstUtils->jsonDecode(stripslashes($ajaxParams));
+	$ajaxParamsRaw = isset($_POST['mtrAjaxData']) ? wp_unslash($_POST['mtrAjaxData']) : '';
+	$ajaxParams = $mstUtils->jsonDecode($ajaxParamsRaw);
+    if(!is_object($ajaxParams)){
+        $log->error('conncheck_callback Invalid JSON payload');
+        wp_send_json_error( 'Invalid connection check payload' );
+        wp_die();
+    }
 	
-	if($task == 'inboxConnCheck'){
-		$res = __("Inbox Check called", 'wp-mailster');
+		if($task == 'inboxConnCheck'){
+			$res = __("Inbox Check called", 'wp-mailster');
 
-        $in_server 	 = $ajaxParams->{'in_server'};
-		$in_host 	 = trim($ajaxParams->{'in_host'});
-		$in_port 	 = trim($ajaxParams->{'in_port'});
-		$in_user 	 = $ajaxParams->{'in_user'};
-		$in_pw 		 = $ajaxParams->{'in_pw'};
-		$in_secure	 = $ajaxParams->{'in_secure'};
-		$in_sec_auth = $ajaxParams->{'in_sec_auth'};
-		$in_protocol = $ajaxParams->{'in_protocol'};
-		$in_params 	 = $ajaxParams->{'in_params'};
+        $listId      = (property_exists($ajaxParams, 'list_id') ? intval($ajaxParams->{'list_id'}) : 0);
+        $in_server 	 = (property_exists($ajaxParams, 'in_server') ? intval($ajaxParams->{'in_server'}) : 0);
+        $in_auth_mode = (property_exists($ajaxParams, 'in_auth_mode') ? sanitize_text_field($ajaxParams->{'in_auth_mode'}) : MstConsts::MAIL_AUTH_MODE_PASSWORD);
+		$in_host 	 = (property_exists($ajaxParams, 'in_host') ? sanitize_text_field(trim((string)$ajaxParams->{'in_host'})) : '');
+		$in_port 	 = (property_exists($ajaxParams, 'in_port') ? sanitize_text_field(trim((string)$ajaxParams->{'in_port'})) : '');
+		$in_user 	 = (property_exists($ajaxParams, 'in_user') ? sanitize_text_field($ajaxParams->{'in_user'}) : '');
+		$in_pw 		 = (property_exists($ajaxParams, 'in_pw') ? (string)$ajaxParams->{'in_pw'} : '');
+		$in_secure	 = (property_exists($ajaxParams, 'in_secure') ? sanitize_text_field($ajaxParams->{'in_secure'}) : '');
+		$in_sec_auth = (property_exists($ajaxParams, 'in_sec_auth') ? sanitize_text_field($ajaxParams->{'in_sec_auth'}) : '0');
+		$in_protocol = (property_exists($ajaxParams, 'in_protocol') ? sanitize_text_field($ajaxParams->{'in_protocol'}) : '');
+		$in_params 	 = (property_exists($ajaxParams, 'in_params') ? sanitize_text_field($ajaxParams->{'in_params'}) : '');
 		
-		if (extension_loaded('imap')){
+            $resolver = MstFactory::getMailboxBackendResolver();
+            $mailingList = null;
 
-            $useSecAuth = $in_sec_auth !== '0' ? '/secure' : '';
-            if(is_null($in_secure) || $in_secure === ''){
-                $useSec = '/notls'; // against opportunistic STARTTLS
+            if($in_auth_mode === MstConsts::MAIL_AUTH_MODE_OAUTH2){
+                if($listId < 1){
+                    $res = __("OAuth 2.0 connection checks require a saved mailing list so WP Mailster can use the stored refresh token.", 'wp-mailster');
+                    $log->error('inboxConnCheck '.$res);
+                    $resultObj->checkresult = $res;
+                    $json = json_encode($resultObj);
+                    echo $json;
+                    wp_die();
+                }
+
+                $listUtils = MstFactory::getMailingListUtils();
+                $mailingList = $listUtils->getMailingList($listId);
+                if(!$mailingList){
+                    $res = __("Could not load the saved mailing list for the OAuth 2.0 connection check.", 'wp-mailster');
+                    $log->error('inboxConnCheck '.$res);
+                    $resultObj->checkresult = $res;
+                    $json = json_encode($resultObj);
+                    echo $json;
+                    wp_die();
+                }
             }else{
-                $useSec = '/' . $in_secure;
+                $mailingList = new stdClass();
+                $mailingList->name = __("Connection check", 'wp-mailster');
+                $mailingList->mail_in_auth_mode = MstConsts::MAIL_AUTH_MODE_PASSWORD;
+                $mailingList->mail_in_user = $in_user;
+                $mailingList->mail_in_pw = $in_pw;
+                $mailingList->mail_in_host = $in_host;
+                $mailingList->mail_in_port = $in_port;
+                $mailingList->mail_in_use_secure = $in_secure;
+                $mailingList->mail_in_use_sec_auth = $in_sec_auth;
+                $mailingList->mail_in_protocol = $in_protocol;
+                $mailingList->mail_in_params = $in_params;
             }
-            $protocol = $in_protocol !== '' ? '/' . $in_protocol : '';
 
-			$openTimeoutOld = imap_timeout(IMAP_OPENTIMEOUT);
-			$chgTimeoutSuccess = imap_timeout(IMAP_OPENTIMEOUT, $mstConfig->getMailboxOpenTimeout());
-			$host = '{' . $in_host . ':' . $in_port . $useSecAuth . $protocol . $useSec . $in_params . '}'. 'INBOX';
-			$mBox = @imap_open ($host, $in_user, $in_pw);
-			$imapErrors = imap_errors();				
-			if($mBox){
-				$res = __("Inbox settings OK", 'wp-mailster');
-				imap_close($mBox); // close mailbox
-			}else{						
-				if($imapErrors){
-					$errorMsg = "\n"."\n".__("Errors", 'wp-mailster').":\n";
-					foreach($imapErrors as $error){
-						$errorMsg =  $errorMsg."\n" . $error;
-					}
-				}else{
-					$errorMsg = "\n"."\n".__("No error messages available", 'wp-mailster');
-				}
-				$errorMsg =  $errorMsg."\n";
-				$res = __("Connection NOT ok. Check your settings!", 'wp-mailster'). $errorMsg;
+            $adapter = MstFactory::createMailboxAdapterForMailingList($mailingList);
+            if($adapter){
+                if($adapter->open($mailingList)){
+                    $res = __("Inbox settings OK", 'wp-mailster');
+                    $adapter->close();
+                }else{
+                    $adapterErrors = $adapter->getErrors();
+                    $errorMsg = "\n"."\n".__("Errors", 'wp-mailster').":\n";
+                    $errorMsg .= ($adapterErrors ? $adapterErrors : __("No error messages available", 'wp-mailster'));
+                    $errorMsg =  $errorMsg."\n";
+                    $res = __("Connection NOT ok. Check your settings!", 'wp-mailster'). $errorMsg;
+                    $log->error('inboxConnCheck '.$res);
+                }
+            }else{
+                $configuredBackend = $resolver->getConfiguredBackendLabel();
+                $resolvedBackend = $resolver->getResolvedBackendLabel();
+                $res = __("Connection not possible, no mailbox access library is available for the current configuration.", 'wp-mailster')."\n";
+                $res .= __("Configured backend", 'wp-mailster') . ': ' . $configuredBackend . "\n";
+                $res .= __("Resolved backend", 'wp-mailster') . ': ' . $resolvedBackend;
                 $log->error('inboxConnCheck '.$res);
-			}
-			$chgTimeoutSuccess = imap_timeout(IMAP_OPENTIMEOUT, $openTimeoutOld);						
-		}else{
-			$res = __("Connection not possible, no IMAP extension available in PHP installation.", 'wp-mailster')."\n";
-			$res .= __("Install PHP with IMAP library support.", 'wp-mailster'); // "Install PHP with IMAP support.";
-            $log->error('inboxConnCheck '.$res);
-		}
-	
-	}else if($task == 'outboxConnCheck'){
+            }
+		
+		}else if($task == 'outboxConnCheck'){
         $res = __("Sender check called", 'wp-mailster');
         $sendOk = false;
         $exceptionErrorMsg = '';
 
-       	$out_server 	 = $ajaxParams->{'out_server'};
-		$list_name 		 = $ajaxParams->{'list_name'};
-		$admin_email 	 = $ajaxParams->{'admin_email'};
-		$use_cms_mailer  = $ajaxParams->{'use_cms_mailer'};
-		$out_email 	 	 = $ajaxParams->{'out_email'};
-		$out_user 	 	 = $ajaxParams->{'out_user'};
-		$out_pw 	 	 = $ajaxParams->{'out_pw'};
-		$out_host 		 = $ajaxParams->{'out_host'};
-		$out_secure 	 = $ajaxParams->{'out_secure'};
-		$out_sec_auth  	 = $ajaxParams->{'out_sec_auth'};
-		$out_port	  	 = $ajaxParams->{'out_port'};
+       	$out_server 	 = (property_exists($ajaxParams, 'out_server') ? intval($ajaxParams->{'out_server'}) : 0);
+		$list_name 		 = (property_exists($ajaxParams, 'list_name') ? sanitize_text_field($ajaxParams->{'list_name'}) : '');
+		$admin_email 	 = (property_exists($ajaxParams, 'admin_email') ? sanitize_email($ajaxParams->{'admin_email'}) : '');
+		$use_cms_mailer  = (property_exists($ajaxParams, 'use_cms_mailer') ? sanitize_text_field($ajaxParams->{'use_cms_mailer'}) : '0');
+		$out_email 	 	 = (property_exists($ajaxParams, 'out_email') ? sanitize_email($ajaxParams->{'out_email'}) : '');
+		$out_user 	 	 = (property_exists($ajaxParams, 'out_user') ? sanitize_text_field($ajaxParams->{'out_user'}) : '');
+		$out_pw 	 	 = (property_exists($ajaxParams, 'out_pw') ? (string)$ajaxParams->{'out_pw'} : '');
+		$out_host 		 = (property_exists($ajaxParams, 'out_host') ? sanitize_text_field($ajaxParams->{'out_host'}) : '');
+		$out_secure 	 = (property_exists($ajaxParams, 'out_secure') ? sanitize_text_field($ajaxParams->{'out_secure'}) : '');
+		$out_sec_auth  	 = (property_exists($ajaxParams, 'out_sec_auth') ? sanitize_text_field($ajaxParams->{'out_sec_auth'}) : '0');
+		$out_port	  	 = (property_exists($ajaxParams, 'out_port') ? sanitize_text_field($ajaxParams->{'out_port'}) : '');
 		$out_name 		 = get_bloginfo("name");
 		 
 		$body = __("This is a test message sent from the mailing list", 'wp-mailster') . ' \'' . $list_name  . '\' ';

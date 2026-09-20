@@ -1,0 +1,11 @@
+{
+    "name": "wpmailster/webklex-php-imap-bundle",
+    "require": {
+        "webklex/php-imap": "4.1.2"
+    },
+    "config": {
+        "platform": {
+            "php": "7.4.0"
+        }
+    }
+}

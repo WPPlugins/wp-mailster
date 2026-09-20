@@ -41,7 +41,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                 <?php
                 if(MstFactory::getV()->getFtSetting(MstVersionMgmt::MST_FT_ID_NOTIFY)){
                     ?>
-                    <table id="notifiesTbl" class="notifiesTbl" style="">
+                    <table id="notifiesTbl" class="notifiesTbl">
                         <tr>
                             <th>#</th>
                             <th><?php echo __('When?', 'wp-mailster'); ?></th>

@@ -124,19 +124,19 @@ if($data){
 		</tr>
 		<tr>
 			<td style="text-align:right;"><label><?php _e( 'Subject', 'wp-mailster' ); ?>:</label></td>
-			<td style=""><strong><?php echo $data->subject; ?></strong></td>
+			<td><strong><?php echo $data->subject; ?></strong></td>
 			<td>&nbsp;</td>
 		</tr>
 		<tr>
 			<td style="text-align:right;"><label><?php _e( 'Date', 'wp-mailster' ); ?>:</label></td>
-			<td style=""><?php echo ($data->receive_timestamp ? ($dateUtils->formatDateAsConfigured($data->receive_timestamp) . ' (' . __( 'Forward completed', 'wp-mailster' ).': ' . ($data->fwd_completed == '1' ? __( 'Yes', 'wp-mailster' ) . ' - ' . $dateUtils->formatDateAsConfigured($data->fwd_completed_timestamp) : __( 'No', 'wp-mailster' )) . ')') : ''); ?></td>
+			<td><?php echo ($data->receive_timestamp ? ($dateUtils->formatDateAsConfigured($data->receive_timestamp) . ' (' . __( 'Forward completed', 'wp-mailster' ).': ' . ($data->fwd_completed == '1' ? __( 'Yes', 'wp-mailster' ) . ' - ' . $dateUtils->formatDateAsConfigured($data->fwd_completed_timestamp) : __( 'No', 'wp-mailster' )) . ')') : ''); ?></td>
 			<td>&nbsp;</td>
         </tr><?php
         if($data->moderation_status != MstConsts::MAIL_FLAG_MODERATED_NOT_MODERATED){
             ?>
             <tr>
                 <td style="text-align:right;"><label><?php _e( 'Moderation Status', 'wp-mailster' ); ?>:</label></td>
-                <td style=""><?php
+                <td><?php
                     if($data->moderation_status == MstConsts::MAIL_FLAG_MODERATED_APPROVED){
                         echo __( 'Approved', 'wp-mailster' );
                     }elseif($data->moderation_status == MstConsts::MAIL_FLAG_MODERATED_REJECTED){
@@ -153,7 +153,7 @@ if($data){
 			?>
 			<tr>
 				<td style="text-align:right;"><label><?php _e( 'Size', 'wp-mailster' ); ?>:</label></td>
-				<td style=""><?php echo $fileUtils->getFileSizeStringForSizeInBytes($data->size_in_bytes); ?></td>
+				<td><?php echo $fileUtils->getFileSizeStringForSizeInBytes($data->size_in_bytes); ?></td>
 				<td>&nbsp;</td>
 			</tr>
 			<?php
@@ -214,7 +214,7 @@ if($data){
 			?>
 			<tr>
 				<td style="text-align:right;"><label><?php _e( 'Attachments', 'wp-mailster' ); ?>:</label></td>
-				<td style="">
+				<td>
 					<?php
 					$attachStr = '';
 					for($i=0; $i < count($attachs); $i++){
@@ -222,7 +222,52 @@ if($data){
 						if($attach->disposition == MstConsts::DISPOSITION_TYPE_ATTACH){
                             $dwlLinkNonce = wp_create_nonce( 'mst_dwl_attachment'.intval($attach->id) );
                             $dwlLink = admin_url('admin.php?mst_download=attachment&id='.(int)$attach->id.'&_wpnonce='.$dwlLinkNonce.'&b=1');
-							$attachStr = $attachStr . '<a href="' . $dwlLink . '" >' . rawurldecode($attach->filename) . '</a><br/>';
+							$calendarSummary = false;
+							if($mailUtils->isCalendarAttachment($attach)){
+								$calendarContent = $attachUtils->getAttachmentFileContents($attach);
+								if($calendarContent !== false){
+									$calendarSummary = $mailUtils->extractCalendarEventSummary($calendarContent);
+								}
+							}
+
+							if($calendarSummary !== false){
+								$downloadLabel = rawurldecode($attach->filename);
+								if(strtolower(trim($downloadLabel)) === strtolower(trim(MstConsts::ATTACHMENT_NO_FILENAME_FOUND))){
+									$downloadLabel = 'meeting.ics';
+								}
+
+								$startDisplay = $mailUtils->formatCalendarDateForDisplay($calendarSummary['start'], $calendarSummary['start_tzid']);
+								$endDisplay = $mailUtils->formatCalendarDateForDisplay($calendarSummary['end'], $calendarSummary['end_tzid']);
+								$attachStr .= '<div style="margin-bottom:10px;padding:10px;border:1px solid #ccd0d4;background:#fff;">';
+								$attachStr .= '<strong>' . esc_html__( 'Calendar Event', 'wp-mailster' ) . '</strong><br/>';
+								if(strlen($calendarSummary['summary']) > 0){
+									$attachStr .= esc_html__( 'Title', 'wp-mailster' ) . ': <strong>' . esc_html($calendarSummary['summary']) . '</strong><br/>';
+								}
+								if(strlen($startDisplay) > 0 || strlen($endDisplay) > 0){
+									$whenDisplay = $startDisplay;
+									if(strlen($endDisplay) > 0){
+										$whenDisplay .= (strlen($whenDisplay) > 0 ? ' - ' : '') . $endDisplay;
+									}
+									$attachStr .= esc_html__( 'When', 'wp-mailster' ) . ': ' . esc_html($whenDisplay) . '<br/>';
+								}
+								if(strlen($calendarSummary['location']) > 0){
+									$attachStr .= esc_html__( 'Location', 'wp-mailster' ) . ': ' . esc_html($calendarSummary['location']) . '<br/>';
+								}
+								if(strlen($calendarSummary['organizer_name']) > 0 || strlen($calendarSummary['organizer_email']) > 0){
+									$organizerDisplay = $calendarSummary['organizer_name'];
+									if(strlen($calendarSummary['organizer_email']) > 0){
+										$organizerDisplay .= (strlen($organizerDisplay) > 0 ? ' <' . $calendarSummary['organizer_email'] . '>' : $calendarSummary['organizer_email']);
+									}
+									$attachStr .= esc_html__( 'Organizer', 'wp-mailster' ) . ': ' . esc_html($organizerDisplay) . '<br/>';
+								}
+								if(strlen($calendarSummary['method']) > 0){
+									$attachStr .= esc_html__( 'Method', 'wp-mailster' ) . ': ' . esc_html($calendarSummary['method']) . '<br/>';
+								}
+								$attachStr .= '<a href="' . esc_url($dwlLink) . '" >' . esc_html(sprintf( __('Download %s', 'wp-mailster'), $downloadLabel)) . '</a>';
+								$attachStr .= '</div>';
+							}else{
+								$attachStr = $attachStr . '<a href="' . esc_url($dwlLink) . '" >' . esc_html(rawurldecode($attach->filename)) . '</a><br/>';
+							}
 						}
 					}
 					echo $attachStr;

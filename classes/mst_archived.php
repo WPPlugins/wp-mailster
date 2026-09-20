@@ -65,7 +65,7 @@ class Mst_archived extends Mst_WP_List_Table {
         $where = array();
         $where[] = 'l.id = l.id'; // need to add at least one always-true-conditions to be sure nothing breaks if non of the following goe into where()
 
-        if( isset($_REQUEST['selectedlid']) ) {
+        if( isset($_REQUEST['selectedlid']) && intval($_REQUEST['selectedlid']) > 0 ) {
             $where[] = "l.id = ". intval($_REQUEST['selectedlid']);
         }
 
@@ -541,45 +541,43 @@ class Mst_archived extends Mst_WP_List_Table {
         return false;
     }
 
-	/**
-	 * Add the dropdown menu for "state"
-	 */
-	function extra_tablenav( $which ) {
-		$move_on_url = '&state=';
-		if ( $which == "top" ){
-			?>
-			<div class="alignleft actions bulkactions">
-				<?php
-				$states = array(
-					"processed" => __("Processed Emails", 'wp-mailster'),
-					"blocked" => __("Blocked/Filtered Emails", 'wp-mailster'),
-					"bounced" => __("Bounced Emails", 'wp-mailster'),
-                    "mod_in_moderation" => __("Moderation: Emails in moderation", 'wp-mailster'),
-                    "mod_rejected" => __("Moderation: Rejected emails", 'wp-mailster')
-				);
-				?>
-				<select name="state" class="ewc-filter-cat">
-					<?php
-					foreach( $states as $stateid => $state ){
-						$selected = '';
-						if(isset($_GET['state'])) {
-							if ( $_GET['state'] == $stateid ) {
-								$selected = ' selected = "selected"';
-							}
-						}
-						?>
-						<option value="<?php echo $move_on_url . $stateid; ?>" <?php echo $selected; ?>><?php echo $state; ?></option>
-						<?php
-					}
-					?>
-				</select>
-			</div>
+    /**
+     * Show archive filters above the table.
+     */
+    function extra_tablenav( $which ) {
+        if ( $which !== 'top' ) {
+            return;
+        }
 
-			<?php
-		}
-		if ( $which == "bottom" ){
-			//The code that goes after the table is there
-		}
-	}
+        global $wpdb;
+        $lists = $wpdb->get_results('SELECT id, name FROM ' . $wpdb->prefix . 'mailster_lists ORDER BY name ASC, id ASC');
+        $selectedListId = isset($_REQUEST['selectedlid']) ? max(0, intval($_REQUEST['selectedlid'])) : 0;
+        $selectedState = isset($_REQUEST['state']) ? sanitize_text_field($_REQUEST['state']) : 'processed';
+        $states = array(
+            'processed' => __('Processed Emails', 'wp-mailster'),
+            'blocked' => __('Blocked/Filtered Emails', 'wp-mailster'),
+            'bounced' => __('Bounced Emails', 'wp-mailster'),
+            'mod_in_moderation' => __('Moderation: Emails in moderation', 'wp-mailster'),
+            'mod_rejected' => __('Moderation: Rejected emails', 'wp-mailster')
+        );
+        ?>
+        <div class="alignleft actions">
+            <label class="screen-reader-text" for="mst-archive-list-filter"><?php esc_html_e('Filter by mailing list', 'wp-mailster'); ?></label>
+            <select name="selectedlid" id="mst-archive-list-filter" class="mst-archive-filter">
+                <option value="0" <?php selected($selectedListId, 0); ?>><?php esc_html_e('All mailing lists', 'wp-mailster'); ?></option>
+                <?php foreach ( $lists as $list ) { ?>
+                    <option value="<?php echo esc_attr($list->id); ?>" <?php selected($selectedListId, intval($list->id)); ?>><?php echo esc_html($list->name); ?></option>
+                <?php } ?>
+            </select>
+            <label class="screen-reader-text" for="mst-archive-state-filter"><?php esc_html_e('Filter by email status', 'wp-mailster'); ?></label>
+            <select name="state" id="mst-archive-state-filter" class="mst-archive-filter">
+                <?php foreach ( $states as $stateId => $state ) { ?>
+                    <option value="<?php echo esc_attr($stateId); ?>" <?php selected($selectedState, $stateId); ?>><?php echo esc_html($state); ?></option>
+                <?php } ?>
+            </select>
+            <noscript><?php submit_button(__('Filter', 'wp-mailster'), '', 'filter_action', false); ?></noscript>
+        </div>
+        <?php
+    }
 
 }

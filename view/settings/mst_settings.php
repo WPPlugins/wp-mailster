@@ -290,7 +290,7 @@ jQuery(document).ready(function() {
         );
 
 
-        $this->mst_display_input_field( __("Minimal time between email retrievals", 'wp-mailster'), 'wpmst_cfg_minchecktime',
+	        $this->mst_display_input_field( __("Minimal time between email retrievals", 'wp-mailster'), 'wpmst_cfg_minchecktime',
             get_option('wpmst_cfg_minchecktime', 240),
             null,
             false,
@@ -304,18 +304,30 @@ jQuery(document).ready(function() {
         $this->mst_display_input_field( __("Minimal time between maintenance runs", 'wp-mailster'), 'wpmst_cfg_minmaintenance', get_option('wpmst_cfg_minmaintenance', 3600), null, false, true, __("Execute system maintenance every x seconds (recommended: at least 3600 seconds = 1 hour, not more than 86400 seconds = 24 hours)", 'wp-mailster'));
         $this->mst_display_input_field( __("Max. execution time", 'wp-mailster'), 'wpmst_cfg_maxexectime', get_option('wpmst_cfg_maxexectime', 12), null, false, true, __("Max. time (seconds) to take for retrieving/sending of emails. Recommended: not more than half of the PHP Max Execution Time setting", 'wp-mailster'));
         $this->mst_display_input_field( __("Minimal operation duration", 'wp-mailster'), 'wpmst_cfg_minduration', get_option('wpmst_cfg_minduration', 2), null, false, true, __("Time (seconds) that is needed to complete an action like connect to a mailbox, adjust it to server performance -> increase it when you experience time outs, has to be significantly lower than Max. Execution Time", 'wp-mailster'));
-        $this->mst_display_input_field( __("Open mailbox timeout", 'wp-mailster'), 'wpmst_cfg_imap_opentimeout',
-            $mstConfig->getMailboxOpenTimeout(),
-            null,
-            false,
+	        $this->mst_display_input_field( __("Open mailbox timeout", 'wp-mailster'), 'wpmst_cfg_imap_opentimeout',
+	            $mstConfig->getMailboxOpenTimeout(),
+	            null,
+	            false,
             true,
             __("Time in seconds for a mailbox connection to be established. Otherwise a timeout occurs.", 'wp-mailster'),
             false,
-            false,
-            'spacer-bottom'
-        );
+	            false,
+	            'spacer-bottom'
+	        );
+	        $mailboxBackendResolver = MstFactory::getMailboxBackendResolver();
+            $this->mst_display_select_field( __("Mailbox access library", 'wp-mailster'), 'wpmst_cfg_mailbox_backend',
+                $mailboxBackendResolver->getSelectableBackends(),
+                $mstConfig->getMailboxBackend(),
+                false,
+                false,
+                __("Choose which mailbox access implementation WP Mailster should use. Automatic currently prefers the legacy PHP IMAP implementation.", 'wp-mailster'),
+                array(),
+                false,
+                false,
+                'spacer-bottom'
+            );
 
-        $this->mst_display_truefalse_field( __("Alternative text variables", 'wp-mailster'), 'wpmst_cfg_use_alt_txt_vars', $mstConfig->isUseAlternativeTextVars(), false, __("You can use alternative text variables. This is only recommended for the rare case when the text variables are incompatible with e.g. your mailing server", 'wp-mailster'));
+	        $this->mst_display_truefalse_field( __("Alternative text variables", 'wp-mailster'), 'wpmst_cfg_use_alt_txt_vars', $mstConfig->isUseAlternativeTextVars(), false, __("You can use alternative text variables. This is only recommended for the rare case when the text variables are incompatible with e.g. your mailing server", 'wp-mailster'));
         $this->mst_display_truefalse_field( __("Include mail body in bounced/blocked mail notifications", 'wp-mailster'), 'wpmst_cfg_include_body_in_blocked_bounced_notifies', $mstConfig->includeBodyInBouncedBlockedNotifications(), false, __("The text of the bounced/blocked email can be included in the notification messages", 'wp-mailster'));
         $this->mst_display_truefalse_field( __("Include attachments in moderation requests", 'wp-mailster'), 'wpmst_cfg_include_attachments_in_moderation_requests', $mstConfig->includeAttachmentsInModerationRequests(), false, __("Moderators get sent all attachments in the emails asking them to make a moderation decision. That way they can have a look at the attachment contents as well.", 'wp-mailster'));
 		$this->mst_display_select_field( __("Message format to use within digests", 'wp-mailster'), 'wpmst_cfg_digest_format_html_or_plain',

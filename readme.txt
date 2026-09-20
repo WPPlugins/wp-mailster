@@ -1,8 +1,9 @@
 === WP Mailster ===
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, mailman, group email
-Tested up to: 6.9
-Stable tag: 1.8.23.0
+Tested up to: 7.1
+Requires PHP: 7.4
+Stable tag: 1.9.0.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,7 +24,7 @@ Unlike newsletter plugins this allows true two-way communication via email.
 
 ### Features
 * group communication through email
-* usable with any POP3/IMAP email account
+* supports POP3/IMAP mailboxes and Google/Microsoft OAuth 2.0 for incoming IMAP mail
 * recipients can be managed in the WordPress admin area
 * users can subscribe/unsubscribe through widgets on the website
 * all WP users can be chosen as recipients, additional recipients can be stored (without having to create them as WP users)
@@ -64,10 +65,16 @@ You need to find out what your email servers are telling WP Mailster. Please fol
 You might get an error message like this when checking the connection settings: “Certificate failure for [server] Server name does not match certificate” or “Certificate failure for [server] unable to get local issuer certificate”.
 This is often the case when you use your own mailing server (with a self-signed certificate). To get a connection established, you need to deactivate the automated certificate check. Do this by adding the following line in the special parameter box: <strong>/novalidate-cert</strong>
 
-= What does the message "Problem identified: PHP IMAP extension not installed" mean? =
-Your server needs the PHP IMAP extension installed, otherwise WP Mailster can not work at all. There is nothing that we can do about that, you need to contact your web hoster and see whether they can enable/install the PHP IMAP extension.
-If that is not possible you need to use a different web hoster providing a more suitable environment.
-Please note that it does not matter whether you want to use IMAP or POP3 for accessing the mailing list inbox. You need the extension in both cases, it is not specific to the IMAP protocol.
+= Do I need the PHP IMAP extension? =
+WP Mailster requires PHP 7.4 or newer for all mailbox backends.
+The legacy PHP IMAP backend needs the PHP IMAP extension for both IMAP and POP3. Ask your web host to enable it if you use this backend.
+The bundled Webklex backend can access IMAP mailboxes without the PHP IMAP extension. It requires PHP 7.4 or newer, the OpenSSL, mbstring, iconv and fileinfo extensions, and JSON support.
+Automatic backend selection prefers the legacy PHP IMAP backend when available. Google and Microsoft OAuth inboxes use Webklex.
+
+= How do I connect a Google or Microsoft inbox with OAuth? =
+Create or edit an inbox server in WP Mailster, select OAuth 2.0 and the provider, and enter your OAuth application's client ID and client secret. Register the exact OAuth Redirect URI shown in the server settings with your application provider.
+Select that server in the mailing list's mailbox settings, save the list, then use the provider's connect button to authorize the mailbox. Run the inbox connection check after authorization; successful authorization alone does not confirm that the mailbox permits IMAP access.
+Tokens are refreshed during regular mailbox retrieval. If access is revoked, reconnect the mailbox. OAuth support applies to incoming IMAP mail; configure outgoing SMTP separately.
 
 = Why do I get "Connection refused" or "Network is unreachable" messages, although I use the correct mailbox settings? =
 In most situations this connection errors show up when your web hoster (where WordPress/WP Mailster is installed) is blocking outgoing connections such as connection attempts to 3rd party email servers. This is done to avoid spam sending.
@@ -118,6 +125,18 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 10. Add members to your list (both WP users and users outside WP are possible)
 
 == Changelog ==
+
+= 1.9.0 =
+*Release Date - September 20th, 2026*
+*   [Improvement] Raise the minimum PHP version from 5.6 to 7.4
+*   [Feature] Add Google and Microsoft OAuth 2.0 authentication for incoming IMAP mailboxes
+*   [Feature] Add a Webklex mailbox backend for IMAP access without the PHP IMAP extension (requires PHP 7.4 or newer)
+*   [Improvement] Improve MIME header decoding, attachment filenames, inline images and nested email handling
+*   [Improvement] Improve calendar invitation handling and show event summaries
+*   [Improvement] Prioritize recipients with fewer send errors when processing the mail queue
+*   [Improvement] Improve mailbox connection diagnostics and OAuth connection status feedback
+*   [Bug Fix] Avoid PHP warnings
+*   [Bug Fix] Check the bundled Webklex PHP requirement before loading its dependencies
 
 = 1.8.23 =
 *Release Date - March 20th, 2026*
@@ -218,6 +237,9 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 
 == Upgrade Notice ==
+= 1.9.0 =
+Requires PHP 7.4 or newer for all installations; upgrade PHP before updating WP Mailster. Adds Google/Microsoft inbox OAuth and the Webklex IMAP backend. Existing password-based mailbox settings remain available. Includes mailbox, attachment and queue improvements.
+
 = 1.8.23 =
 Avoid PHP deprecation warnings, Avoid PHP warnings with PHP 8.3+
 
@@ -232,4 +254,3 @@ Add confirm delete dialog for list views, Sender/SMTP connection check fixed, Do
 
 = 1.8.19 =
 Fix issue in subscribe/unsubscribe shortcodes introduced in v1.8.18
-

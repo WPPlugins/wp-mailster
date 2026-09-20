@@ -126,7 +126,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 		const PLUGIN_TRIGGER_SRC_ALL = 'all';
 		const PLUGIN_TRIGGER_SRC_BACKEND = 'admin';
 		const PLUGIN_TRIGGER_SRC_CRONJOB = 'cron';
-		
+
+        const MAILBOX_BACKEND_AUTO = 'auto';
+        const MAILBOX_BACKEND_PHP_IMAP = 'php_imap';
+        const MAILBOX_BACKEND_WEBKLEX = 'webklex';
+
+        const MAIL_AUTH_MODE_PASSWORD = 'password';
+        const MAIL_AUTH_MODE_OAUTH2 = 'oauth2';
+        const OAUTH_PROVIDER_NONE = '';
+        const OAUTH_PROVIDER_GOOGLE = 'google';
+        const OAUTH_PROVIDER_MICROSOFT = 'microsoft';
+			
 		const TRIGGER_SOURCE_PLUGIN_BACKEND = 1;
 		const TRIGGER_SOURCE_PLUGIN_FRONTEND = 2;
 		const TRIGGER_SOURCE_CRONJOB_TASK_FETCH_ALL_LISTS = 3;

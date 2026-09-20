@@ -44,8 +44,15 @@ class MailsterModelList extends MailsterModel
 			$list->admin_mail				= null;
 			$list->list_mail				= null;
 			$list->subject_prefix			= null;
+			$list->mail_in_auth_mode		= MstConsts::MAIL_AUTH_MODE_PASSWORD;
 			$list->mail_in_user				= null;
 			$list->mail_in_pw				= null;
+            $list->mail_in_oauth_access_token      = null;
+            $list->mail_in_oauth_access_token_expires = null;
+            $list->mail_in_oauth_refresh_token     = null;
+            $list->mail_in_oauth_connected_email   = null;
+            $list->mail_in_oauth_last_error        = null;
+            $list->mail_in_oauth_last_refresh      = null;
 			$list->server_inb_id			= 0;
 			$list->server_out_id			= 0;
 			/*$list->mail_in_port				= null;
@@ -208,9 +215,13 @@ class MailsterModelList extends MailsterModel
 	}
 
 	public function getServerLists($server_id) {
+		$server_id = intval($server_id);
+		if($server_id < 1){
+			return array();
+		}
 		global $wpdb;
 		$result = $wpdb->get_results( 
-			"SELECT id, name "
+			"SELECT id, name, mail_in_user "
 			. " FROM " . $this->getTable()
 			. " WHERE server_inb_id = " . $server_id 
 			. " OR server_out_id = " . $server_id

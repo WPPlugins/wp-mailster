@@ -42,7 +42,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			
 			$currentVersion = get_bloginfo('version');
 			$wpVersionOk	= version_compare($currentVersion,'5.3.0'); // at least WordPress 5.3.0
-			$phpVersionOk 	= (floatval(phpversion()) >= 5.6); // at least PHP 5.6
+			$phpVersionOk 	= version_compare(PHP_VERSION, '7.4.0', '>='); // at least PHP 7.4
 			$dbCollationOk 	= $dbUtils->userTableCollationOk();
 			$imapExtOk 		= $env->imapExtensionInstalled();
             $openSslInstalled = $env->openSSLExtensionInstalled();

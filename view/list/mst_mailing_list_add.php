@@ -29,21 +29,46 @@ if ( ! $lid ) {
 		$lid = intval($_POST['lid']);
 	}
 }
+$activeTab = '';
+if(isset($_POST['active_tab'])) {
+    $activeTab = sanitize_text_field($_POST['active_tab']);
+} elseif(isset($_GET['active_tab'])) {
+    $activeTab = sanitize_text_field($_GET['active_tab']);
+}
 
 if ( ! current_user_can( 'manage_options' ) ) {
     wp_die( sprintf(__( 'You do not have sufficient permissions to %s.', 'wp-mailster' ), __('Edit mailing list', 'wp-mailster')) );
 }
 
+$message = "";
+
 if(isset($_POST['add_user']) && $_POST['add_user'] == 'add') {
 	$message = $this->wpmst_view_message("updated", __("New user added successfully.", 'wp-mailster'));
 }elseif(isset($_POST['add_user']) == 'edit') {
 	$message = $this->wpmst_view_message("updated", __("User updated successfully.", 'wp-mailster'));
-}
+	}elseif(isset($_GET['oauth_google_status']) || isset($_GET['oauth_microsoft_status'])) {
+	    $oauthStatusProvider = isset($_GET['oauth_microsoft_status']) ? MstFactory::getMicrosoftOAuthProvider() : MstFactory::getGoogleOAuthProvider();
+	    $oauthStatus = isset($_GET['oauth_microsoft_status']) ? sanitize_text_field($_GET['oauth_microsoft_status']) : sanitize_text_field($_GET['oauth_google_status']);
+	    if($oauthStatus === 'connected'){
+	        $message = $this->wpmst_view_message("updated", sprintf(__("%s OAuth authorization saved. Use Test connection to verify IMAP mailbox access.", 'wp-mailster'), $oauthStatusProvider->getProviderLabel()));
+	    }elseif($oauthStatus === 'disconnected'){
+	        $message = $this->wpmst_view_message("updated", sprintf(__("%s OAuth mailbox disconnected.", 'wp-mailster'), $oauthStatusProvider->getProviderLabel()));
+	    }elseif($oauthStatus === 'wrong_mode'){
+	        $message = $this->wpmst_view_message("error", __("The mailing list is not set to OAuth 2.0 authentication.", 'wp-mailster'));
+	    }elseif($oauthStatus === 'missing_server'){
+	        $message = $this->wpmst_view_message("error", __("Please save the mailing list with an inbox server first.", 'wp-mailster'));
+	    }elseif($oauthStatus === 'server_not_configured'){
+	        $message = $this->wpmst_view_message("error", sprintf(__("The selected inbox server is not configured for %s OAuth yet.", 'wp-mailster'), $oauthStatusProvider->getProviderLabel()));
+	    }elseif($oauthStatus === 'error'){
+	        $message = $this->wpmst_view_message("error", sprintf(__("%s OAuth authorization could not be completed. See the mailbox settings for the last recorded error.", 'wp-mailster'), $oauthStatusProvider->getProviderLabel()));
+	    }elseif($oauthStatus === 'disconnect_error'){
+	        $message = $this->wpmst_view_message("error", __("The mailbox could not be disconnected because the database update failed. Please retry; the stored authorization may still be active.", 'wp-mailster'));
+	    }
+	}
 
 $title  = __("New Mailing List", 'wp-mailster');
 $button = __('Add Mailing List', 'wp-mailster');
 $action = 'add';
-$message = "";
 $options = array();
 
 include_once $this->WPMST_PLUGIN_DIR."/models/MailsterModelList.php";
@@ -72,7 +97,20 @@ if( isset( $_POST['list_action'] ) ) { //if form is submitted
 	
 	if ( isset( $_POST['add_list'] ) ) {
         $log->debug('mst_mailing_list_add -> list_action -> add_list, post:');
-        $log->debug(print_r($_POST, true));
+        $postDebugData = $_POST;
+        $postDebugRedactedFields = array(
+            'mail_in_pw',
+            'mail_out_pw',
+            'oauth_client_secret',
+            'mail_in_oauth_access_token',
+            'mail_in_oauth_refresh_token',
+        );
+        foreach($postDebugRedactedFields as $postDebugRedactedField){
+            if(array_key_exists($postDebugRedactedField, $postDebugData)){
+                $postDebugData[$postDebugRedactedField] = '[redacted]';
+            }
+        }
+        $log->debug(print_r($postDebugData, true));
 
 		//tab1
 		$options['name'] = sanitize_text_field($_POST['name']);
@@ -87,12 +125,16 @@ if( isset( $_POST['list_action'] ) ) { //if form is submitted
 		
 		//tab2
 		$log = MstFactory::getLogger();
-		$log->debug("inb_edited: ".sanitize_text_field($_POST['inb_edited'])." server id: ".$_POST['server_inb_id']." server name: ".sanitize_text_field($_POST['server_name_in']) );
-		$server_options_in['server_type'] = MstConsts::SERVER_TYPE_MAIL_INBOX;
+		$log->debug(
+            "inb_edited: ".sanitize_text_field(isset($_POST['inb_edited']) ? $_POST['inb_edited'] : '')
+            ." server id: ".sanitize_text_field(isset($_POST['server_inb_id']) ? $_POST['server_inb_id'] : '')
+            ." server name: ".sanitize_text_field(isset($_POST['server_name_in']) ? $_POST['server_name_in'] : '')
+        );
+		$server_options['server_type'] = MstConsts::SERVER_TYPE_MAIL_INBOX;
 		if( isset( $_POST['server_name_in'] ) ) {
 			$server_options['name'] = sanitize_text_field($_POST['server_name_in']);
 		} else {
-			$server_options['name'] = "New server";
+			$server_options['name'] = "";
 		}
 		if( isset( $_POST['server_host_in'] ) ) {
 			$server_options['server_host'] = sanitize_text_field($_POST['server_host_in']);
@@ -124,16 +166,25 @@ if( isset( $_POST['list_action'] ) ) { //if form is submitted
 		} else {
 			$server_options['connection_parameter'] = "";
 		}
+        if(trim((string)$server_options['name']) === '' && trim((string)$server_options['server_host']) !== ''){
+            $protocolLabel = strtoupper(trim((string)$server_options['protocol']));
+            $server_options['name'] = $server_options['server_host'] . ($protocolLabel !== '' ? ' (' . $protocolLabel . ')' : '');
+        }
 		$server_options['published'] = 1;
         $server_options['user_edited'] = 1; // if we save it here, it has to be edited by user
 
+        $hasInboxServerData = (trim((string)$server_options['server_host']) !== '');
 		if ( $_POST['server_inb_id'] == 0 ) { //add a new server
-			$created = $ServerIn->saveData( $server_options, 'add' );
-			if ( $created ) {
-				$options['server_inb_id'] = $ServerIn->getId();
-			} else {
-				$message .= __( "There was an error while saving the inbox server. Please try again.", 'wp-mailster' );
-			}
+            if($hasInboxServerData){
+			    $created = $ServerIn->saveData( $server_options, 'add' );
+			    if ( $created ) {
+				    $options['server_inb_id'] = $ServerIn->getId();
+			    } else {
+				    $message .= __( "There was an error while saving the inbox server. Please try again.", 'wp-mailster' );
+			    }
+            }else{
+                $options['server_inb_id'] = 0;
+            }
 		} else if( $_POST['inb_edited'] != 0 ) { //edit existing server
 			$options['server_inb_id'] = intval($_POST['server_inb_id']);
 			$ServerIn = new MailsterModelServer(intval($_POST['server_inb_id']));
@@ -142,6 +193,31 @@ if( isset( $_POST['list_action'] ) ) { //if form is submitted
 			$options['server_inb_id'] = intval($_POST['server_inb_id']);
 		}
 		$options['mail_in_user'] = sanitize_text_field($_POST['mail_in_user']);
+        $selectedInboxServerOptions = null;
+        if(intval($options['server_inb_id']) > 0){
+            $selectedInboxServer = new MailsterModelServer(intval($options['server_inb_id']));
+            $selectedInboxServerOptions = $selectedInboxServer->getFormData();
+        }
+        $selectedInboxOauthProvider = ($selectedInboxServerOptions && property_exists($selectedInboxServerOptions, 'oauth_provider') ? trim((string)$selectedInboxServerOptions->oauth_provider) : MstConsts::OAUTH_PROVIDER_NONE);
+	        if(MstFactory::getOAuthProvider($selectedInboxOauthProvider)){
+	            $options['mail_in_auth_mode'] = MstConsts::MAIL_AUTH_MODE_OAUTH2;
+        } elseif( isset( $_POST['mail_in_auth_mode'] ) ) {
+			$mailInAuthMode = sanitize_text_field($_POST['mail_in_auth_mode']);
+			if($mailInAuthMode !== MstConsts::MAIL_AUTH_MODE_OAUTH2){
+				$mailInAuthMode = MstConsts::MAIL_AUTH_MODE_PASSWORD;
+			}
+			$options['mail_in_auth_mode'] = $mailInAuthMode;
+        } else {
+			$options['mail_in_auth_mode'] = MstConsts::MAIL_AUTH_MODE_PASSWORD;
+		}
+        if($options['mail_in_auth_mode'] !== MstConsts::MAIL_AUTH_MODE_OAUTH2){
+            $options['mail_in_oauth_access_token'] = null;
+            $options['mail_in_oauth_access_token_expires'] = null;
+            $options['mail_in_oauth_refresh_token'] = null;
+            $options['mail_in_oauth_connected_email'] = null;
+            $options['mail_in_oauth_last_error'] = '';
+            $options['mail_in_oauth_last_refresh'] = null;
+        }
         $options['mail_in_pw'] = $converterUtils->sanitizePasswordField($_POST['mail_in_pw']);
 		
 		//tab3		
@@ -420,6 +496,12 @@ if( isset( $_POST['list_action'] ) ) { //if form is submitted
 }	
 $values = null;
 $options = $List->getFormData();
+if(!$lid && !isset($_POST['list_action']) && intval($options->server_inb_id) === 0){
+    $preferredInboxServerId = $ServerIn->getPreferredInboxServerIdForNewMailingList();
+    if($preferredInboxServerId > 0){
+        $options->server_inb_id = $preferredInboxServerId;
+    }
+}
 if($lid) {
     $title = __("Edit Mailing List", 'wp-mailster') . ' &dash; ' . $options->name;
     $button = __('Update Mailing List', 'wp-mailster');
@@ -427,10 +509,13 @@ if($lid) {
 }
 
 //load servers 
-if ( $lid ) {
+if ( intval($options->server_inb_id) > 0 ) {
 	$ServerIn->setId($options->server_inb_id);
+}
+if ( intval($options->server_out_id) > 0 ) {
 	$ServerOut->setId($options->server_out_id);
-} else {
+}
+if ( ! $lid ) {
 	$options->mail_out_user = "";
 	$options->mail_out_pw = "";
 }
@@ -649,9 +734,7 @@ function removeTableRowWithRowNr(rowNr){
                 rowNr: rowNr
             },
             success:function(data){
-                console.log(data);
                 var resultObject = jQuery.parseJSON(data);
-                console.log(resultObject);
                 if(resultObject.res == 'true'){
                     jQuery(('#removeNotifyButtonProgressIndicator'+rowNr)).removeClass('mtrActivityIndicator');
                     alert(<?php echo $mstUtils->jsonEncode(__( 'Deleted Notification', 'wp-mailster' )); ?>);
@@ -672,6 +755,7 @@ function removeTableRowWithRowNr(rowNr){
 		<?php echo (isset($message) && $message!=''?$message:'');?>
 		<form action="" method="post">
 			<?php wp_nonce_field( 'mst_mailing_list_add' ); ?>
+            <input type="hidden" name="active_tab" id="active_tab" value="<?php echo esc_attr($activeTab); ?>">
 			<div id="tabs">
 				<ul>
 					<li><a href="#mst_general"><?php _e("General", 'wp-mailster'); ?></a></li>

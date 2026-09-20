@@ -685,6 +685,49 @@ class MstMailSender
 		return $mail2send;
 	}
 
+    private function supportsNativeIcal($mail2send){
+        return (is_object($mail2send) && property_exists($mail2send, 'Ical'));
+    }
+
+    private function tryUseNativeIcalSupport($mail2send, $mail, $filePath){
+        $log = MstFactory::getLogger();
+
+        if(!$this->supportsNativeIcal($mail2send)){
+            $log->debug('prepareAttachments: native iCal support is not available on this PHPMailer version, falling back to .ics attachment', MstConsts::LOGENTRY_MAIL_SEND);
+            return false;
+        }
+
+        if(!empty($mail2send->Ical)){
+            $log->warning('prepareAttachments: native iCal payload already set on mailer, falling back to .ics attachment for additional calendar part', MstConsts::LOGENTRY_MAIL_SEND);
+            return false;
+        }
+
+        $icalContent = @file_get_contents($filePath);
+        if($icalContent === false || strlen(trim($icalContent)) < 1){
+            $log->warning('prepareAttachments: could not read calendar file for native iCal support, falling back to .ics attachment: ' . $filePath, MstConsts::LOGENTRY_MAIL_SEND);
+            return false;
+        }
+
+        if((is_null($mail->html) || strlen(trim($mail->html)) < 1) && (!isset($mail2send->AltBody) || strlen(trim($mail2send->AltBody)) < 1)){
+            $plainBody = isset($mail2send->Body) ? $mail2send->Body : '';
+            if(strlen(trim($plainBody)) < 1 && isset($mail->body)){
+                $plainBody = $mail->body;
+            }
+            if(strlen(trim($plainBody)) < 1){
+                $plainBody = ' ';
+            }
+
+            $mail2send->IsHTML(true);
+            $mail2send->AltBody = $plainBody;
+            $mail2send->Body = nl2br(htmlspecialchars($plainBody, ENT_QUOTES, 'UTF-8'));
+            $log->debug('prepareAttachments: promoted plain text mail to multipart/alternative so native iCal can be embedded', MstConsts::LOGENTRY_MAIL_SEND);
+        }
+
+        $mail2send->Ical = $icalContent;
+        $log->info('prepareAttachments: using native PHPMailer iCal support instead of .ics attachment', MstConsts::LOGENTRY_MAIL_SEND);
+        return true;
+    }
+
 
     /**
      * @param MstMailer $mail2send
@@ -744,6 +787,12 @@ class MstMailSender
 						$log->debug('prepareAttachments: we have no filename for this calendar entry, take "meeting.ics"', MstConsts::LOGENTRY_MAIL_SEND);
 						$newFilename = 'meeting.ics';
 					}
+                    if($this->tryUseNativeIcalSupport($mail2send, $mail, $filePath)){
+                        if(method_exists($mail2send, 'GetAttachments')){
+                            $log->debug('Attachments now: '.print_r($mail2send->GetAttachments(), true));
+                        }
+                        continue;
+                    }
 				}
 				$log->debug('prepareAttachments: adding as attachment: ' . $newFilename . ', type: ' . $typeStr . ', params: ' . $params . ' (path: ' . $filePath . ')', MstConsts::LOGENTRY_MAIL_SEND);
 				try{
@@ -857,19 +906,22 @@ class MstMailSender
         $log->debug('MailSender->processSendResults');
         $mstQueue = MstFactory::getMailQueue();
         $recipCount = count($recipients);
-        if($error){ // send errors?
-            $log->debug('MailSender->processSendResults -> incrementError for '.$recipCount.' recipients');
+        if($error){
+            $log->debug('MailSender->processSendResults -> incrementMailError ONCE for batch of '.$recipCount.' recipients');
+            $mstQueue->incrementMailError($mail->id, $maxSendAttempts);
+
+            $log->debug('MailSender->processSendResults -> incrementRecipientError for '.$recipCount.' recipients');
+            for($i=0; $i < $recipCount; $i++){
+                $recipient = &$recipients[$i];
+                $mstQueue->incrementRecipientError($mail->id, $recipient->email, $maxSendAttempts);
+            }
         }else{
             $log->debug('MailSender->processSendResults -> removeMailFromQueue for '.$recipCount.' recipients');
-        }
-		for($i=0; $i < $recipCount; $i++){
-			$recipient = &$recipients[$i];
-			if($error){ // send errors?
-                $mstQueue->incrementError($mail->id, $recipient->email, $maxSendAttempts);
-			}else{
+            for($i=0; $i < $recipCount; $i++){
+                $recipient = &$recipients[$i];
                 $mstQueue->removeMailFromQueue($mail->id, $recipient->email);
-			}
-		}	
+            }
+        }
 	}
 	
 	public static function getListMailTmpl($mList){
@@ -953,4 +1005,3 @@ class MstMailSender
 	}
 	
 }
-

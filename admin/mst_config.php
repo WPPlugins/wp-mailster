@@ -94,8 +94,15 @@ function mailster_setupInitialDatabaseIfNeeded(){
       subject_prefix varchar(255) DEFAULT NULL,
       use_cms_mailer tinyint(1) DEFAULT NULL,
       copy_to_sender tinyint(1) DEFAULT NULL,
+      mail_in_auth_mode varchar(32) DEFAULT 'password',
       mail_in_user varchar(255) DEFAULT NULL,
       mail_in_pw varchar(255) DEFAULT NULL,
+      mail_in_oauth_access_token text,
+      mail_in_oauth_access_token_expires timestamp NULL DEFAULT NULL,
+      mail_in_oauth_refresh_token text,
+      mail_in_oauth_connected_email varchar(255) DEFAULT NULL,
+      mail_in_oauth_last_error text,
+      mail_in_oauth_last_refresh timestamp NULL DEFAULT NULL,
       mail_out_user varchar(255) DEFAULT NULL,
       mail_out_pw varchar(255) DEFAULT NULL,
       server_inb_id int(11) DEFAULT NULL,
@@ -178,6 +185,11 @@ function mailster_setupInitialDatabaseIfNeeded(){
       provider_type INT NOT NULL DEFAULT 0,
       user_edited TINYINT(1) NOT NULL DEFAULT 1,
       server_type int(11) NOT NULL,
+      oauth_provider varchar(32) DEFAULT NULL,
+      oauth_client_id varchar(255) DEFAULT NULL,
+      oauth_client_secret varchar(255) DEFAULT NULL,
+      oauth_auth_uri varchar(255) DEFAULT NULL,
+      oauth_token_uri varchar(255) DEFAULT NULL,
       server_host varchar(255) DEFAULT NULL,
       server_port int(11) DEFAULT NULL,
       secure_protocol varchar(255) DEFAULT NULL,
@@ -440,6 +452,18 @@ function mailster_setupInitialDatabaseIfNeeded(){
 
 	/* ----- General Updates ----- */
 	$res = array();
+    $res[] = $dbUtils->addColIfNotExists($wpdb->prefix . "mailster_lists", 'mail_in_auth_mode', 'VARCHAR(32) DEFAULT \'password\'', 'copy_to_sender');
+    $res[] = $dbUtils->addColIfNotExists($wpdb->prefix . "mailster_lists", 'mail_in_oauth_access_token', 'TEXT NULL', 'mail_in_pw');
+    $res[] = $dbUtils->addColIfNotExists($wpdb->prefix . "mailster_lists", 'mail_in_oauth_access_token_expires', 'TIMESTAMP NULL DEFAULT NULL', 'mail_in_oauth_access_token');
+    $res[] = $dbUtils->addColIfNotExists($wpdb->prefix . "mailster_lists", 'mail_in_oauth_refresh_token', 'TEXT NULL', 'mail_in_oauth_access_token_expires');
+    $res[] = $dbUtils->addColIfNotExists($wpdb->prefix . "mailster_lists", 'mail_in_oauth_connected_email', 'VARCHAR(255) NULL', 'mail_in_oauth_refresh_token');
+    $res[] = $dbUtils->addColIfNotExists($wpdb->prefix . "mailster_lists", 'mail_in_oauth_last_error', 'TEXT NULL', 'mail_in_oauth_connected_email');
+    $res[] = $dbUtils->addColIfNotExists($wpdb->prefix . "mailster_lists", 'mail_in_oauth_last_refresh', 'TIMESTAMP NULL DEFAULT NULL', 'mail_in_oauth_last_error');
+    $res[] = $dbUtils->addColIfNotExists($wpdb->prefix . "mailster_servers", 'oauth_provider', 'VARCHAR(32) NULL', 'server_type');
+    $res[] = $dbUtils->addColIfNotExists($wpdb->prefix . "mailster_servers", 'oauth_client_id', 'VARCHAR(255) NULL', 'oauth_provider');
+    $res[] = $dbUtils->addColIfNotExists($wpdb->prefix . "mailster_servers", 'oauth_client_secret', 'VARCHAR(255) NULL', 'oauth_client_id');
+    $res[] = $dbUtils->addColIfNotExists($wpdb->prefix . "mailster_servers", 'oauth_auth_uri', 'VARCHAR(255) NULL', 'oauth_client_secret');
+    $res[] = $dbUtils->addColIfNotExists($wpdb->prefix . "mailster_servers", 'oauth_token_uri', 'VARCHAR(255) NULL', 'oauth_auth_uri');
 	// Create Indexes that are not existent
 	$res = array_merge($res, mailster_createIndexes() );
 	
@@ -490,26 +514,27 @@ function mailster_remove_cc_addressing(){
 function wpmst_update_db_check(){
     $log = MstFactory::getLogger();
     $dbUtils = MstFactory::getDBUtils();
-    $currentVersion = '1.8.23.0';
+    $currentVersion = '1.9.0.0';
     $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
     $dbVersion = get_option('wpmst_cfg_mailster_db_version');
     $res = array();
 
-    global $wpdb;
-    $listsTbl 		= $wpdb->prefix.'mailster_lists';
-    $mailsTbl 		= $wpdb->prefix.'mailster_mails';
-    $oa_mailsTbl	= $wpdb->prefix.'mailster_oa_mails';
-    $attachsTbl		= $wpdb->prefix.'mailster_attachments';
-    $oa_attachsTbl  = $wpdb->prefix.'mailster_oa_attachments';
-    $subscripTbl    = $wpdb->prefix.'mailster_subscriptions';
-    $digestQueueTbl = $wpdb->prefix.'mailster_digest_queue';
+	global $wpdb;
+	$listsTbl 		= $wpdb->prefix.'mailster_lists';
+	$mailsTbl 		= $wpdb->prefix.'mailster_mails';
+	$oa_mailsTbl	= $wpdb->prefix.'mailster_oa_mails';
+	$attachsTbl		= $wpdb->prefix.'mailster_attachments';
+	$oa_attachsTbl  = $wpdb->prefix.'mailster_oa_attachments';
+	$serversTbl     = $wpdb->prefix.'mailster_servers';
+	$subscripTbl    = $wpdb->prefix.'mailster_subscriptions';
+	$digestQueueTbl = $wpdb->prefix.'mailster_digest_queue';
 
     if(is_null($dbVersion) || $dbVersion === ''){
         $log->info('wpmst_update_db_check We do not have current db version at hand, consider it version 1.0.0 to run through all updates');
         $dbVersion = '1.0.0';
     }
 
-    if(version_compare($currentVersion, $dbVersion, ">") || 'false' === 'true'){ // DB might need some updates
+    if(version_compare($currentVersion, $dbVersion, ">") || 'FALSE' === 'true'){ // DB might need some updates
         $log->info('wpmst_update_db_check dbVersion still '.$dbVersion.', however we are on '.$currentVersion);
 
         if(version_compare($dbVersion, "1.6.0", "<")){
@@ -575,7 +600,7 @@ function wpmst_update_db_check(){
         }
 
         if(version_compare($dbVersion, "1.8.18", "<")
-            || ('false' === 'true' && '99.99.99' === '1.8.18')){
+            || ('FALSE' === 'true' && '99.99.99' === '1.8.18')){
             $log->info('wpmst_update_db_check Run updates for 1.8.18 (DB version: '.$dbVersion.')');
             $delRes = 0;
             $logFilePath = MstLog::getLogFile();
@@ -583,6 +608,23 @@ function wpmst_update_db_check(){
                 $delRes = @unlink($logFilePath) ? 1 : -1; // Delete the potential vulnerable log file
             }
             $res['v1.8.18_01'] = $delRes;
+        }
+
+        if(version_compare($dbVersion, "1.9.0", "<")
+            || ('FALSE' === 'true' && '99.99.99' === '1.9.0')){
+            $log->info('wpmst_update_db_check Run updates for 1.9.0 (DB version: '.$dbVersion.')');
+            $res['v1.9.0_01'] = $dbUtils->addColIfNotExists($listsTbl, 'mail_in_auth_mode', 'VARCHAR(32) DEFAULT \'password\'', 'copy_to_sender');
+            $res['v1.9.0_02'] = $dbUtils->addColIfNotExists($listsTbl, 'mail_in_oauth_access_token', 'TEXT NULL', 'mail_in_pw');
+            $res['v1.9.0_03'] = $dbUtils->addColIfNotExists($listsTbl, 'mail_in_oauth_access_token_expires', 'TIMESTAMP NULL DEFAULT NULL', 'mail_in_oauth_access_token');
+            $res['v1.9.0_04'] = $dbUtils->addColIfNotExists($listsTbl, 'mail_in_oauth_refresh_token', 'TEXT NULL', 'mail_in_oauth_access_token_expires');
+            $res['v1.9.0_05'] = $dbUtils->addColIfNotExists($listsTbl, 'mail_in_oauth_connected_email', 'VARCHAR(255) NULL', 'mail_in_oauth_refresh_token');
+            $res['v1.9.0_06'] = $dbUtils->addColIfNotExists($listsTbl, 'mail_in_oauth_last_error', 'TEXT NULL', 'mail_in_oauth_connected_email');
+            $res['v1.9.0_07'] = $dbUtils->addColIfNotExists($listsTbl, 'mail_in_oauth_last_refresh', 'TIMESTAMP NULL DEFAULT NULL', 'mail_in_oauth_last_error');
+            $res['v1.9.0_08'] = $dbUtils->addColIfNotExists($serversTbl, 'oauth_provider', 'VARCHAR(32) NULL', 'server_type');
+            $res['v1.9.0_09'] = $dbUtils->addColIfNotExists($serversTbl, 'oauth_client_id', 'VARCHAR(255) NULL', 'oauth_provider');
+            $res['v1.9.0_10'] = $dbUtils->addColIfNotExists($serversTbl, 'oauth_client_secret', 'VARCHAR(255) NULL', 'oauth_client_id');
+            $res['v1.9.0_11'] = $dbUtils->addColIfNotExists($serversTbl, 'oauth_auth_uri', 'VARCHAR(255) NULL', 'oauth_client_secret');
+            $res['v1.9.0_12'] = $dbUtils->addColIfNotExists($serversTbl, 'oauth_token_uri', 'VARCHAR(255) NULL', 'oauth_auth_uri');
         }
 
         if(count($res)){
@@ -841,5 +883,3 @@ function createUpdateEmailProviderSetting($providerType, $defaultSettings){
 	    return 0;
 	}
 }
-
-

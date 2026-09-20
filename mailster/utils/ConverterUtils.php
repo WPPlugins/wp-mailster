@@ -22,6 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 class MstConverterUtils{
+    private static $mimeHeaderDecoder = null;
 
     public static function sanitizePasswordField($str){
         $filtered = $str;
@@ -64,21 +65,13 @@ class MstConverterUtils{
 
 	public static function imapUtf8($str){
 		$log = MstFactory::getLogger();
-		$testStr = 'h';
-		$res = imap_utf8($testStr); // TEST for uppercase bug...
-		if($res !== 'h'){  // If it is converted to uppercase we got a PHP version with the bug
-			$log->warning('PHP version WITH imap_utf8 bug, use custom conversion');
-			$ret = '';
-			$headerParts = imap_mime_header_decode($str);
-			for($i=0;$i<count($headerParts);$i++){
-				if ($headerParts[$i]->charset == 'default')	{
-					$headerParts[$i]->charset = 'ISO-8859-1'; // ISO-8859-1
-				}
-                $ret .= self::iconv_Wrapper($headerParts[$i]->charset, 'UTF-8//TRANSLIT', $headerParts[$i]->text);
-			}
-		}else{ // Test went ok, we can use the normal method
-			$ret = imap_utf8($str);
-		}
+        $decoder = self::getMimeHeaderDecoder();
+        if(!$decoder){
+            $log->warning('No MIME header decoder available, return original string');
+            return $str;
+        }
+
+        $ret = $decoder->decodeHeaderToUtf8($str);
 		return $ret;
 	}
 
@@ -116,13 +109,20 @@ class MstConverterUtils{
 
 	public static function getStringAsNativeUtf8($str){
 		$log = MstFactory::getLogger();
+        $decoder = self::getMimeHeaderDecoder();
 		$log->debug('getStringAsNativeUtf8 called for: ' . $str);
 		$convStr = '';
 		$subLines = preg_split('/[\r\n]+/',$str); // split multi-line subjects
 		$log->debug('subLines: ' . print_r($subLines, true));
 		for($i=0; $i < count($subLines); $i++){ // go through lines
 			$convLine = '';
-			$linePartArr = imap_mime_header_decode(trim($subLines[$i])); // split and decode by charset
+            $linePartArr = array();
+            if($decoder){
+                $linePartArr = $decoder->decodeHeaderParts(trim($subLines[$i])); // split and decode by charset
+            }
+            if(!is_array($linePartArr) || count($linePartArr) < 1){
+                $linePartArr = array((object)array('charset' => 'default', 'text' => trim($subLines[$i])));
+            }
 			$log->debug('linePart Arr ' . $i . ': ' . print_r($linePartArr, true));
 			for($j=0; $j < count($linePartArr); $j++){
 				if ($linePartArr[$j]->charset === 'default'){
@@ -139,6 +139,18 @@ class MstConverterUtils{
 		$log->debug('getStringAsNativeUtf8 result: ' . $convStr);
 		return $convStr; // return converted subject
 	}
+
+    private static function getMimeHeaderDecoder(){
+        if(self::$mimeHeaderDecoder){
+            return self::$mimeHeaderDecoder;
+        }
+
+        if(class_exists('MstFactory') && method_exists('MstFactory', 'createMimeHeaderDecoder')){
+            self::$mimeHeaderDecoder = MstFactory::createMimeHeaderDecoder();
+        }
+
+        return self::$mimeHeaderDecoder;
+    }
 
 	public static function decode_qprint($str) {
 		$str = preg_replace("/\=([A-F][A-F0-9])/","%$1",$str);

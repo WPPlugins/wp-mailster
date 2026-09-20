@@ -71,10 +71,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 							<?php _e("Group", 'wp-mailster'); ?>
 						</label>
 
-						<?php
-						include_once $this->WPMST_PLUGIN_DIR."/models/MailsterModelGroup.php";
-						$Groups = new Mst_groups();
-						$groups = $Groups->getAllGroups();
+							<?php
+							include_once $this->WPMST_PLUGIN_DIR."/models/MailsterModelGroup.php";
+							$Groups = new MailsterModelGroup();
+							$groups = $Groups->getAllGroups();
 						if( $groups ) { ?>
 						<select name="sending_group_id" id="sending_group_id" >
 							<?php foreach ( $groups as $group ) { ?>

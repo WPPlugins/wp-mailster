@@ -5,11 +5,11 @@
  * Description: The Mailing List Plugin For WordPress
  * Author: brandtoss
  * Author URI: https://www.wpmailster.com
- * Version: 1.8.23.0
+ * Version: 1.9.0.0
  * License: GPL-2.0+
  * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
  * Requires at least: 5.3
- * Requires PHP: 5.6
+ * Requires PHP: 7.4
  *
  * Text Domain: wp-mailster
  * Domain Path: /languages
@@ -80,6 +80,7 @@ class wpmst_mailster {
 		
 		/*add scripts*/
 		add_action( 'admin_enqueue_scripts', array( $this, 'wpmst_mailster_admin_enqueues' ) );
+		add_action( 'admin_head', array( $this, 'wpmst_hide_hidden_submenu_pages' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'wpmst_wp_mailster_enqueues' ) );
 
         /*  */
@@ -133,10 +134,11 @@ class wpmst_mailster {
 			register_setting( 'wp_mailster_settings', 'wpmst_cfg_include_body_in_blocked_bounced_notifies' );
 			register_setting( 'wp_mailster_settings', 'wpmst_cfg_max_mails_per_hour' );
 			register_setting( 'wp_mailster_settings', 'wpmst_cfg_max_mails_per_minute' );
-			register_setting( 'wp_mailster_settings', 'wpmst_cfg_wait_between_two_mails' );
-			register_setting( 'wp_mailster_settings', 'wpmst_cfg_imap_opentimeout' );
-			register_setting( 'wp_mailster_settings', 'wpmst_cfg_digest_format_html_or_plain' );
-			register_setting( 'wp_mailster_settings', 'wpmst_cfg_force_logging' );
+				register_setting( 'wp_mailster_settings', 'wpmst_cfg_wait_between_two_mails' );
+				register_setting( 'wp_mailster_settings', 'wpmst_cfg_imap_opentimeout' );
+				register_setting( 'wp_mailster_settings', 'wpmst_cfg_mailbox_backend' );
+				register_setting( 'wp_mailster_settings', 'wpmst_cfg_digest_format_html_or_plain' );
+				register_setting( 'wp_mailster_settings', 'wpmst_cfg_force_logging' );
 			register_setting( 'wp_mailster_settings', 'wpmst_cfg_log_file_warning_size_mb' );
 			register_setting( 'wp_mailster_settings', 'wpmst_cfg_last_mail_sent_at' );
 			register_setting( 'wp_mailster_settings', 'wpmst_cfg_last_hour_mail_sent_in' );
@@ -163,12 +165,12 @@ class wpmst_mailster {
                 $log->info('mst_setup No wpmst_cfg_mailster_db_version');
                 mailster_install_or_update();
             }else{
-                $currentVersion = "1.8.23.0";
+                $currentVersion = "1.9.0.0";
                 $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
                 if(version_compare($dbVersion, $currentVersion, '<')){
                     $log->info('mst_setup DB version '.$dbVersion.' smaller than current version '.$currentVersion);
                     mailster_install_or_update();
-                }elseif('false' === 'true' && ( !array_key_exists('action', $_POST) || $_POST['action'] != 'heartbeat')){
+                }elseif('FALSE' === 'true' && ( !array_key_exists('action', $_POST) || $_POST['action'] != 'heartbeat')){
                     $log->info('mst_setup DEV OPTION Force DB Update active!!!');
                     mailster_install_or_update();
                 }
@@ -188,17 +190,38 @@ class wpmst_mailster {
 		$this->WPMST_PLUGIN_URL       = trailingslashit( plugins_url( $this->WPMST_PLUGIN_BASENAME ) );
 	}
 
-	
+	private function wpmst_get_asset_version($relativePath) {
+		$assetPath = $this->WPMST_PLUGIN_DIR . ltrim($relativePath, '/');
+		if(file_exists($assetPath)) {
+			return strval(filemtime($assetPath));
+		}
+		return null;
+	}
+
+    private function wpmst_ensure_list_table_object($propertyName, $classFile, $className) {
+        if (!isset($this->{$propertyName}) || !is_a($this->{$propertyName}, $className)) {
+            require_once $this->WPMST_PLUGIN_DIR . "/classes/" . $classFile;
+            $this->{$propertyName} = new $className();
+        }
+    }
+
 	/*loading scripts*/
 	function wpmst_mailster_admin_enqueues(){
 
         $includeStylesAndScripts = false;
 	    $currScreen = get_current_screen();
+        $page = '';
+        if(isset($_GET['page'])) {
+            $page = sanitize_text_field($_GET['page']);
+        }
 	    if($currScreen && property_exists($currScreen, 'base')){
             $base = $currScreen->base;
             if($base === 'toplevel_page_wpmst_mailster_intro'
                 || $base === 'wp-mailster_page_mst_mailing_list_add'
                 || $base === 'wp-mailster_page_mst_mailing_lists'
+                || $base === 'wp-mailster_page_mst_recipient_management'
+                || $base === 'wp-mailster_page_mst_list_members_add'
+                || $base === 'wp-mailster_page_mst_list_groups_add'
                 || $base === 'wp-mailster_page_mst_queued'
                 || $base === 'wp-mailster_page_mst_servers'
                 || $base === 'wp-mailster_page_mst_servers_add'
@@ -209,42 +232,64 @@ class wpmst_mailster {
                 || $base === 'wp-mailster_page_mst_archived'
                 || $base === 'wp-mailster_page_wpmst_settings'
                 || $base === 'admin_page_mst_mailing_list_add'
+                || $base === 'admin_page_mst_recipient_management'
+                || $base === 'admin_page_mst_list_members_add'
+                || $base === 'admin_page_mst_list_groups_add'
                 || $base === 'admin_page_mst_groups_add'
             ){
                 $includeStylesAndScripts = true;
             }
         }
+        if(!$includeStylesAndScripts && in_array($page, array(
+            'wpmst_mailster_intro',
+            'mst_mailing_list_add',
+            'mst_mailing_lists',
+            'mst_recipient_management',
+            'mst_list_members_add',
+            'mst_list_groups_add',
+            'mst_queued',
+            'mst_servers',
+            'mst_servers_add',
+            'mst_users',
+            'mst_users_add',
+            'mst_groups',
+            'mst_groups_add',
+            'mst_archived',
+            'wpmst_settings'
+        ), true)){
+            $includeStylesAndScripts = true;
+        }
 	    if($includeStylesAndScripts) {
             if (class_exists('MstFactory')) {
                 $log = MstFactory::getLogger();
-                //$log->debug('wpmst_mailster_admin_enqueues on ' . $base);
+                //$log->debug('wpmst_mailster_admin_enqueues on ' . (isset($base) ? $base : 'n/a') . ', page=' . $page);
             }
 
-            wp_register_style('mst_print_style', $this->WPMST_PLUGIN_DIR_URL . 'asset/css/mst_print.css');
+            wp_register_style('mst_print_style', $this->WPMST_PLUGIN_DIR_URL . 'asset/css/mst_print.css', array(), $this->wpmst_get_asset_version('asset/css/mst_print.css'));
             wp_enqueue_style('mst_print_style');
 
-            wp_register_style('jquery-ui-style', $this->WPMST_PLUGIN_DIR_URL . 'asset/css/jquery-ui.css');
+            wp_register_style('jquery-ui-style', $this->WPMST_PLUGIN_DIR_URL . 'asset/css/jquery-ui.css', array(), $this->wpmst_get_asset_version('asset/css/jquery-ui.css'));
             wp_enqueue_style('jquery-ui-style');
 
-            wp_register_style('mst_mailster_style', $this->WPMST_PLUGIN_DIR_URL . 'asset/css/mailster.css');
+            wp_register_style('mst_mailster_style', $this->WPMST_PLUGIN_DIR_URL . 'asset/css/mailster.css', array(), $this->wpmst_get_asset_version('asset/css/mailster.css'));
             wp_enqueue_style('mst_mailster_style');
 
-            wp_register_style('multiselect2side_style', $this->WPMST_PLUGIN_DIR_URL . 'asset/css/jquery.multiselect2side.css');
+            wp_register_style('multiselect2side_style', $this->WPMST_PLUGIN_DIR_URL . 'asset/css/jquery.multiselect2side.css', array(), $this->wpmst_get_asset_version('asset/css/jquery.multiselect2side.css'));
             wp_enqueue_style('multiselect2side_style');
 
             wp_enqueue_script('jquery-ui-core');
             wp_enqueue_script('jquery-ui-tabs');
 
-            wp_enqueue_script('multiselect2side', $this->WPMST_PLUGIN_DIR_URL . 'asset/js/jquery.multiselect.js', array('jquery'));
+            wp_enqueue_script('multiselect2side', $this->WPMST_PLUGIN_DIR_URL . 'asset/js/jquery.multiselect.js', array('jquery'), $this->wpmst_get_asset_version('asset/js/jquery.multiselect.js'));
 
             wp_register_style( 'select2css', 'https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css');
             wp_register_script( 'select2', 'https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js', array( 'jquery' ));
             wp_enqueue_style( 'select2css' );
             wp_enqueue_script( 'select2' );
 
-            wp_enqueue_script('mailster_js', $this->WPMST_PLUGIN_DIR_URL . 'asset/js/mst_script.js', array('jquery', 'multiselect2side', 'jquery-ui-core', 'jquery-ui-tabs'));
+            wp_enqueue_script('mailster_js', $this->WPMST_PLUGIN_DIR_URL . 'asset/js/mst_script.js', array('jquery', 'multiselect2side', 'jquery-ui-core', 'jquery-ui-tabs'), $this->wpmst_get_asset_version('asset/js/mst_script.js'));
 
-            wp_enqueue_script('mailster_admin_list_utils', $this->WPMST_PLUGIN_DIR_URL . 'asset/js/admin.list.utils.js', array('jquery', 'jquery-ui-core', 'jquery-ui-dialog'));
+            wp_enqueue_script('mailster_admin_list_utils', $this->WPMST_PLUGIN_DIR_URL . 'asset/js/admin.list.utils.js', array('jquery', 'jquery-ui-core', 'jquery-ui-dialog'), $this->wpmst_get_asset_version('asset/js/admin.list.utils.js'));
 
             wp_localize_script('mailster_js', 'mailster_js_lang', array(
                 'non_valid_key' => __('Non-valid key. You do not have access to premium automatic updates.<br><br>If you update the plugin, it will become a free version.', 'wp-mailster'),
@@ -293,40 +338,34 @@ class wpmst_mailster {
 		add_menu_page(__('WP Mailster','wp-mailster'), __('WP Mailster', 'wp-mailster'), $admin_level, 'wpmst_mailster_intro', array($this,'wpmst_mailster_intro'), "dashicons-email-alt");
 		
 		//mailing list page
-		include_once $this->WPMST_PLUGIN_DIR."/classes/mst_mailing_lists.php";
 		$hook = add_submenu_page ('wpmst_mailster_intro', __('Mailing Lists','wp-mailster'), __('Mailing Lists', 'wp-mailster'), $admin_level, 'mst_mailing_lists', array ($this, 'mst_mailing_list_page'));
 		add_action( "load-$hook", array( $this, 'mst_mailing_list_screen_option' ) );
 
 
-		$hook = add_submenu_page('', __('Add Mailing List','wp-mailster'), __('Add Mailing List', 'wp-mailster'), $admin_level, 'mst_mailing_list_add',array($this,'mst_mailing_list_add'));
-		$hook = add_submenu_page('', __('Manage Recipients','wp-mailster'), __('Manage Recipients', 'wp-mailster'), $admin_level, 'mst_recipient_management',array($this,'mst_recipient_management'));
-		$hook = add_submenu_page('', __('Add Recipient','wp-mailster'), __('Add Recipient', 'wp-mailster'), $admin_level, 'mst_list_members_add',array($this,'mst_list_members_add'));
-		$hook = add_submenu_page('', __('Add Group','wp-mailster'), __('Add Group', 'wp-mailster'), $admin_level, 'mst_list_groups_add',array($this,'mst_list_groups_add'));
+		$hook = add_submenu_page('wpmst_mailster_intro', __('Add Mailing List','wp-mailster'), __('Add Mailing List', 'wp-mailster'), $admin_level, 'mst_mailing_list_add',array($this,'mst_mailing_list_add'));
+		$hook = add_submenu_page('wpmst_mailster_intro', __('Manage Recipients','wp-mailster'), __('Manage Recipients', 'wp-mailster'), $admin_level, 'mst_recipient_management',array($this,'mst_recipient_management'));
+		$hook = add_submenu_page('wpmst_mailster_intro', __('Add Recipient','wp-mailster'), __('Add Recipient', 'wp-mailster'), $admin_level, 'mst_list_members_add',array($this,'mst_list_members_add'));
+		$hook = add_submenu_page('wpmst_mailster_intro', __('Add Group','wp-mailster'), __('Add Group', 'wp-mailster'), $admin_level, 'mst_list_groups_add',array($this,'mst_list_groups_add'));
 		
 		//queued emails page
-		include_once $this->WPMST_PLUGIN_DIR."/classes/mst_queued.php";
 		$hook = add_submenu_page ('wpmst_mailster_intro', __('Queued Emails','wp-mailster'), __('Queued Emails', 'wp-mailster'), $admin_level, 'mst_queued', array ($this, 'mst_queued_page'));
 		add_action( "load-$hook", array( $this, 'mst_queued_screen_option' ) );
 
 		//server page
-		include_once $this->WPMST_PLUGIN_DIR."/classes/mst_servers.php";
 		$hook = add_submenu_page ('wpmst_mailster_intro', __('Servers','wp-mailster'), __('Servers', 'wp-mailster'), $admin_level, 'mst_servers', array ($this, 'mst_servers_page'));
 		add_action( "load-$hook", array( $this, 'mst_servers_screen_option' ) );
-		$hook = add_submenu_page('', __('Add Server','wp-mailster'), __('Add Server', 'wp-mailster'), $admin_level, 'mst_servers_add',array($this,'mst_servers_add'));
+		$hook = add_submenu_page('wpmst_mailster_intro', __('Add Server','wp-mailster'), __('Add Server', 'wp-mailster'), $admin_level, 'mst_servers_add',array($this,'mst_servers_add'));
 
 		//user page
-		include_once $this->WPMST_PLUGIN_DIR."/classes/mst_users.php";
 		$hook = add_submenu_page ('wpmst_mailster_intro', __('Users','wp-mailster'), __('Users', 'wp-mailster'), $admin_level, 'mst_users', array ($this, 'mst_users_page'));
 		add_action( "load-$hook", array( $this, 'mst_users_screen_option' ) );
-		$hook = add_submenu_page('', __('Add User','wp-mailster'), __('Add User', 'wp-mailster'), $admin_level, 'mst_users_add',array($this,'mst_users_add'));
+		$hook = add_submenu_page('wpmst_mailster_intro', __('Add User','wp-mailster'), __('Add User', 'wp-mailster'), $admin_level, 'mst_users_add',array($this,'mst_users_add'));
 
 		//groups list page
-		include_once $this->WPMST_PLUGIN_DIR."/classes/mst_groups.php";
 		$hook = add_submenu_page ('wpmst_mailster_intro', __('Groups','wp-mailster'), __('Groups', 'wp-mailster'), $admin_level, 'mst_groups', array ($this, 'mst_groups_page'));
 		add_action( "load-$hook", array( $this, 'mst_groups_screen_option' ) );
-		$hook = add_submenu_page('', __('Add Group','wp-mailster'), __('Add Group', 'wp-mailster'), $admin_level, 'mst_groups_add', array($this,'mst_groups_add'));
+		$hook = add_submenu_page('wpmst_mailster_intro', __('Add Group','wp-mailster'), __('Add Group', 'wp-mailster'), $admin_level, 'mst_groups_add', array($this,'mst_groups_add'));
 		// mail archive
-        include_once $this->WPMST_PLUGIN_DIR."/classes/mst_archived.php";
         $hook = add_submenu_page( 'wpmst_mailster_intro', __( 'Archived Emails', 'wp-mailster' ), __( 'Archived Emails', 'wp-mailster' ), $admin_level, 'mst_archived', array(
             $this,
             'mst_archived_page'
@@ -338,6 +377,25 @@ class wpmst_mailster {
         if(MstFactory::getV()->getFtSetting(MstVersionMgmt::MST_FT_ID_DIGEST)) {
             // TODO Missing managing digests from backend?!
 		}
+    }
+
+    public function wpmst_hide_hidden_submenu_pages() {
+        if ( ! current_user_can( 'edit_posts' ) ) {
+            return;
+        }
+        ?>
+        <style type="text/css">
+            #toplevel_page_wpmst_mailster_intro .wp-submenu a[href="admin.php?page=mst_mailing_list_add"],
+            #toplevel_page_wpmst_mailster_intro .wp-submenu a[href="admin.php?page=mst_recipient_management"],
+            #toplevel_page_wpmst_mailster_intro .wp-submenu a[href="admin.php?page=mst_list_members_add"],
+            #toplevel_page_wpmst_mailster_intro .wp-submenu a[href="admin.php?page=mst_list_groups_add"],
+            #toplevel_page_wpmst_mailster_intro .wp-submenu a[href="admin.php?page=mst_servers_add"],
+            #toplevel_page_wpmst_mailster_intro .wp-submenu a[href="admin.php?page=mst_users_add"],
+            #toplevel_page_wpmst_mailster_intro .wp-submenu a[href="admin.php?page=mst_groups_add"] {
+                display: none !important;
+            }
+        </style>
+        <?php
     }
 
 
@@ -354,6 +412,7 @@ class wpmst_mailster {
 	 * Mailing Lists Page
 	 */
 	public function mst_mailing_list_page() {
+        $this->wpmst_ensure_list_table_object('mailingLists_obj', 'mst_mailing_lists.php', 'Mst_mailing_lists');
 		if( isset($_GET['subpage']) && $_GET['subpage'] == "edit") {
 			$this->mst_mailing_list_add();
 		} else if( isset($_GET['subpage']) && $_GET['subpage'] == "recipients") {
@@ -410,7 +469,7 @@ class wpmst_mailster {
 
 		add_screen_option( $option, $args );
 
-		$this->mailingLists_obj = new Mst_mailing_lists();
+        $this->wpmst_ensure_list_table_object('mailingLists_obj', 'mst_mailing_lists.php', 'Mst_mailing_lists');
 	}
 
 /*********************************************\
@@ -460,6 +519,7 @@ class wpmst_mailster {
 	 * Queued Page
 	 */
 	public function mst_queued_page() {
+        $this->wpmst_ensure_list_table_object('queued_obj', 'mst_queued.php', 'Mst_queued');
 		if( isset( $_GET['subpage']) && $_GET['subpage'] == "details") {
 			$this->mst_email_page();
 		} else {
@@ -510,7 +570,7 @@ class wpmst_mailster {
 
 		add_screen_option( $option, $args );
 
-		$this->queued_obj = new Mst_queued();
+        $this->wpmst_ensure_list_table_object('queued_obj', 'mst_queued.php', 'Mst_queued');
 	}
 
 /*********************************************\
@@ -526,6 +586,7 @@ Archived Emails
 	 * Archive Page
 	 */
 	public function mst_archived_page() {
+        $this->wpmst_ensure_list_table_object('archive_obj', 'mst_archived.php', 'Mst_archived');
         $log = MstFactory::getLogger();
         $log->debug('wp-mailster.php / mst_archived_page / REQ: '.print_r($_REQUEST, true));
 		if( isset( $_GET['subpage']) && $_GET['subpage'] == "details") {
@@ -633,10 +694,26 @@ Archived Emails
 
 					});
 				});
-				jQuery('.ewc-filter-cat').change(function (event) {
-					var catFilter = jQuery(this).val();
-					document.location.href = 'admin.php?page=mst_archived&state=' + catFilter;
-				});
+                jQuery('#archivedMailsForm .mst-archive-filter').change(function () {
+                    var currentUrl = new URL(window.location.href);
+                    var url = new URL('admin.php', window.location.href);
+                    url.searchParams.set('page', 'mst_archived');
+                    url.searchParams.set('state', jQuery('#mst-archive-state-filter').val());
+                    var listId = jQuery('#mst-archive-list-filter').val();
+                    if (listId !== '0') {
+                        url.searchParams.set('selectedlid', listId);
+                    }
+                    var search = jQuery('#archivedMailsForm input[name="s"]').val();
+                    if (search) {
+                        url.searchParams.set('s', search);
+                    }
+                    ['orderby', 'order'].forEach(function (key) {
+                        if (currentUrl.searchParams.has(key)) {
+                            url.searchParams.set(key, currentUrl.searchParams.get(key));
+                        }
+                    });
+                    window.location.href = url.toString();
+                });
 			</script>
 			<?php
 		}
@@ -656,7 +733,7 @@ Archived Emails
 
 		add_screen_option( $option, $args );
 
-		$this->archive_obj = new Mst_archived();
+        $this->wpmst_ensure_list_table_object('archive_obj', 'mst_archived.php', 'Mst_archived');
 	}
 
 	/**
@@ -679,6 +756,7 @@ Archived Emails
 	 * Servers Page
 	 */
 	public function mst_servers_page() {
+        $this->wpmst_ensure_list_table_object('server_obj', 'mst_servers.php', 'Mst_servers');
 		if( isset($_GET['subpage']) && $_GET['subpage'] == "edit") {
 			$this->mst_servers_add();
 		} else {
@@ -726,7 +804,7 @@ Archived Emails
 
 		add_screen_option( $option, $args );
 
-		$this->server_obj = new Mst_servers();
+        $this->wpmst_ensure_list_table_object('server_obj', 'mst_servers.php', 'Mst_servers');
 	}
 
 /*********************************************\
@@ -741,6 +819,7 @@ Archived Emails
 	 * Users Page
 	 */
 	public function mst_users_page() {
+        $this->wpmst_ensure_list_table_object('users_obj', 'mst_users.php', 'Mst_users');
 		if( isset($_GET['subpage']) && $_GET['subpage'] == "edit") {
 			$this->mst_users_add();
 		} else {
@@ -788,7 +867,7 @@ Archived Emails
 
 		add_screen_option( $option, $args );
 
-		$this->users_obj = new Mst_users();
+        $this->wpmst_ensure_list_table_object('users_obj', 'mst_users.php', 'Mst_users');
 	}
 
 /*********************************************\
@@ -804,6 +883,7 @@ Archived Emails
 	 * Groups Page
 	 */
 	public function mst_groups_page() {
+        $this->wpmst_ensure_list_table_object('groups_obj', 'mst_groups.php', 'Mst_groups');
 		if( isset($_GET['subpage']) && $_GET['subpage'] == "edit") {
 			$this->mst_groups_add();
 		} else {
@@ -850,7 +930,7 @@ Archived Emails
 
 		add_screen_option( $option, $args );
 
-		$this->groups_obj = new Mst_groups();
+        $this->wpmst_ensure_list_table_object('groups_obj', 'mst_groups.php', 'Mst_groups');
 	}
 
 
@@ -1761,9 +1841,208 @@ function wpmst_get_server_data() {
 	if($serverId){
 		$Server = new MailsterModelServer($serverId);
 		$ret = $Server->getFormData();
+        if($ret && !property_exists($ret, 'oauth_provider')){
+            $ret->oauth_provider = MstConsts::OAUTH_PROVIDER_NONE;
+        }
 		echo json_encode( $ret );
 	}
 	exit();
+}
+
+add_action('admin_post_wpmst_google_oauth_start', 'wpmst_google_oauth_start');
+function wpmst_google_oauth_start(){
+    wpmst_oauth_start(MstConsts::OAUTH_PROVIDER_GOOGLE, 'oauth_google_status', 'wpmst_google_oauth_callback');
+}
+
+add_action('admin_post_wpmst_microsoft_oauth_start', 'wpmst_microsoft_oauth_start');
+function wpmst_microsoft_oauth_start(){
+    wpmst_oauth_start(MstConsts::OAUTH_PROVIDER_MICROSOFT, 'oauth_microsoft_status', 'wpmst_microsoft_oauth_callback', wpmst_get_microsoft_oauth_static_callback_url());
+}
+
+function wpmst_get_microsoft_oauth_static_callback_url(){
+    return plugins_url('oauth/microsoft/callback.php', __FILE__);
+}
+
+function wpmst_oauth_start($providerKey, $statusQueryArg, $callbackAction, $redirectUri = null){
+    $log = MstFactory::getLogger();
+    $provider = MstFactory::getOAuthProvider($providerKey);
+    if(!$provider){
+        wp_die(__('Unsupported OAuth provider.', 'wp-mailster'));
+    }
+
+    $listId = isset($_GET['lid']) ? intval($_GET['lid']) : 0;
+    check_admin_referer('mst_' . $provider->getProviderKey() . '_oauth_start_' . $listId);
+
+    if(!current_user_can('manage_options')){
+        wp_die(sprintf(__( 'You do not have sufficient permissions to %s.', 'wp-mailster' ), sprintf(__('Connect %s OAuth mailbox', 'wp-mailster'), $provider->getProviderLabel())));
+    }
+
+    include_once plugin_dir_path(__FILE__)."/models/MailsterModelList.php";
+    include_once plugin_dir_path(__FILE__)."/models/MailsterModelServer.php";
+
+    $List = new MailsterModelList($listId);
+    $mailingList = $List->getFormData();
+    if(!$mailingList || intval($mailingList->id) < 1){
+        wp_die(__('Mailing list not found.', 'wp-mailster'));
+    }
+
+    $returnUrl = add_query_arg(
+        'active_tab',
+        'mailbox_settings',
+        admin_url('admin.php?page=mst_mailing_list_add&list_action=edit&lid=' . intval($mailingList->id))
+    );
+    if(trim((string)$mailingList->mail_in_auth_mode) !== MstConsts::MAIL_AUTH_MODE_OAUTH2){
+        wp_safe_redirect(add_query_arg($statusQueryArg, 'wrong_mode', $returnUrl));
+        exit;
+    }
+
+    if(intval($mailingList->server_inb_id) < 1){
+        wp_safe_redirect(add_query_arg($statusQueryArg, 'missing_server', $returnUrl));
+        exit;
+    }
+
+    $Server = new MailsterModelServer(intval($mailingList->server_inb_id));
+    $server = $Server->getFormData();
+    if(!$provider->isServerConfigured($server)){
+        wp_safe_redirect(add_query_arg($statusQueryArg, 'server_not_configured', $returnUrl));
+        exit;
+    }
+
+    if($redirectUri === null || trim((string)$redirectUri) === ''){
+        $redirectUri = admin_url('admin-post.php?action=' . $callbackAction);
+    }
+    $authorizationUrl = $provider->getAuthorizationUrl($mailingList, $server, $redirectUri, $returnUrl);
+    $log->debug('wpmst_oauth_start provider '.$provider->getProviderKey().' listId '.$listId.' redirectUri '.$redirectUri);
+    wp_redirect($authorizationUrl);
+    exit;
+}
+
+add_action('admin_post_wpmst_google_oauth_callback', 'wpmst_google_oauth_callback');
+function wpmst_google_oauth_callback(){
+    wpmst_oauth_callback(MstConsts::OAUTH_PROVIDER_GOOGLE, 'oauth_google_status', 'wpmst_google_oauth_callback');
+}
+
+add_action('admin_post_wpmst_microsoft_oauth_callback', 'wpmst_microsoft_oauth_callback');
+function wpmst_microsoft_oauth_callback(){
+    wpmst_oauth_callback(MstConsts::OAUTH_PROVIDER_MICROSOFT, 'oauth_microsoft_status', 'wpmst_microsoft_oauth_callback');
+}
+
+function wpmst_microsoft_oauth_static_callback(){
+    wpmst_oauth_callback(MstConsts::OAUTH_PROVIDER_MICROSOFT, 'oauth_microsoft_status', 'wpmst_microsoft_oauth_callback', wpmst_get_microsoft_oauth_static_callback_url());
+}
+
+function wpmst_oauth_callback($providerKey, $statusQueryArg, $callbackAction, $redirectUri = null){
+    $log = MstFactory::getLogger();
+    $provider = MstFactory::getOAuthProvider($providerKey);
+    if(!$provider){
+        wp_die(__('Unsupported OAuth provider.', 'wp-mailster'));
+    }
+
+    if(!current_user_can('manage_options')){
+        wp_die(sprintf(__( 'You do not have sufficient permissions to %s.', 'wp-mailster' ), sprintf(__('Process %s OAuth callback', 'wp-mailster'), $provider->getProviderLabel())));
+    }
+
+    include_once plugin_dir_path(__FILE__)."/models/MailsterModelList.php";
+    include_once plugin_dir_path(__FILE__)."/models/MailsterModelServer.php";
+
+    $statePayload = $provider->consumeAuthorizationState(isset($_GET['state']) ? sanitize_text_field($_GET['state']) : '');
+    if(!$statePayload){
+        wp_die(__('OAuth state could not be verified or has expired. Please try connecting the mailbox again.', 'wp-mailster'));
+    }
+
+    $listId = intval($statePayload['list_id']);
+    $returnUrl = array_key_exists('return_url', $statePayload) ? $statePayload['return_url'] : add_query_arg(
+        'active_tab',
+        'mailbox_settings',
+        admin_url('admin.php?page=mst_mailing_list_add&list_action=edit&lid=' . intval($listId))
+    );
+    if(intval($statePayload['user_id']) !== get_current_user_id()){
+        wp_die(__('OAuth state does not match the current admin user session.', 'wp-mailster'));
+    }
+    if(isset($statePayload['provider']) && $statePayload['provider'] !== $provider->getProviderKey()){
+        wp_die(__('OAuth state does not match the expected provider.', 'wp-mailster'));
+    }
+
+    $List = new MailsterModelList($listId);
+    $mailingList = $List->getFormData();
+    if(!$mailingList || intval($mailingList->id) < 1){
+        wp_die(__('Mailing list not found for OAuth callback.', 'wp-mailster'));
+    }
+
+    if(intval($statePayload['server_id']) !== intval($mailingList->server_inb_id)
+        || $mailingList->mail_in_auth_mode !== MstConsts::MAIL_AUTH_MODE_OAUTH2){
+        wp_die(__('Mailbox settings changed during authorization. Please start the connection again.', 'wp-mailster'));
+    }
+
+    if(isset($_GET['error'])){
+        $errorMessage = $provider->getRefreshFailureMessage(array('error' => sanitize_text_field($_GET['error'])));
+        $provider->storeErrorForList($listId, $errorMessage, $mailingList);
+        wp_safe_redirect(add_query_arg($statusQueryArg, 'error', $returnUrl));
+        exit;
+    }
+
+    $code = isset($_GET['code']) ? sanitize_text_field($_GET['code']) : '';
+    if($code === ''){
+        $provider->storeErrorForList($listId, sprintf(__('No authorization code was returned by %s.', 'wp-mailster'), $provider->getProviderLabel()), $mailingList);
+        wp_safe_redirect(add_query_arg($statusQueryArg, 'error', $returnUrl));
+        exit;
+    }
+
+    $Server = new MailsterModelServer(intval($mailingList->server_inb_id));
+    $server = $Server->getFormData();
+    if(!$provider->isServerConfigured($server)){
+        wp_safe_redirect(add_query_arg($statusQueryArg, 'server_not_configured', $returnUrl));
+        exit;
+    }
+    if($redirectUri === null || trim((string)$redirectUri) === ''){
+        $redirectUri = admin_url('admin-post.php?action=' . $callbackAction);
+    }
+    $tokenData = $provider->exchangeAuthorizationCode($server, $code, $redirectUri);
+    if(!$provider->isValidTokenSet($tokenData)){
+        $errorMessage = $provider->getRefreshFailureMessage($tokenData);
+        $log->error('wpmst_oauth_callback provider '.$provider->getProviderKey().' token exchange failed for list '.$listId.': '.$errorMessage);
+        $provider->storeErrorForList($listId, $errorMessage, $mailingList);
+        wp_safe_redirect(add_query_arg($statusQueryArg, 'error', $returnUrl));
+        exit;
+    }
+
+    $saved = $provider->storeAuthorizationForList($mailingList, $tokenData);
+    wp_safe_redirect(add_query_arg($statusQueryArg, $saved ? 'connected' : 'error', $returnUrl));
+    exit;
+}
+
+add_action('admin_post_wpmst_google_oauth_disconnect', 'wpmst_google_oauth_disconnect');
+function wpmst_google_oauth_disconnect(){
+    wpmst_oauth_disconnect(MstConsts::OAUTH_PROVIDER_GOOGLE, 'oauth_google_status');
+}
+
+add_action('admin_post_wpmst_microsoft_oauth_disconnect', 'wpmst_microsoft_oauth_disconnect');
+function wpmst_microsoft_oauth_disconnect(){
+    wpmst_oauth_disconnect(MstConsts::OAUTH_PROVIDER_MICROSOFT, 'oauth_microsoft_status');
+}
+
+function wpmst_oauth_disconnect($providerKey, $statusQueryArg){
+    $listId = isset($_GET['lid']) ? intval($_GET['lid']) : 0;
+    $provider = MstFactory::getOAuthProvider($providerKey);
+    if(!$provider){
+        wp_die(__('Unsupported OAuth provider.', 'wp-mailster'));
+    }
+
+    check_admin_referer('mst_' . $provider->getProviderKey() . '_oauth_disconnect_' . $listId);
+
+    if(!current_user_can('manage_options')){
+        wp_die(sprintf(__( 'You do not have sufficient permissions to %s.', 'wp-mailster' ), sprintf(__('Disconnect %s OAuth mailbox', 'wp-mailster'), $provider->getProviderLabel())));
+    }
+
+    $result = $provider->disconnectMailingList($listId);
+
+    $returnUrl = add_query_arg(
+        'active_tab',
+        'mailbox_settings',
+        admin_url('admin.php?page=mst_mailing_list_add&list_action=edit&lid=' . intval($listId))
+    );
+    wp_safe_redirect(add_query_arg($statusQueryArg, $result === false ? 'disconnect_error' : 'disconnected', $returnUrl));
+    exit;
 }
 
 //ajax check serial key
@@ -1905,10 +2184,8 @@ function wpmst_admin_notice() {
         <input type="hidden" id="wpmst-licreavluate-nonce" value="<?php echo wp_create_nonce('wpmst_licreavluate'); ?>" />
         <script type="text/javascript">
             var callBackLicEval = function reEvaluationResult(response){
-                console.log(response);
                 if(response) {
                     var resultObject = jQuery.parseJSON(response);
-                    console.log(resultObject);
                     if(resultObject && resultObject.status == 0) {
                         jQuery('.wpmst-license-msg-notice').show(250);
                     } else {
@@ -1917,19 +2194,9 @@ function wpmst_admin_notice() {
                         var data = {
                             'action': 'wpmst_checkserial'
                         };
-                        jQuery.post(ajaxurl, data, function(resp){
-                            console.log(resp);
-                            var resultData = JSON.parse(resp);
-                            if(resultData) {
-                                console.log(resultData);
-                                console.log("license updated in the background");
-                            }else {
-                                console.log("Could not complete ajax request");
-                            }
-                        });
+                        jQuery.post(ajaxurl, data);
                     }
                 }else{
-                    console.log("Could not complete ajax request");
                     jQuery('.wpmst-license-msg-notice').show(250);
                 }
             };

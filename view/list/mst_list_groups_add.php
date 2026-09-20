@@ -130,10 +130,11 @@ for($i=0;$i<count($allGroups);$i++){
 $log->debug('mst_list_groups_add existingListGroups: '.print_r($existingListGroups, true));
 $log->debug('mst_list_groups_add nonListGroups: '.print_r($nonListGroups, true));
 $listData = $list->getData();
+$listName = (!empty($listData) && isset($listData[0]->name)) ? $listData[0]->name : __("Mailing List", 'wp-mailster');
 ?>
 <div class="mst_container">
 	<div class="wrap">
-		<h2><?php echo $listData[0]->name . " - " . __("Manage Groups", 'wp-mailster'); ?></h2>
+		<h2><?php echo esc_html($listName . " - " . __("Manage Groups", 'wp-mailster')); ?></h2>
         <?php $this->wpmst_print_messages($messages); ?>
 		<div id="mst_list_members" class="mst_listing mst_list_members">
 			<div class="wptl_container">

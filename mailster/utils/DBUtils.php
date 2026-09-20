@@ -298,7 +298,11 @@ class MstDBUtils
 		$log = MstFactory::getLogger();
 		global $wpdb;
 		$colExists 	= false;
-		$colData = self::getTableColumns($table);		
+		$colData = self::getTableColumns($table);
+		if(!is_array($colData) && !is_object($colData)){
+			$log->error('Could not inspect columns for table ' . $table . ' before trying to add column ' . $col);
+			return -1;
+		}
 		foreach ($colData as $valCol) {
 			if ($valCol->Field == $col) {
 				$colExists = true;

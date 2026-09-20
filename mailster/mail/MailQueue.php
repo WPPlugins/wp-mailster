@@ -622,7 +622,8 @@ class MstMailQueue
 				. ' AND '
 					. ' ( (is_locked=\'0\') '
 						. ' OR ((is_locked=\'1\') AND (last_lock < DATE_SUB(NOW(), INTERVAL 3 MINUTE)) )'
-					. ' )' 
+					. ' )'
+                . ' ORDER BY error_count ASC, last_lock ASC, mail_id ASC '
 				. $limitStr;
 		$recipients = $wpdb->get_results( $query );
 		$log->debug('getNextRecipientsInQueue Found ' . $wpdb->num_rows . ' recipients in queue for mail ' . $mailId);
@@ -717,49 +718,79 @@ class MstMailQueue
 		. ' LIMIT 1';
 		return  $wpdb->get_var( $query );
 	}
-	
-	public static function incrementError($mailId, $email, $maxSendAttempts){
-        global $wpdb;
-		$log = MstFactory::getLogger();
-		$errorCount = self::getErrorCountOfQueueMail($mailId, $email);
-		$log->debug('Increment error count for ' . $mailId 
-					. ', before: ' . $errorCount 
-					. ' (maxSendAttempts: ' .  $maxSendAttempts . ')');	
-		if(($errorCount + 1) < $maxSendAttempts){
-			// increment error and unlock message
-			$query = 'UPDATE ' . $wpdb->prefix . 'mailster_queued_mails'
-				. ' SET error_count=error_count+1,'
-				. ' is_locked=\'0\''
-				. ' WHERE mail_id = \'' . $mailId . '\''
-				. ' AND email = \'' . $wpdb->_real_escape($email) . '\''
-				. ' LIMIT 1';
-            $affRows = $wpdb->query( $query );
 
-			$query = 'UPDATE ' . $wpdb->prefix . 'mailster_mails'
-				. ' SET fwd_errors=fwd_errors+1'
-				. ' WHERE id = \'' . $mailId . '\'';
-            $affRows = $wpdb->query( $query );
-			
-			$mailSendErrorCount = self::getErrorCountOfMail($mailId);
-			if($mailSendErrorCount >= $maxSendAttempts){
-				// ####### SAVE SEND EVENT  ########
-				$sendEvents = MstFactory::getSendEvents();
-				$recipInfoArr = array("email" => $email);
-				$remainingRecipCount = self::getNumberOfQueueEntriesForMail($mailId); 
-				$sendEvents->sendingAbortedDueErrors($mailId, $recipInfoArr, $mailSendErrorCount, $maxSendAttempts, $remainingRecipCount);
-				// #################################
-			}
-		}else{			
-			// ####### SAVE SEND EVENT  ########
-			$sendEvents = MstFactory::getSendEvents();
-			$recipInfoArr = array("email" => $email);
-			$mailSendErrorCount = self::getErrorCountOfMail($mailId);
-			$sendEvents->recipientQueueRemovalDueErrors($mailId, $recipInfoArr, $errorCount, $mailSendErrorCount, $maxSendAttempts);
-			// #################################
-			
-			self::removeMailFromQueue($mailId, $email);
-		}
-	}	
+    public static function incrementMailError($mailId, $maxSendAttempts){
+        global $wpdb;
+        $log = MstFactory::getLogger();
+
+        $mailSendErrorCountBefore = self::getErrorCountOfMail($mailId);
+        $log->debug('Increment MAIL error count for mail ' . $mailId
+            . ', before: ' . $mailSendErrorCountBefore
+            . ' (maxSendAttempts: ' . $maxSendAttempts . ')');
+
+        $query = 'UPDATE ' . $wpdb->prefix . 'mailster_mails'
+            . ' SET fwd_errors = fwd_errors + 1'
+            . ' WHERE id = \'' . $mailId . '\''
+            . ' LIMIT 1';
+        $affRows = $wpdb->query($query);
+
+        $mailSendErrorCount = self::getErrorCountOfMail($mailId);
+        $log->debug('Increment MAIL error count for mail ' . $mailId
+            . ', after: ' . $mailSendErrorCount);
+
+        if($mailSendErrorCount >= $maxSendAttempts){
+            // ####### SAVE SEND EVENT  ########
+            $sendEvents = MstFactory::getSendEvents();
+            $remainingRecipCount = self::getNumberOfQueueEntriesForMail($mailId);
+            $sendEvents->sendingAbortedDueErrors(
+                $mailId,
+                null,
+                $mailSendErrorCount,
+                $maxSendAttempts,
+                $remainingRecipCount
+            );
+            // #################################
+        }
+
+        return $mailSendErrorCount;
+    }
+
+    public static function incrementRecipientError($mailId, $email, $maxSendAttempts){
+        global $wpdb;
+        $log = MstFactory::getLogger();
+
+        $errorCount = self::getErrorCountOfQueueMail($mailId, $email);
+        $log->debug('Increment RECIPIENT error count for ' . $mailId
+            . ', email: ' . $email
+            . ', before: ' . $errorCount
+            . ' (maxSendAttempts: ' . $maxSendAttempts . ')');
+
+        if(($errorCount + 1) < $maxSendAttempts){
+            // increment error and unlock message
+            $query = 'UPDATE ' . $wpdb->prefix . 'mailster_queued_mails'
+                . ' SET error_count = error_count + 1,'
+                . ' is_locked = \'0\''
+                . ' WHERE mail_id = \'' . $mailId . '\''
+                . ' AND email = \'' . $wpdb->_real_escape($email) . '\''
+                . ' LIMIT 1';
+            $affRows = $wpdb->query($query);
+        }else{
+            // ####### SAVE SEND EVENT  ########
+            $sendEvents = MstFactory::getSendEvents();
+            $recipInfoArr = array("email" => $email);
+            $mailSendErrorCount = self::getErrorCountOfMail($mailId);
+            $sendEvents->recipientQueueRemovalDueErrors(
+                $mailId,
+                $recipInfoArr,
+                $errorCount,
+                $mailSendErrorCount,
+                $maxSendAttempts
+            );
+            // #################################
+
+            self::removeMailFromQueue($mailId, $email);
+        }
+    }
 	
 	public static function sendingComplete($mailId){
 		global $wpdb;

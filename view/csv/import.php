@@ -95,10 +95,6 @@ if(isset($_POST['task']) && $_POST['task'] == "startimport") {
     $log->debug( 'Filepath: ' . $filePath );
     $log->debug( 'Uploaded: ' . ($uploaded ? 'Yes' : 'No') );
 
-    // Auto detect line endings, to deal with Mac line endings...
-    $oldLineEndingSetting = ini_get( 'auto_detect_line_endings' );
-    ini_set( 'auto_detect_line_endings', true );
-
     $autoFormatRecognized = false;
     $hasHeader = false;
     if($autoFormat){
@@ -220,7 +216,6 @@ if(isset($_POST['task']) && $_POST['task'] == "startimport") {
         }
         import();
     }
-    ini_set( 'auto_detect_line_endings', $oldLineEndingSetting );
 } else if(isset($_POST['task']) && $_POST['task'] == "saveimport") {
     $messages = saveimport();
 }

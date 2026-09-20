@@ -78,9 +78,10 @@ if(get_option('wpmst_cfg_uninstall_delete_data')) {
     unregister_setting( 'wp_mailster_settings', 'wpmst_cfg_include_body_in_blocked_bounced_notifies' );
     unregister_setting( 'wp_mailster_settings', 'wpmst_cfg_max_mails_per_hour' );
     unregister_setting( 'wp_mailster_settings', 'wpmst_cfg_max_mails_per_minute' );
-    unregister_setting( 'wp_mailster_settings', 'wpmst_cfg_wait_between_two_mails' );
-    unregister_setting( 'wp_mailster_settings', 'wpmst_cfg_imap_opentimeout' );
-    unregister_setting( 'wp_mailster_settings', 'wpmst_cfg_digest_format_html_or_plain' );
+	    unregister_setting( 'wp_mailster_settings', 'wpmst_cfg_wait_between_two_mails' );
+	    unregister_setting( 'wp_mailster_settings', 'wpmst_cfg_imap_opentimeout' );
+	    unregister_setting( 'wp_mailster_settings', 'wpmst_cfg_mailbox_backend' );
+	    unregister_setting( 'wp_mailster_settings', 'wpmst_cfg_digest_format_html_or_plain' );
     unregister_setting( 'wp_mailster_settings', 'wpmst_cfg_force_logging' );
     unregister_setting( 'wp_mailster_settings', 'wpmst_cfg_log_file_warning_size_mb' );
     unregister_setting( 'wp_mailster_settings', 'wpmst_cfg_last_mail_sent_at' );
@@ -128,9 +129,10 @@ if(get_option('wpmst_cfg_uninstall_delete_data')) {
     delete_option('wpmst_cfg_include_body_in_blocked_bounced_notifies' );
     delete_option('wpmst_cfg_max_mails_per_hour' );
     delete_option('wpmst_cfg_max_mails_per_minute' );
-    delete_option('wpmst_cfg_wait_between_two_mails' );
-    delete_option('wpmst_cfg_imap_opentimeout' );
-    delete_option('wpmst_cfg_digest_format_html_or_plain' );
+	    delete_option('wpmst_cfg_wait_between_two_mails' );
+	    delete_option('wpmst_cfg_imap_opentimeout' );
+	    delete_option('wpmst_cfg_mailbox_backend' );
+	    delete_option('wpmst_cfg_digest_format_html_or_plain' );
     delete_option('wpmst_cfg_force_logging' );
     delete_option('wpmst_cfg_log_file_warning_size_mb' );
     delete_option('wpmst_cfg_last_mail_sent_at' );

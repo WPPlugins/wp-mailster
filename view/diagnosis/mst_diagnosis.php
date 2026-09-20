@@ -24,8 +24,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 $log		= MstFactory::getLogger();
 $mstUtils 	= MstFactory::getUtils();
 $mstConfig	= MstFactory::getConfig();
-$env 		= MstFactory::getEnvironment();
-$dbUtils 	= MstFactory::getDBUtils();
+	$env 		= MstFactory::getEnvironment();
+	$mailboxBackendResolver = MstFactory::getMailboxBackendResolver();
+	$dbUtils 	= MstFactory::getDBUtils();
 $fileUtils 	= MstFactory::getFileUtils();
 $dateUtils  = MstFactory::getDateUtils();
 global $wpdb;
@@ -36,6 +37,54 @@ $Mailster = new MailsterModelMailster();
 $data = $Mailster->getData();
 $mstversion = mst_get_version();
 global $wp_version;
+	$oauthServerCount = intval($wpdb->get_var(
+	    "SELECT COUNT(*) FROM {$wpdb->prefix}mailster_servers
+	     WHERE server_type = " . intval(MstConsts::SERVER_TYPE_MAIL_INBOX) . "
+	     AND oauth_provider <> ''
+	     AND oauth_client_id <> ''
+	     AND oauth_client_secret <> ''"
+	));
+$oauthListCount = 0;
+$oauthConnectedListCount = 0;
+$oauthReconnectRequiredCount = 0;
+$oauthErrorListCount = 0;
+$oauthListRows = array();
+if(isset($data->lists) && is_array($data->lists)){
+    for($oauthListIdx = 0; $oauthListIdx < count($data->lists); $oauthListIdx++){
+	        $oauthList = $data->lists[$oauthListIdx];
+	        if(isset($oauthList->mail_in_auth_mode) && $oauthList->mail_in_auth_mode === MstConsts::MAIL_AUTH_MODE_OAUTH2){
+	            $oauthListCount++;
+	            $oauthProviderKey = isset($oauthList->mail_in_oauth_provider) ? trim((string)$oauthList->mail_in_oauth_provider) : MstConsts::OAUTH_PROVIDER_NONE;
+	            $oauthProvider = MstFactory::getOAuthProvider($oauthProviderKey);
+	            $oauthStatusKey = $oauthProvider ? $oauthProvider->getConnectionStatus($oauthList) : 'not_connected';
+	            $oauthStatusLabel = $oauthProvider ? $oauthProvider->getConnectionStatusLabel($oauthList) : __('Not connected', 'wp-mailster');
+	            if($oauthStatusKey === 'connected'){
+	                $oauthConnectedListCount++;
+	            }
+	            if($oauthStatusKey === 'reconnect_required'){
+	                $oauthReconnectRequiredCount++;
+	            }
+	            if($oauthStatusKey === 'error'){
+	                $oauthErrorListCount++;
+	            }
+            $oauthMailbox = '';
+            if(isset($oauthList->mail_in_oauth_connected_email) && trim((string)$oauthList->mail_in_oauth_connected_email) !== ''){
+                $oauthMailbox = trim((string)$oauthList->mail_in_oauth_connected_email);
+            }elseif(isset($oauthList->mail_in_user)){
+                $oauthMailbox = trim((string)$oauthList->mail_in_user);
+            }
+            $oauthListRows[] = array(
+	                'id' => isset($oauthList->id) ? intval($oauthList->id) : 0,
+	                'name' => isset($oauthList->name) ? (string)$oauthList->name : '',
+	                'provider' => $oauthProvider ? $oauthProvider->getProviderLabel() : ($oauthProviderKey !== '' ? $oauthProviderKey : __('Unknown', 'wp-mailster')),
+	                'mailbox' => $oauthMailbox,
+                'status' => $oauthStatusLabel,
+                'last_refresh' => isset($oauthList->mail_in_oauth_last_refresh) ? (string)$oauthList->mail_in_oauth_last_refresh : '',
+                'last_error' => isset($oauthList->mail_in_oauth_last_error) ? (string)$oauthList->mail_in_oauth_last_error : ''
+            );
+        }
+    }
+}
 ?>
 <script type="text/javascript">
     var callBackLicSubInfo = function subInfoResult(response){
@@ -161,14 +210,16 @@ global $wp_version;
                         echo 'imap_mime_header_decode (Test OK)';
                     }
                 }
-                if($env->imapExtensionInstalled()){
-                    if($env->charsetConversionFunctionAvailable()){
-                        mstCheck_imap_mime_header_decode();
-                    }
-                }else{
-            ?><span class="notice inline notice-error"><?php _e('No PHP IMAP Extension installed! Please have your hosting provider enable the PHP IMAP Module for you.', 'wp-mailster'); ?></span><?php
-                }
-            ?>
+	                if($mailboxBackendResolver->isPhpImapConfiguredOrResolved()){
+                        if($env->imapExtensionInstalled()){
+                            if($env->charsetConversionFunctionAvailable()){
+                                mstCheck_imap_mime_header_decode();
+                            }
+                        }else{
+	            ?><span class="notice inline notice-error"><?php _e('No PHP IMAP Extension installed! Please have your hosting provider enable the PHP IMAP Module for you.', 'wp-mailster'); ?></span><?php
+                        }
+	                }
+	            ?>
             <br/>
         </td>
         <td>&nbsp;</td>
@@ -198,19 +249,109 @@ global $wp_version;
         <td>&nbsp;</td>
     </tr>
     <tr>
+        <td width="150px" style="text-align:right;"><?php _e( 'Mailbox Backend', 'wp-mailster' ); ?>:</td>
+        <td width="450px"><?php
+            $configuredMailboxBackend = $mailboxBackendResolver->getConfiguredBackendKey();
+            echo $mailboxBackendResolver->getConfiguredBackendLabel();
+            if($configuredMailboxBackend === MstConsts::MAILBOX_BACKEND_AUTO){
+                echo ': '. $mailboxBackendResolver->getResolvedBackendLabel($configuredMailboxBackend);
+            }
+        ?></td>
+        <td>&nbsp;</td>
+    </tr>
+    <tr>
+	        <td width="150px" style="text-align:right;"><?php _e( 'OAuth Mailboxes', 'wp-mailster' ); ?>:</td>
+	        <td width="450px"><?php
+	            echo __('Configured inbox servers', 'wp-mailster') . ': ' . $oauthServerCount;
+	            echo '<br/>' . __('Mailing lists using OAuth 2.0', 'wp-mailster') . ': ' . $oauthListCount;
+	            echo '<br/>' . __('Connected OAuth mailboxes', 'wp-mailster') . ': ' . $oauthConnectedListCount;
+	            echo '<br/>' . __('Reconnect required', 'wp-mailster') . ': ' . $oauthReconnectRequiredCount;
+	            echo '<br/>' . __('OAuth lists with errors', 'wp-mailster') . ': ' . $oauthErrorListCount;
+	            echo '<br/>' . __('Google callback URL', 'wp-mailster') . ': ' . esc_html(admin_url('admin-post.php?action=wpmst_google_oauth_callback'));
+	            echo '<br/>' . __('Microsoft callback URL', 'wp-mailster') . ': ' . esc_html(plugins_url('oauth/microsoft/callback.php', dirname(dirname(dirname(__FILE__))) . '/wp-mailster.php'));
+	        ?></td>
+        <td>&nbsp;</td>
+    </tr>
+    <?php if(count($oauthListRows) > 0): ?>
+    <tr>
+	        <td width="150px" style="text-align:right;vertical-align:top;"><?php _e( 'OAuth Mailing Lists', 'wp-mailster' ); ?>:</td>
+        <td width="450px">
+            <table cellspacing="5">
+                <tr>
+	                    <th><?php _e( 'List', 'wp-mailster' ); ?></th>
+	                    <th><?php _e( 'Provider', 'wp-mailster' ); ?></th>
+	                    <th><?php _e( 'Mailbox', 'wp-mailster' ); ?></th>
+                    <th><?php _e( 'Status', 'wp-mailster' ); ?></th>
+                    <th><?php _e( 'Last refresh', 'wp-mailster' ); ?></th>
+                    <th><?php _e( 'Last error', 'wp-mailster' ); ?></th>
+                </tr>
+                <?php foreach($oauthListRows as $oauthListRow): ?>
+                <tr>
+                    <td>
+                        <?php if($oauthListRow['id'] > 0): ?>
+                            <a href="<?php echo esc_url(admin_url('admin.php?page=mst_mailing_list_add&list_action=edit&lid='.$oauthListRow['id'].'&active_tab=mailbox_settings')); ?>"><?php echo esc_html($oauthListRow['name']); ?></a>
+                        <?php else: ?>
+                            <?php echo esc_html($oauthListRow['name']); ?>
+                        <?php endif; ?>
+	                    </td>
+	                    <td><?php echo esc_html($oauthListRow['provider']); ?></td>
+	                    <td><?php echo esc_html($oauthListRow['mailbox']); ?></td>
+                    <td><?php echo esc_html($oauthListRow['status']); ?></td>
+                    <td><?php echo esc_html($oauthListRow['last_refresh']); ?></td>
+                    <td><?php echo esc_html($oauthListRow['last_error']); ?></td>
+                </tr>
+                <?php endforeach; ?>
+            </table>
+        </td>
+        <td>&nbsp;</td>
+    </tr>
+    <?php endif; ?>
+    <tr>
+        <td width="150px" style="text-align:right;"><?php _e( 'Webklex Backend', 'wp-mailster' ); ?>:</td>
+        <td width="450px"><?php echo $mailboxBackendResolver->isBackendAvailable(MstConsts::MAILBOX_BACKEND_WEBKLEX) ? __( 'Available', 'wp-mailster' ) : __( 'Not available', 'wp-mailster' ); ?>
+            <?php echo ' - ' . $mailboxBackendResolver->getBackendAvailabilityMessage(MstConsts::MAILBOX_BACKEND_WEBKLEX); ?></td>
+        <td>&nbsp;</td>
+    </tr>
+    <?php if($mailboxBackendResolver->isWebklexConfiguredOrResolved()): ?>
+    <tr>
+        <td width="150px" style="text-align:right;">&nbsp;</td>
+        <td width="450px"><?php
+            echo __('Bundled library', 'wp-mailster') . ': webklex/php-imap 4.1.2';
+        ?></td>
+        <td>&nbsp;</td>
+    </tr>
+    <?php endif; ?>
+    <tr>
+        <td width="150px" style="text-align:right;"><?php _e( 'PHP IMAP Backend', 'wp-mailster' ); ?>:</td>
+        <td width="450px"><?php echo $mailboxBackendResolver->isBackendAvailable(MstConsts::MAILBOX_BACKEND_PHP_IMAP) ? __( 'Available', 'wp-mailster' ) : __( 'Not available', 'wp-mailster' ); ?>
+            <?php echo ' - ' . $mailboxBackendResolver->getBackendAvailabilityMessage(MstConsts::MAILBOX_BACKEND_PHP_IMAP); ?></td>
+        <td>&nbsp;</td>
+    </tr>
+    <tr>
         <td width="150px" style="text-align:right;"><?php _e( 'IMAP', 'wp-mailster' ); ?>:</td>
         <td width="450px"><?php echo $env->imapExtensionInstalled() ? __( 'Loaded', 'wp-mailster' ) : __( 'No', 'wp-mailster' ); ?></td>
         <td>&nbsp;</td>
     </tr>
-    <?php if($env->imapExtensionInstalled()): ?>
+    <?php if($mailboxBackendResolver->isPhpImapConfiguredOrResolved()): ?>
     <tr>
         <td width="150px" style="text-align:right;">&nbsp;</td>
-        <td width="450px"><?php echo __( 'Open mailbox timeout', 'wp-mailster' ) . ': ' . $mstConfig->getMailboxOpenTimeout() . ' (' . __( 'Global setting', 'wp-mailster' ) . ': ' .imap_timeout(IMAP_OPENTIMEOUT) . ')'; ?></td>
+        <td width="450px"><?php
+            echo __( 'Open mailbox timeout', 'wp-mailster' ) . ': ' . $mstConfig->getMailboxOpenTimeout();
+            if($env->imapExtensionInstalled()){
+                echo ' (' . __( 'Global setting', 'wp-mailster' ) . ': ' . imap_timeout(IMAP_OPENTIMEOUT) . ')';
+            }
+        ?></td>
         <td>&nbsp;</td>
     </tr>
     <tr>
         <td width="150px" style="text-align:right;">&nbsp;</td>
-        <td width="450px"><pre><?php echo $env->getImapVersion(); ?></pre></td>
+        <td width="450px"><?php
+            if($env->imapExtensionInstalled()){
+                echo '<pre>' . $env->getImapVersion() . '</pre>';
+            }else{
+                ?><span class="notice inline notice-error"><?php _e('PHP IMAP is selected or currently resolved, but the extension is not installed.', 'wp-mailster'); ?></span><?php
+            }
+        ?></td>
         <td>&nbsp;</td>
     </tr>
     <?php endif; ?>
