@@ -170,7 +170,7 @@ $groups = $Group->getAll();
 					} else {
                         $userData = MstFactory::getUserModel()->getUserData($sid, $is_core_user);
                     ?>
-                        <h3><?php echo $userData->name.' ('.$userData->email.')' ?> <a href="<?php echo get_edit_user_link( $sid ); ?>"><?php _e("Edit WordPress User", "wpsmt-mailster"); ?></a></h3>
+                        <h3><?php echo esc_html($userData->name.' ('.$userData->email.')'); ?> <a href="<?php echo esc_url(get_edit_user_link( $sid )); ?>"><?php _e("Edit WordPress User", "wpsmt-mailster"); ?></a></h3>
 
 					<?php } ?>
 				</tbody>

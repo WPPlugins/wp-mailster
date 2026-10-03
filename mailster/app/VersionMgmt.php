@@ -24,13 +24,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	class MstVersionMgmt
 	{
         const MST_PT_NAME = 'WP Mailster Free';
-        const MST_PT_DATE = 'September 2026';
+        const MST_PT_DATE = 'October 2026';
 
         const MST_PT_TOP = '1';
         const MST_PT_SUB = '9';
-        const MST_PT_FIX = '0';
+        const MST_PT_FIX = '1';
         const MST_PT_BET = '-';
-        const MST_PT_BLD = '295';
+        const MST_PT_BLD = '296';
 
 		const MST_FT_REC_OCT    = '62';
         const MST_FT_MLT_OCT    = '3';

@@ -225,7 +225,7 @@ if($haveDoneActions){
                             <div class="ms2side__select">
                                 <select name="from[]" id="multiselect" class="form-control" size="8" multiple="multiple"><?php
                                     foreach( $nonMembers as $nonMember ) {
-                                        ?><option value="<?php echo $nonMember->userIdValue; ?>"><?php echo $nonMember->userName . '&lt;'.$nonMember->Email.'&gt; ('. $nonMember->userType . ')'; ?></option><?php } ?>
+                                        ?><option value="<?php echo esc_attr($nonMember->userIdValue); ?>"><?php echo esc_html($nonMember->userName . '<'.$nonMember->Email.'> ('. $nonMember->userType . ')'); ?></option><?php } ?>
                                 </select>
                             </div>
 
@@ -239,7 +239,7 @@ if($haveDoneActions){
                             <div class="ms2side__select">
                                 <select name="to[]" id="multiselect_to" class="form-control" size="8" multiple="multiple"><?php
                                     foreach( $existingMembers as $listMember ) {
-                                    ?><option value="<?php echo $listMember->userIdValue; ?>"><?php echo $listMember->userName . '&lt;'.$listMember->Email.'&gt; ('. $listMember->userType . ')'; ?></option><?php } ?>
+                                    ?><option value="<?php echo esc_attr($listMember->userIdValue); ?>"><?php echo esc_html($listMember->userName . '<'.$listMember->Email.'> ('. $listMember->userType . ')'); ?></option><?php } ?>
                                 </select>
                             </div>
                         </div>

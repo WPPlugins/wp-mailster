@@ -201,7 +201,7 @@ $options = $Group->getFormData();
                                 $userIdValue = $nonMember->uid . '-' . $nonMember->is_core_user;
                                 $userType = (( isset( $nonMember->is_core_user ) && ($nonMember->is_core_user==1)) ? 'WP User' : 'Mailster');
                                 $userName = ($nonMember->Name == "" ) ? __("(no name)", 'wp-mailster') : $nonMember->Name;
-                                ?><option value="<?php echo $userIdValue; ?>"><?php echo $userName . '&lt;'.$nonMember->Email.'&gt; ('. $userType . ')'; ?></option><?php } ?>
+                                ?><option value="<?php echo esc_attr($userIdValue); ?>"><?php echo esc_html($userName . '<'.$nonMember->Email.'> ('. $userType . ')'); ?></option><?php } ?>
                         </select>
                     </div>
 
@@ -218,7 +218,7 @@ $options = $Group->getFormData();
                                 $userIdValue = $listmember->uid . '-' . $listmember->is_core_user;
                                 $userType = (( isset( $listmember->is_core_user ) && ($listmember->is_core_user==1)) ? 'WP User' : 'Mailster');
                                 $userName = ($listmember->Name == "" ) ? __("(no name)", 'wp-mailster') : $listmember->Name;
-                                ?><option value="<?php echo $userIdValue; ?>"><?php echo $userName . '&lt;'.$listmember->Email.'&gt; ('. $userType . ')'; ?></option><?php } ?>
+                                ?><option value="<?php echo esc_attr($userIdValue); ?>"><?php echo esc_html($userName . '<'.$listmember->Email.'> ('. $userType . ')'); ?></option><?php } ?>
                         </select>
                     </div>
                 </div>

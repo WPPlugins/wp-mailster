@@ -1,9 +1,9 @@
 === WP Mailster ===
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, mailman, group email
-Tested up to: 7.1
+Tested up to: 7.1.2
 Requires PHP: 7.4
-Stable tag: 1.9.0.0
+Stable tag: 1.9.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,7 +24,7 @@ Unlike newsletter plugins this allows true two-way communication via email.
 
 ### Features
 * group communication through email
-* supports POP3/IMAP mailboxes and Google/Microsoft OAuth 2.0 for incoming IMAP mail
+* usable with any POP3/IMAP email account
 * recipients can be managed in the WordPress admin area
 * users can subscribe/unsubscribe through widgets on the website
 * all WP users can be chosen as recipients, additional recipients can be stored (without having to create them as WP users)
@@ -69,6 +69,7 @@ This is often the case when you use your own mailing server (with a self-signed 
 WP Mailster requires PHP 7.4 or newer for all mailbox backends.
 The legacy PHP IMAP backend needs the PHP IMAP extension for both IMAP and POP3. Ask your web host to enable it if you use this backend.
 The bundled Webklex backend can access IMAP mailboxes without the PHP IMAP extension. It requires PHP 7.4 or newer, the OpenSSL, mbstring, iconv and fileinfo extensions, and JSON support.
+WP Mailster 1.9.0 supports PHP 8.4 and 8.5 using this Webklex backend for IMAP mailboxes. The PHP IMAP extension was removed from the bundled PHP distribution in PHP 8.4 and moved to PECL; Webklex removes the need to install it for IMAP access. POP3 mailboxes still require the legacy backend and the PHP IMAP extension.
 Automatic backend selection prefers the legacy PHP IMAP backend when available. Google and Microsoft OAuth inboxes use Webklex.
 
 = How do I connect a Google or Microsoft inbox with OAuth? =
@@ -126,11 +127,17 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 == Changelog ==
 
+= 1.9.1 =
+*Release Date - October 3rd, 2026*
+*   [Bug Fix] Fix stored Cross-Site Scripting (XSS) in subscriber names displayed in administration screens
+*   [Bug Fix] Require administrative permissions to view and change mail server settings
+
 = 1.9.0 =
 *Release Date - September 20th, 2026*
 *   [Improvement] Raise the minimum PHP version from 5.6 to 7.4
 *   [Feature] Add Google and Microsoft OAuth 2.0 authentication for incoming IMAP mailboxes
 *   [Feature] Add a Webklex mailbox backend for IMAP access without the PHP IMAP extension (requires PHP 7.4 or newer)
+*   [Improvement] Support PHP 8.4 and 8.5 through the bundled Webklex PHP-IMAP library, without requiring the PHP IMAP extension for IMAP mailboxes
 *   [Improvement] Improve MIME header decoding, attachment filenames, inline images and nested email handling
 *   [Improvement] Improve calendar invitation handling and show event summaries
 *   [Improvement] Prioritize recipients with fewer send errors when processing the mail queue
@@ -237,6 +244,9 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 
 == Upgrade Notice ==
+= 1.9.1 =
+Security update: fixes stored XSS in subscriber names and restricts mail server administration to users with the manage_options capability. Update promptly.
+
 = 1.9.0 =
 Requires PHP 7.4 or newer for all installations; upgrade PHP before updating WP Mailster. Adds Google/Microsoft inbox OAuth and the Webklex IMAP backend. Existing password-based mailbox settings remain available. Includes mailbox, attachment and queue improvements.
 
@@ -248,9 +258,3 @@ Fix SQL injection vulnerability, Fix thread/reference shortening, Avoid PHP warn
 
 = 1.8.21 =
 Fix Cross-Site Scripting (XSS) vulnerability
-
-= 1.8.20 =
-Add confirm delete dialog for list views, Sender/SMTP connection check fixed, Do not save attachment(s) when saving mail fails, Fix subscribe/unsubscribe widget
-
-= 1.8.19 =
-Fix issue in subscribe/unsubscribe shortcodes introduced in v1.8.18

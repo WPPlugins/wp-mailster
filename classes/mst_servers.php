@@ -299,6 +299,9 @@ class Mst_servers extends Mst_WP_List_Table {
 	}
 
 	public function process_bulk_action() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( __('You do not have sufficient permissions to manage mail servers.', 'wp-mailster'), '', array('response' => 403) );
+        }
 
 		//Detect when a bulk action is being triggered...
 		switch ($this->current_action()) {

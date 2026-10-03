@@ -114,7 +114,7 @@ $log->debug('digest_mgmt digest: '.print_r($digest, true));
 ?>
 <div class="mst_container">
 	<div class="wrap">
-		<h2><?php echo $listData[0]->name . " - " . $username . " - " .__("Manage Digest", 'wp-mailster'); ?></h2>
+		<h2><?php echo esc_html($listData[0]->name . " - " . $username . " - " .__("Manage Digest", 'wp-mailster')); ?></h2>
 		<?php $this->wpmst_print_messages($messages); ?>
 		<div id="mst_digest_management" class="mst_listing mst_digest_management">
 			<div class="wptl_container">
@@ -127,7 +127,7 @@ $log->debug('digest_mgmt digest: '.print_r($digest, true));
                                     <label for="user_name"><?php echo __("Mailing List", 'wp-mailster'); ?> </label>
                                 </th>
                                 <td>
-                                    <?php echo $listData[0]->name ; ?>
+                                    <?php echo esc_html($listData[0]->name); ?>
                                 </td>
                             </tr>
                             <tr class="">
@@ -143,7 +143,7 @@ $log->debug('digest_mgmt digest: '.print_r($digest, true));
                                     <label for="user_name"><?php echo __("Name", 'wp-mailster'); ?> </label>
                                 </th>
                                 <td>
-                                    <?php echo $username; ?>
+                                    <?php echo esc_html($username); ?>
                                 </td>
                             </tr>
                             <tr class="">
@@ -151,7 +151,7 @@ $log->debug('digest_mgmt digest: '.print_r($digest, true));
                                     <label for="user_email"><?php echo __("Email", 'wp-mailster'); ?> </label>
                                 </th>
                                 <td>
-                                    <?php echo $userData->email; ?>
+                                    <?php echo esc_html($userData->email); ?>
                                 </td>
                             </tr>
                             <tr class="">

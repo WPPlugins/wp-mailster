@@ -1,10 +1,16 @@
 == Changelog ==
 
+= 1.9.1 =
+*Release Date - October 3rd, 2026*
+*   [Bug Fix] Fix stored Cross-Site Scripting (XSS) in subscriber names displayed in administration screens
+*   [Bug Fix] Require administrative permissions to view and change mail server settings
+
 = 1.9.0 =
 *Release Date - September 20th, 2026*
 *   [Improvement] Raise the minimum PHP version from 5.6 to 7.4
 *   [Feature] Add Google and Microsoft OAuth 2.0 authentication for incoming IMAP mailboxes
 *   [Feature] Add a Webklex mailbox backend for IMAP access without the PHP IMAP extension (requires PHP 7.4 or newer)
+*   [Improvement] Support PHP 8.4 and 8.5 through the bundled Webklex PHP-IMAP library, without requiring the PHP IMAP extension for IMAP mailboxes
 *   [Improvement] Improve MIME header decoding, attachment filenames, inline images and nested email handling
 *   [Improvement] Improve calendar invitation handling and show event summaries
 *   [Improvement] Prioritize recipients with fewer send errors when processing the mail queue

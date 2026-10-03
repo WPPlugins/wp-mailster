@@ -5,7 +5,7 @@
  * Description: The Mailing List Plugin For WordPress
  * Author: brandtoss
  * Author URI: https://www.wpmailster.com
- * Version: 1.9.0.0
+ * Version: 1.9.1.0
  * License: GPL-2.0+
  * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
  * Requires at least: 5.3
@@ -165,7 +165,7 @@ class wpmst_mailster {
                 $log->info('mst_setup No wpmst_cfg_mailster_db_version');
                 mailster_install_or_update();
             }else{
-                $currentVersion = "1.9.0.0";
+                $currentVersion = "1.9.1.0";
                 $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
                 if(version_compare($dbVersion, $currentVersion, '<')){
                     $log->info('mst_setup DB version '.$dbVersion.' smaller than current version '.$currentVersion);
@@ -352,9 +352,9 @@ class wpmst_mailster {
 		add_action( "load-$hook", array( $this, 'mst_queued_screen_option' ) );
 
 		//server page
-		$hook = add_submenu_page ('wpmst_mailster_intro', __('Servers','wp-mailster'), __('Servers', 'wp-mailster'), $admin_level, 'mst_servers', array ($this, 'mst_servers_page'));
+		$hook = add_submenu_page ('wpmst_mailster_intro', __('Servers','wp-mailster'), __('Servers', 'wp-mailster'), 'manage_options', 'mst_servers', array ($this, 'mst_servers_page'));
 		add_action( "load-$hook", array( $this, 'mst_servers_screen_option' ) );
-		$hook = add_submenu_page('wpmst_mailster_intro', __('Add Server','wp-mailster'), __('Add Server', 'wp-mailster'), $admin_level, 'mst_servers_add',array($this,'mst_servers_add'));
+		$hook = add_submenu_page('wpmst_mailster_intro', __('Add Server','wp-mailster'), __('Add Server', 'wp-mailster'), 'manage_options', 'mst_servers_add',array($this,'mst_servers_add'));
 
 		//user page
 		$hook = add_submenu_page ('wpmst_mailster_intro', __('Users','wp-mailster'), __('Users', 'wp-mailster'), $admin_level, 'mst_users', array ($this, 'mst_users_page'));
@@ -756,6 +756,9 @@ Archived Emails
 	 * Servers Page
 	 */
 	public function mst_servers_page() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( __('You do not have sufficient permissions to manage mail servers.', 'wp-mailster'), '', array('response' => 403) );
+        }
         $this->wpmst_ensure_list_table_object('server_obj', 'mst_servers.php', 'Mst_servers');
 		if( isset($_GET['subpage']) && $_GET['subpage'] == "edit") {
 			$this->mst_servers_add();
@@ -794,7 +797,10 @@ Archived Emails
 	 * Servers Screen options
 	 */
 	public function mst_servers_screen_option() {
-		
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( __('You do not have sufficient permissions to manage mail servers.', 'wp-mailster'), '', array('response' => 403) );
+        }
+
 		$option = 'per_page';
 		$args   = array(
 			'label'   => 'Servers',

@@ -21,6 +21,10 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit; // Not the droids
 }
 
+if ( ! current_user_can( 'manage_options' ) ) {
+    wp_die( __('You do not have sufficient permissions to manage mail servers.', 'wp-mailster'), '', array('response' => 403) );
+}
+
 require_once $this->WPMST_PLUGIN_DIR."/models/MailsterModelList.php";
 include_once $this->WPMST_PLUGIN_DIR."/models/MailsterModelServer.php";
 

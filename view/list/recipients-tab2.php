@@ -70,17 +70,17 @@ if ( ! defined( 'ABSPATH' ) ) {
                     $link = sprintf(
                         '<a href="?page=mst_users_add&amp;user_action=%s&amp;sid=%s&amp;core=%d&amp;_wpnonce=%s" title="%s">%s</a>',
                         'edit',
-                        $single_tm->user_id,
+                        absint($single_tm->user_id),
                         $single_tm->is_core_user,
-                        $editNonce,
-                        __('Edit User', 'wp-mailster').': '.$single_tm->userName,
-                        $single_tm->userName
+                        esc_attr($editNonce),
+                        esc_attr(__('Edit User', 'wp-mailster').': '.$single_tm->userName),
+                        esc_html($single_tm->userName)
                     );
 					?>
 					<tr>
 						<td class="post-title page-title column-title"><?php echo $index++; ?></td>
 						<td><?php echo $link; ?></td>
-						<td><?php echo $single_tm->email; ?></td>
+						<td><?php echo esc_html($single_tm->email); ?></td>
                         <td><?php echo ($single_tm->is_core_user === true || $single_tm->is_core_user == 1) ? 'WordPress' : 'WP Mailster'; ?></td>
 					</tr>
 					<?php

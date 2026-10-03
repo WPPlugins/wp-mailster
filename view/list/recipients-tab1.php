@@ -74,8 +74,8 @@ MstFactory::getLogger()->debug('Recipients in tab1: '.print_r($allRecipients, tr
                         } else {
                             $userName = $recipient->name;
                         }
-                        echo $userName; ?></td>
-					<td><?php echo $recipient->email; ?></td>
+                        echo esc_html($userName); ?></td>
+					<td><?php echo esc_html($recipient->email); ?></td>
                     <?php if(MstFactory::getV()->getFtSetting(MstVersionMgmt::MST_FT_ID_DIGEST)): ?>
                         <td><a href="<?php echo $digestLink; ?>" title="<?php echo __('Edit Digest', 'wp-mailster'); ?>"><?php echo $recipient->digestChoiceStr; ?></a></td>
                     <?php endif; ?>
