@@ -1,9 +1,9 @@
 === WP Mailster ===
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, mailman, group email
-Tested up to: 7.1.2
+Tested up to: 7.1.3
 Requires PHP: 7.4
-Stable tag: 1.9.1.0
+Stable tag: 1.9.2.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,12 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 == Changelog ==
 
+= 1.9.2 =
+*Release Date - October 18th, 2026*
+*   [Bug Fix] Harden email attachment storage to prevent executable file uploads while retaining original filenames and existing archives
+*   [Bug Fix] Fix stored Cross-Site Scripting (XSS) in email headers and web previews
+*   [Bug Fix] Restrict CSV import/export to administrative users and server-file imports to CSV files in the uploads directory
+
 = 1.9.1 =
 *Release Date - October 3rd, 2026*
 *   [Bug Fix] Fix stored Cross-Site Scripting (XSS) in subscriber names displayed in administration screens
@@ -244,6 +250,9 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 
 == Upgrade Notice ==
+= 1.9.2 =
+Security update: hardens attachment storage, fixes stored mail XSS and restricts CSV tools to administrators. Existing archives and blocked/bounce attachments remain available. Server CSV files must be in uploads; unsafe HTML is removed from web previews. Update promptly.
+
 = 1.9.1 =
 Security update: fixes stored XSS in subscriber names and restricts mail server administration to users with the manage_options capability. Update promptly.
 
@@ -255,6 +264,3 @@ Avoid PHP deprecation warnings, Avoid PHP warnings with PHP 8.3+
 
 = 1.8.22 =
 Fix SQL injection vulnerability, Fix thread/reference shortening, Avoid PHP warnings
-
-= 1.8.21 =
-Fix Cross-Site Scripting (XSS) vulnerability

@@ -1661,8 +1661,7 @@ class MstMailUtils
 		}
 
         $log->debug('replaceContentIdsWithAttachments, attachs: '.print_r($attachs, true));
-        $uploads = wp_upload_dir();
-        $uploadUrl = $uploads['baseurl'];
+        $attachUtils = MstFactory::getAttachmentsUtils();
 		for($i=0; $i < count($cids); $i++){
 			$cId = $cids[$i];					
 			for($j=0; $j < count($attachs); $j++){
@@ -1670,11 +1669,10 @@ class MstMailUtils
 				$contentId = $attach->content_id;
 				if( !is_null($contentId) && (trim($contentId) !== '' )){
 					if($contentId === $cId){
-						$fPath = str_replace('\\', '/', ($attach->filepath."/"));
-						$fPath = $fPath.$attach->filename;
-						$fPath = rawurlencode($fPath);
-						$fPath = str_replace('%2F', '/', $fPath);
-                        $fileUri = $uploadUrl.$fPath;
+                        $fileUri = $attachUtils->getAttachmentUrl($attach);
+                        if($fileUri === false){
+                            continue;
+                        }
                         $log->debug('replaceContentIdsWithAttachments, $fPath: '.$fileUri);
 						$content = str_replace($cidPattern.$cId, '"'.$fileUri, $content);
 					}

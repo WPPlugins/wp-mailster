@@ -21,6 +21,11 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit; // Not the droids
 }
 
+
+if(!current_user_can('manage_options')){
+    wp_die(__('You do not have sufficient permissions to import or export users.', 'wp-mailster'), '', array('response' => 403));
+}
+
 $mstUtils = MstFactory::getUtils();
 if(isset($_POST['exportsource'])) {
     $exportSource = sanitize_text_field($_POST['exportsource']);

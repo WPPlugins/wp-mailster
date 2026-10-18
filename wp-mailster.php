@@ -5,7 +5,7 @@
  * Description: The Mailing List Plugin For WordPress
  * Author: brandtoss
  * Author URI: https://www.wpmailster.com
- * Version: 1.9.1.0
+ * Version: 1.9.2.0
  * License: GPL-2.0+
  * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
  * Requires at least: 5.3
@@ -165,7 +165,7 @@ class wpmst_mailster {
                 $log->info('mst_setup No wpmst_cfg_mailster_db_version');
                 mailster_install_or_update();
             }else{
-                $currentVersion = "1.9.1.0";
+                $currentVersion = "1.9.2.0";
                 $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
                 if(version_compare($dbVersion, $currentVersion, '<')){
                     $log->info('mst_setup DB version '.$dbVersion.' smaller than current version '.$currentVersion);
@@ -335,7 +335,8 @@ class wpmst_mailster {
 		$admin_level = 'edit_posts';
 		$user_level  = 'read';
 		/* Adding menus */
-		add_menu_page(__('WP Mailster','wp-mailster'), __('WP Mailster', 'wp-mailster'), $admin_level, 'wpmst_mailster_intro', array($this,'wpmst_mailster_intro'), "dashicons-email-alt");
+		$introHook = add_menu_page(__('WP Mailster','wp-mailster'), __('WP Mailster', 'wp-mailster'), $admin_level, 'wpmst_mailster_intro', array($this,'wpmst_mailster_intro'), "dashicons-email-alt");
+        add_action('load-' . $introHook, array($this, 'wpmst_require_csv_access'));
 		
 		//mailing list page
 		$hook = add_submenu_page ('wpmst_mailster_intro', __('Mailing Lists','wp-mailster'), __('Mailing Lists', 'wp-mailster'), $admin_level, 'mst_mailing_lists', array ($this, 'mst_mailing_list_page'));
@@ -1209,7 +1210,16 @@ Archived Emails
 
 
 
+    public function wpmst_require_csv_access(){
+        if(isset($_GET['subpage']) && in_array($_GET['subpage'], array('import', 'export'), true)){
+            if(!current_user_can('manage_options')){
+                wp_die(__('You do not have sufficient permissions to import or export users.', 'wp-mailster'), '', array('response' => 403));
+            }
+        }
+    }
+
 	public function wpmst_mailster_intro(){
+        $this->wpmst_require_csv_access();
 		if( isset( $_GET['subpage']) && $_GET['subpage'] == "diagnosis") {
 			if( isset( $_GET['action']) && $_GET['action'] == "fixdb") {
 				include $this->WPMST_PLUGIN_DIR."/view/diagnosis/fixcollation.php";
@@ -2126,15 +2136,20 @@ add_action( 'plugins_loaded', function() {
                     die('Not allowed to download attachment [F]');
                 }
             }
-            $upload_dir = wp_upload_dir();
-            $filePath = $upload_dir['basedir'].$attach->filepath.DIRECTORY_SEPARATOR.$attach->filename;
+            $filePath = $attachUtils->getAttachmentAbsoluteFilePath($attach);
+            if($filePath === false || !is_file($filePath) || !is_readable($filePath)){
+                wp_die(__('Attachment not found.', 'wp-mailster'), '', array('response' => 404));
+            }
             $fileName = $attach->filename;
         }
         if(!is_null($filePath)){
             // $log->debug('Download '.$fileName.' in '.$filePath);
             header('Content-Description: File Transfer');
             header('Content-Type: application/octet-stream');
-            header('Content-Disposition: attachment; filename="' . rawurldecode( $fileName ) . '"' );
+            $downloadName = preg_replace('/[\x00-\x1f\x7f]/', '', rawurldecode($fileName));
+            $downloadName = str_replace(array('\\', '"'), array('\\\\', '\\"'), $downloadName);
+            header('Content-Disposition: attachment; filename="' . $downloadName . '"');
+            header('X-Content-Type-Options: nosniff');
             header('Content-Transfer-Encoding: binary' );
             header('Expires: 0');
             header('Cache-Control: must-revalidate, post-check=0, pre-check=0' );

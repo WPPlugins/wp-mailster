@@ -21,6 +21,11 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit; // Not the droids
 }
 
+
+if(!current_user_can('manage_options')){
+    wp_die(__('You do not have sufficient permissions to import or export users.', 'wp-mailster'), '', array('response' => 403));
+}
+
 $users = null;
 $inputVarOffset = 40;
 
@@ -75,7 +80,8 @@ if(isset($_POST['task']) && $_POST['task'] == "startimport") {
         if ( ! function_exists( 'wp_handle_upload' ) ) {
             require_once( ABSPATH . 'wp-admin/includes/file.php' );
         }
-        $result = wpmst_parse_file_errors( $_FILES['filepath_local'] );
+        $uploadedfile = isset($_FILES['filepath_local']) ? $_FILES['filepath_local'] : array();
+        $result = wpmst_parse_file_errors($uploadedfile);
 
         if ( $result['error'] ) {
             $log->error( 'ERROR when checking parse file errors: ' . $result['error'] );
@@ -84,20 +90,23 @@ if(isset($_POST['task']) && $_POST['task'] == "startimport") {
             //do the import
             $uploaded = true;
         }
-        $uploadedfile = $_FILES['filepath_local'];
-        $filePath = $_FILES["filepath_local"]["tmp_name"];
+        $filePath = $uploaded ? $uploadedfile['tmp_name'] : false;
+    } elseif($dataSource === 'server_file') {
+        $filePath = MstFactory::getFileUtils()->getCsvImportPath($filePath);
+        $uploaded = ($filePath !== false);
+        if(!$uploaded){
+            $messages[] = __('Select a readable CSV file inside the WordPress uploads directory.', 'wp-mailster');
+        }
     } else {
-        $log->debug( 'Source: Server file, NO need to upload' );
-        // server file, should be uploaded
-        $uploaded = true;
-        $filePath = get_home_path() . "/" . $filePath; // source file for import
+        $filePath = false;
+        $messages[] = __('Invalid import source.', 'wp-mailster');
     }
     $log->debug( 'Filepath: ' . $filePath );
     $log->debug( 'Uploaded: ' . ($uploaded ? 'Yes' : 'No') );
 
     $autoFormatRecognized = false;
     $hasHeader = false;
-    if($autoFormat){
+    if($uploaded && $autoFormat){
         $maxLinesToCheck = 5;
         $filePointer = @fopen($filePath, "r");
         $lines = array();
@@ -106,6 +115,7 @@ if(isset($_POST['task']) && $_POST['task'] == "startimport") {
             while( ($line = fgets($filePointer, 500)) !== false && $currLine++ <= $maxLinesToCheck){
                 $lines[] = $line;
             }
+            fclose($filePointer);
         }
         $formatObject = detectCSVformat($lines);
         if($formatObject){
@@ -123,20 +133,22 @@ if(isset($_POST['task']) && $_POST['task'] == "startimport") {
         if ( $filePointer ) {
             $i = 0;
             $users = array();
+            $lineNumber = 0;
             $log->debug( 'Got file handle of file ' . $filePath );
             $log->debug( 'Working with delimiter: ' . $delimiter );
             while ( ( $data = fgetcsv( $filePointer, 500, $delimiter ) ) !== false ) {
+                $lineNumber++;
                 if($hasHeader){
                     $log->debug('File format has header, thus skip first line');
                     if ( ( $data = fgetcsv( $filePointer, 500, $delimiter ) ) === false ) {
                         break; // leave when no more lines
                     }
+                    $lineNumber++;
                     $hasHeader = false; // set to false since we already skipped this line
                 }
                 if ( ! is_null( $data ) ) {
                     $log->debug( 'Data No ' . $i . ' #cols: ' . count( $data ) );
                     if(isset($data[0]) && (isset($data[1]) || (strtolower($dataorder) === 'email_only')))	{
-                        $users[$i] = array();
 
                         $firstEnc  = mb_detect_encoding( $data[0] . ' ', 'UTF-8, ISO-8859-1, ISO-8859-15' );
                         if ( $firstEnc == 'UTF-8' ) {
@@ -176,11 +188,11 @@ if(isset($_POST['task']) && $_POST['task'] == "startimport") {
                             $users[ $i ]['email'] = $email;
                             $i ++;
                         } else {
-                            $log->debug( 'CSV file contains for user "' . $name . '" invalid email: ' . $email );
-                            $messages[] = 'CSV file contains for user "' . $name . '" invalid email: ' . $email. '<br>';
+                            $log->debug('CSV import: invalid email in row ' . $lineNumber);
+                            $messages[] = sprintf(__('CSV row %d contains an invalid email address.', 'wp-mailster'), $lineNumber);
                         }
                     } else {
-                        $log->debug( 'Skipping incomplete line: ' . print_r( $data, true ) );
+                        $log->debug('CSV import: incomplete row ' . $lineNumber);
                     }
                 } else {
                     $log->debug( 'Skipping invalid line' );
@@ -601,12 +613,12 @@ function saveimport()
 										<input type="radio" name="datasource" value="server_file" id="server_file" />
 									</td>
 									<td width="100px" style="text-align:left;">
-										<label for="filepath" title="<?php _e("Path relative to WordPress's base directory (e.g. /wp-content/uploads/importme.csv means that the file importme.csv is in WordPress's uploads folder)", 'wp-mailster'); ?>">
+										<label for="filepath" title="<?php _e("CSV file inside WordPress's uploads directory. Enter its path relative to WordPress's base directory.", 'wp-mailster'); ?>">
 											<?php _e( 'File Path (server)', 'wp-mailster' ); ?>:
 										</label>
 									</td>
 									<td width="200px" style="text-align:left;">
-										<input class="inputbox" name="filepath" value="/wp-content/uploads/users.csv" size="30" maxlength="255" id="filepath" title="<?php _e("Path relative to WordPress's base directory (e.g. /wp-content/uploads/importme.csv means that the file importme.csv is in WordPress's uploads folder)", 'wp-mailster'); ?>"/>
+										<input class="inputbox" name="filepath" value="/wp-content/uploads/users.csv" size="30" maxlength="255" id="filepath" title="<?php _e("CSV file inside WordPress's uploads directory. Enter its path relative to WordPress's base directory.", 'wp-mailster'); ?>"/>
 									</td>
 								</tr>
 												
@@ -974,7 +986,9 @@ function saveimport()
 		$result = array();
 		$result['error'] = 0;
 
-		if($file['error']){
+        if(!is_array($file) || !isset($file['error'], $file['size'], $file['name'], $file['tmp_name'])
+            || $file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])
+            || strtolower(pathinfo($file['name'], PATHINFO_EXTENSION)) !== 'csv'){
 			$result['error'] = "No file uploaded or there was an upload error!";
 			return $result;
 		}

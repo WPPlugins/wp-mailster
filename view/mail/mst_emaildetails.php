@@ -119,12 +119,12 @@ if($data){
 	<table cellspacing="0" cellpadding="0" border="0" width="100%" class="form-table">
 		<tr>
 			<td style="width:150px;text-align:right;"><label><?php _e( 'Sender address', 'wp-mailster' ); ?>:</label></td>
-			<td style="width:500px;"><?php echo $data->from_name . '&nbsp; &lt;' . $data->from_email . '&gt;'; ?></td>
+			<td style="width:500px;"><?php echo esc_html($data->from_name) . '&nbsp; &lt;' . esc_html($data->from_email) . '&gt;'; ?></td>
 			<td>&nbsp;</td>
 		</tr>
 		<tr>
 			<td style="text-align:right;"><label><?php _e( 'Subject', 'wp-mailster' ); ?>:</label></td>
-			<td><strong><?php echo $data->subject; ?></strong></td>
+			<td><strong><?php echo esc_html($data->subject); ?></strong></td>
 			<td>&nbsp;</td>
 		</tr>
 		<tr>
@@ -306,7 +306,7 @@ if($data){
 							}else{
 								$content = $mailUtils->replaceContentIdsWithAttachments($data->html, $attachs);
 							}
-							echo $content;
+							echo wp_kses_post($content);
 							?>
 						</div>
 					</div>
@@ -326,19 +326,19 @@ if($data){
 									?>
 									<tr>
 										<td width="130px" title="<?php esc_attr_e($event->event_time); ?>"><?php esc_html_e($dateUtils->formatDateAsConfigured($event->event_time)); ?></td>
-										<td width="20px"><img src="<?php echo $event->imgPath; ?>" /></td>
-										<td width="200px"><?php echo $event->name; ?></td>
-										<td width="450px"><?php echo $event->desc; ?></td>
+										<td width="20px"><img src="<?php echo esc_url($event->imgPath); ?>" /></td>
+										<td width="200px"><?php echo esc_html($event->name); ?></td>
+										<td width="450px"><?php echo nl2br(esc_html(str_replace('<br/>', "\n", $event->desc))); ?></td>
 										<td width="200px"><?php
 											if($event->recips != null){
 												if(property_exists($event->recips, 'to') && count($event->recips->to) > 0){
-													echo '<img src="'.$event->recips->toImg.'" title="' . $event->recips->toStr . '" class="hTipWI" style="margin:3px"/> ';
+													echo '<img src="'.esc_url($event->recips->toImg).'" title="' . esc_attr($event->recips->toStr) . '" class="hTipWI" style="margin:3px"/> ';
 												}
 												if(property_exists($event->recips, 'cc') && count($event->recips->cc) > 0){
-													echo '<img src="'.$event->recips->ccImg.'" title="' . $event->recips->ccStr . '" class="hTipWI" style="margin:3px"/> ';
+													echo '<img src="'.esc_url($event->recips->ccImg).'" title="' . esc_attr($event->recips->ccStr) . '" class="hTipWI" style="margin:3px"/> ';
 												}
 												if(property_exists($event->recips, 'bcc') && count($event->recips->bcc) > 0){
-													echo '<img src="'.$event->recips->bccImg.'" title="' . $event->recips->bccStr . '" class="hTipWI" style="margin:3px"/> ';
+													echo '<img src="'.esc_url($event->recips->bccImg).'" title="' . esc_attr($event->recips->bccStr) . '" class="hTipWI" style="margin:3px"/> ';
 												}
 											}
 											?></td>

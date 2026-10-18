@@ -312,7 +312,7 @@ class MstDigestSender
 		
 		$headline = '';
 		$headline .= '<div style="font-family: arial; font-weight: bold; color: #222222; padding: 0px">';
-		$headline .= $digest->summaryStr;
+		$headline .= esc_html($digest->summaryStr);
 		$headline .= '</div>';
 		$headline .= "\r\n";
 		
@@ -321,7 +321,7 @@ class MstDigestSender
 		foreach($threadSubjects As $key=>$threadSubject){
 			$toc .= '<li type="sqare" style="color: #333333">';
 			$toc .= '<a type="sqare" style="color:#2266dd;text-decoration:none;" href="#thread_section'.$key.'">';
-			$toc .= $threadSubject;
+			$toc .= esc_html($threadSubject);
 			$toc .= '</a>';
 			$toc .= '</li>';
 		}
@@ -331,13 +331,13 @@ class MstDigestSender
 		$content = '';
 		foreach($threadBodySections As $key=>$threadBodySection){
 			$content .= '<div style="background-color: #f3f3f3; font-family: arial; border-top: 1px solid #e3e3e3; padding: 4px 0 5px 32px; ">';
-      		$content .= $threadSubjects[$key];
+			$content .= esc_html($threadSubjects[$key]);
 			$content .= '</div>';
 			$content .= "\r\n";
 			foreach($threadBodySection->threadMessages As $threadKey=>$threadMessage){
 				$content .= '<ul>';
 				$content .= '<span style="color:#222222; font-weight: bold;">';
-				$content .= $threadMessage->from_name .'<'.$threadMessage->from_email.'>';
+				$content .= esc_html($threadMessage->from_name) .'&lt;'.esc_html($threadMessage->from_email).'&gt;';
 				$content .= '</span>&nbsp;';
 				$content .= $threadMessage->date;
 				$content .= '<br/>';

@@ -219,7 +219,7 @@ $log->debug('digest_mgmt digest: '.print_r($digest, true));
                         $digestMail = $digestMailQueue[$i];
                         ?>
                         <tr class="alternate <?php echo "row$k"; ?>">
-                            <td><?php echo $digestMail->mail_subject; ?></td>
+                            <td><?php echo esc_html($digestMail->mail_subject); ?></td>
                             <td><?php echo $digestMail->digest_time; ?></td>
                             <td><?php echo $digestMail->mail_id; ?></td>
                             <td><?php echo $digestMail->id; ?></td>

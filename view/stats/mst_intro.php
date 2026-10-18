@@ -196,11 +196,13 @@ $showSystemDiagnosis = '?page=wpmst_mailster_intro&subpage=diagnosis';
             ?>
             <p><span>[mst_profile]</span> <?php _e("Shows digest and subscription/unsubscription options to logged in users.", 'wp-mailster'); ?></p>
         </div>
+        <?php if(current_user_can('manage_options')){ ?>
 		<div class="statistic">
 			<h3><?php _e("Tools", 'wp-mailster'); ?></h3>
 			<p><a href="?page=wpmst_mailster_intro&subpage=import"><?php _e("Import Users from CSV", 'wp-mailster'); ?></a></p>
 			<p><a href="?page=wpmst_mailster_intro&subpage=export"><?php _e("Export Users to CSV", 'wp-mailster'); ?></a></p>
 		</div>
+        <?php } ?>
         <div class="statistic product-info clearfix">
             <div class="statistic-left">
                 <br/>

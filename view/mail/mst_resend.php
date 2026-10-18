@@ -39,7 +39,7 @@ $lists = $listsModel->getData();
 							<td><?php echo ($i+1); ?></td>
 							<td>
 								<input type="hidden" name="mails[]" value="<?php echo $mail->id; ?>" />
-								<?php echo $mail->subject; ?>
+								<?php echo esc_html($mail->subject); ?>
 							</td>
 						</tr>
 						<?php

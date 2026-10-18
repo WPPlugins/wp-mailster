@@ -34,111 +34,71 @@ class MstAttachmentsUtils
 		return MstConsts::DISPOSITION_TYPE_ATTACH;
 	}
 
-	public static function storeAttachments($baseDir, $attachs){
-		$log = MstFactory::getLogger();
-		$mstUtils 	= MstFactory::getUtils();
-		$hashUtils 	= MstFactory::getHashUtils();
-		$fileUtils 	= MstFactory::getFileUtils();
-		$convUtils 	= MstFactory::getConverterUtils();
-		$upload_dir = wp_upload_dir();
+    public static function storeAttachments($baseDir, $attachs){
+        $log = MstFactory::getLogger();
+        $convUtils = MstFactory::getConverterUtils();
+        $uploads = wp_upload_dir();
+        $saved = array();
+        if(empty($attachs)){
+            return $saved;
+        }
+        if(!empty($uploads['error']) || !wp_mkdir_p($uploads['path'])){
+            $log->error('Could not create attachment upload directory');
+            return $saved;
+        }
 
-		$dir = $upload_dir["path"] ."/";
-		$partialpath = $upload_dir["subdir"] ."/";
-		$fullpath = $upload_dir["path"] ."/";
-		//$dir = str_replace(get_home_path(), "", $dir);
-		$nrAttachs = count($attachs);
-		$log->debug('storeAttachments called with ' . $nrAttachs . ' attachments in the queue');
-		$log->debug('attachment base dir: ' . $baseDir );
-		$savedAttachs = array();
-		if ($nrAttachs > 0) {
-			$a = 0;
-			if (!is_dir($fullpath)) { //create specific folders
-				$log->debug('we have to create (day) dir ' . $fullpath);
+        // The format marker distinguishes these files from historical archives.
+        // Neither a MIME filename nor a MIME type can affect a physical filename.
+        $mailDir = false;
+        for($attempt = 0; $attempt < 10; $attempt++){
+            $folder = 'wpmst-attachments-' . bin2hex(random_bytes(16));
+            $candidate = rtrim($uploads['path'], '/\\') . '/' . $folder;
+            if(@mkdir($candidate, 0755)){
+                $mailDir = $candidate;
+                break;
+            }
+        }
+        if($mailDir === false){
+            $log->error('Could not create a unique attachment directory');
+            return $saved;
+        }
 
-				$ok = wp_mkdir_p($fullpath);
-				$ok ? $log->debug('dir creation was ok') : $fileUtils->isDirWritable($fullpath, true, 'ERROR');
-			}
-			$rndStr = $hashUtils->getFixedLengthRandomString();
-			$dirpath = $dir."/".$rndStr;
-			$fulldirpath = $fullpath.$rndStr;
-			$partialdirpath = $partialpath.$rndStr;
-
-			$log->debug('target dir ' . $fulldirpath);
-			$cr = 0;
-			while(is_dir($fulldirpath) && $cr < 10) {
-				$log->warning('dir already existing, build new random name, try no ' . ($cr+1));
-				$rndStr = $hashUtils->getFixedLengthRandomString();
-				$dirpath = $dir . "/" . $rndStr;
-				$fulldirpath = $fullpath.$rndStr;
-				$partialdirpath = $partialpath.$rndStr;
-				$log->debug('target dir ' . $fulldirpath);
-				$cr = $cr + 1;  // do not try forever
-			}
-			if(!is_dir($fulldirpath)){
-				$log->debug('creating (mail) dir ' . $fulldirpath);
-				$ok = wp_mkdir_p($fulldirpath);
-				$ok ? $log->debug('dir creation was ok') : $fileUtils->isDirWritable($fulldirpath, true, 'ERROR');
-				while ($a <= $nrAttachs-1) {
-				    $attachDirPath = $fulldirpath."/".$a;
-                    $log->debug('Creating attachment specific dir ' . $attachDirPath);
-                    $ok = wp_mkdir_p($attachDirPath);
-                    $ok ? $log->debug('Attachment specific dir creation was ok') : $fileUtils->isDirWritable($attachDirPath, true, 'ERROR');
-
-                    $filename = $attachs[$a]['filename'];
-                    $log->debug('Untouched filename: '.$filename);
-                    $filename = $convUtils->imapUtf8($filename);
-                    $log->debug('imapUtf8 filename: '.$filename);
-                    $filename = $convUtils->utf8_decode_compat($filename);
-                    $log->debug('UTF8 decoded filename: '.$filename);
-
-					if ($filename == '') {
-						$log->warning('We have to insert attachment file name "' .  MstConsts::ATTACHMENT_NO_FILENAME_FOUND . '" as no name is given...');
-						$filename = MstConsts::ATTACHMENT_NO_FILENAME_FOUND;
-                        $filename = apply_filters('wpmailster_email_processing_attachment_default_filename', $filename, $attachs[$a]);
-					}
-					$dispositionNr = self::getDispositionType($attachs[$a]['disposition']);
-					$contentId 	= $attachs[$a]['content_id'];
-					$input 		= $attachs[$a]['filedata'];
-					$type	 	= $attachs[$a]['type'];
-					$subtype	= $attachs[$a]['subtype'];
-					$params		= $attachs[$a]['params'];
-
-					$fullfilePath = $attachDirPath."/".$filename;
-					$partialfilePath = $partialdirpath."/".$a;
-					$attachPath = $fullfilePath;
-					$log->info('storeAttachments: ' . $filename . ' -> ' . $fullfilePath);
-
-					$newSavedAttac = new stdClass();
-					$newSavedAttac->filename = $filename;
-					$newSavedAttac->filepath = $partialfilePath;
-					$newSavedAttac->content_id = $contentId;
-					$newSavedAttac->disposition = $dispositionNr;
-					$newSavedAttac->type = $type;
-					$newSavedAttac->subtype = $subtype;
-					$newSavedAttac->params = $params;
-
-					$log->debug('storeAttachments: File Info: ' . print_r($newSavedAttac, true));
-					$log->debug('Will save file to: ' . $fullfilePath);
-
-					if (file_put_contents($fullfilePath, $input)) {
-						$newSavedAttac->success = true;
-						$log->info('File stored successfully');
-					} else {
-						$newSavedAttac->success = false;
-						$log->error('ERROR, file was not stored');
-						$fileUtils->isFileWritable($attachDirPath, $fullfilePath, true, 'ERROR');
-					}
-					$savedAttachs[] =  $newSavedAttac;
-
-					$a++; // next attachment, no matter if succeeded or not
-				}
-			}else{
-				$log->error('Could not create target dir in ' . $dir);
-			}
-		}
-		$log->debug('leaving storeAttachments with ' . count($savedAttachs) . ' attachments stored');
-		return $savedAttachs;
-	}
+        foreach(array_values($attachs) as $index => $attachment){
+            $attachmentDir = $mailDir . '/' . $index;
+            if(!mkdir($attachmentDir, 0755)){
+                $log->error('Could not create attachment directory');
+                continue;
+            }
+            $filename = $convUtils->imapUtf8(rawurldecode($attachment['filename']));
+            if($filename === ''){
+                $filename = apply_filters('wpmailster_email_processing_attachment_default_filename',
+                    MstConsts::ATTACHMENT_NO_FILENAME_FOUND, $attachment);
+            }
+            $entry = new stdClass();
+            // Keep the original name as metadata for downloads and forwarding only.
+            $entry->filename = rawurlencode($filename);
+            $entry->filepath = rtrim($uploads['subdir'], '/') . '/' . $folder . '/' . $index;
+            $entry->content_id = $attachment['content_id'];
+            $entry->disposition = self::getDispositionType($attachment['disposition']);
+            $entry->type = $attachment['type'];
+            $entry->subtype = $attachment['subtype'];
+            $entry->params = $attachment['params'];
+            $path = $attachmentDir . '/attachment.bin';
+            $bytes = file_put_contents($path, $attachment['filedata']);
+            if($bytes === false || $bytes !== strlen($attachment['filedata'])){
+                @unlink($path);
+                @rmdir($attachmentDir);
+                $log->error('Could not store attachment completely');
+                continue;
+            }
+            $entry->success = true;
+            $saved[] = $entry;
+        }
+        if(empty($saved)){
+            @rmdir($mailDir);
+        }
+        return $saved;
+    }
 
 	public static function getAttachmentTypeString($type, $subtype){
 		$log = MstFactory::getLogger();
@@ -225,29 +185,55 @@ class MstAttachmentsUtils
 		return $attach;
 	}
 
-	public static function getAttachmentAbsoluteFilePath($attachment){
-		if(is_null($attachment)){
-			return false;
-		}
+    public static function getAttachmentRelativeFilePath($attachment){
+        if(is_object($attachment)){
+            $attachment = (array)$attachment;
+        }
+        if(!is_array($attachment) || empty($attachment['filepath']) || empty($attachment['filename'])){
+            return false;
+        }
+        $folder = str_replace('\\', '/', $attachment['filepath']);
+        if(preg_match('~[\x00-\x1f\x7f]|(?:^|/)\.\.?(?:/|$)~', $folder)){
+            return false;
+        }
+        if(preg_match('~(?:^|/)wpmst-attachments-[a-f0-9]{32}/[0-9]+$~D', $folder)){
+            $filename = 'attachment.bin';
+        }else{
+            // Old archives retain their existing layout, with no path traversal.
+            $filename = $attachment['filename'];
+            if(preg_match('~[\x00-\x1f\x7f/\\\\]~', $filename) || $filename === '.' || $filename === '..'){
+                return false;
+            }
+        }
+        return '/' . trim($folder, '/') . '/' . $filename;
+    }
 
-		$filePath = '';
-		$fileName = '';
-		if(is_object($attachment)){
-			$filePath = isset($attachment->filepath) ? $attachment->filepath : '';
-			$fileName = isset($attachment->filename) ? $attachment->filename : '';
-		}elseif(is_array($attachment)){
-			$filePath = array_key_exists('filepath', $attachment) ? $attachment['filepath'] : '';
-			$fileName = array_key_exists('filename', $attachment) ? $attachment['filename'] : '';
-		}
+    public static function getAttachmentAbsoluteFilePath($attachment){
+        $relative = self::getAttachmentRelativeFilePath($attachment);
+        if($relative === false){
+            return false;
+        }
+        $uploads = wp_get_upload_dir();
+        $base = realpath($uploads['basedir']);
+        if($base === false){
+            return false;
+        }
+        $path = $base . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+        $resolved = realpath($path);
+        if($resolved !== false && strpos($resolved, $base . DIRECTORY_SEPARATOR) !== 0){
+            return false;
+        }
+        return $path;
+    }
 
-		if($filePath === '' || $fileName === ''){
-			return false;
-		}
-
-		$uploads = wp_get_upload_dir();
-		$attachmentFolder = trailingslashit($uploads['basedir']).ltrim($filePath,'/\\');
-		return trailingslashit($attachmentFolder).ltrim($fileName,'/\\');
-	}
+    public static function getAttachmentUrl($attachment){
+        $relative = self::getAttachmentRelativeFilePath($attachment);
+        if($relative === false){
+            return false;
+        }
+        $uploads = wp_get_upload_dir();
+        return rtrim($uploads['baseurl'], '/') . str_replace('%2F', '/', rawurlencode($relative));
+    }
 
 	public static function getAttachmentFileContents($attachment){
 		$log = MstFactory::getLogger();
@@ -281,10 +267,12 @@ class MstAttachmentsUtils
 
 			for($i=0; $i < count($attachs); $i++){
 				$attach = &$attachs[$i];
-				$filePath = $attach->filepath;
-				$fileName = $attach->filename;
-                $attachFolder = trailingslashit($uploads['basedir']).ltrim($filePath,'/\\');
-                $fname = trailingslashit($attachFolder).ltrim($fileName,'/\\');
+                $fname = self::getAttachmentAbsoluteFilePath($attach);
+                if($fname === false){
+                    $log->warning('Refusing to delete attachment outside the upload directory');
+                    continue;
+                }
+                $attachFolder = dirname($fname);
                 $allAttachmentFolders[] = $attachFolder;
 
 				$log->debug('Work with attachment: ' . $fname .' (ID: '.$attach->id.')');

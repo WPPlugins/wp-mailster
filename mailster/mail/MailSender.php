@@ -742,10 +742,11 @@ class MstMailSender
 		for($k = 0; $k < count($attachs); $k++) {
 			$log->debug('prepareAttachments: ----------- add attachment ' . ($k+1) . ' -----------', MstConsts::LOGENTRY_MAIL_SEND);
 			$attach = &$attachs[$k];
-			$upload_dir = wp_upload_dir();
-			$basepath = $upload_dir['basedir'];
-			$pathToImage = $basepath.trim($attach->filepath);
-			$filePath = $pathToImage."/".$attach->filename;
+            $filePath = $attachUtils->getAttachmentAbsoluteFilePath($attach);
+            if($filePath === false){
+                $log->warning('Skipping attachment with an invalid storage path');
+                continue;
+            }
 			$log->debug('Filepath of attachment: '.$filePath);
 			$newFilename = rawurldecode($attach->filename);
 			$log->debug('File name before URL decode: '.$attach->filename);

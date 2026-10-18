@@ -23,6 +23,32 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class MstFileUtils
 {
+    public static function getCsvImportPath($relativePath){
+        if(!is_string($relativePath) || $relativePath === '' || preg_match('/[\x00-\x1f\x7f]/', $relativePath)){
+            return false;
+        }
+        $uploads = wp_get_upload_dir();
+        if(!empty($uploads['error'])){
+            return false;
+        }
+        $base = realpath($uploads['basedir']);
+        $path = realpath(rtrim(get_home_path(), '/\\') . '/' . ltrim($relativePath, '/\\'));
+        if($base === false || $path === false || !is_file($path) || !is_readable($path)){
+            return false;
+        }
+        $normalizedBase = str_replace('\\', '/', $base);
+        $normalizedPath = str_replace('\\', '/', $path);
+        if(DIRECTORY_SEPARATOR === '\\'){
+            $normalizedBase = strtolower($normalizedBase);
+            $normalizedPath = strtolower($normalizedPath);
+        }
+        if(strpos($normalizedPath, rtrim($normalizedBase, '/') . '/') !== 0
+            || strtolower(pathinfo($path, PATHINFO_EXTENSION)) !== 'csv'){
+            return false;
+        }
+        return $path;
+    }
+
 	
 	public static function isDirWritable($dir2check, $logResults=false, $level='WARNING'){
 		$log = MstFactory::getLogger();

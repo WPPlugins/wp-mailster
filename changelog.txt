@@ -1,5 +1,11 @@
 == Changelog ==
 
+= 1.9.2 =
+*Release Date - October 18th, 2026*
+*   [Bug Fix] Harden email attachment storage to prevent executable file uploads while retaining original filenames and existing archives
+*   [Bug Fix] Fix stored Cross-Site Scripting (XSS) in email headers and web previews
+*   [Bug Fix] Restrict CSV import/export to administrative users and server-file imports to CSV files in the uploads directory
+
 = 1.9.1 =
 *Release Date - October 3rd, 2026*
 *   [Bug Fix] Fix stored Cross-Site Scripting (XSS) in subscriber names displayed in administration screens

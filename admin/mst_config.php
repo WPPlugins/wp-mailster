@@ -514,7 +514,7 @@ function mailster_remove_cc_addressing(){
 function wpmst_update_db_check(){
     $log = MstFactory::getLogger();
     $dbUtils = MstFactory::getDBUtils();
-    $currentVersion = '1.9.1.0';
+    $currentVersion = '1.9.2.0';
     $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
     $dbVersion = get_option('wpmst_cfg_mailster_db_version');
     $res = array();
