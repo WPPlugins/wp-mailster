@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class MstMailQueue
 {		
-	public static function saveAndEnqueueMail($mail, $mList){
+	public static function saveAndEnqueueMail($mail, $mList, $beforePublish = null){
 		$log = MstFactory::getLogger();
 		$mstConf 	= MstFactory::getConfig();
 		
@@ -114,7 +114,7 @@ class MstMailQueue
             $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage().', last error: '.$mstDB->last_error . ", query: " . $mstDB->last_query;
             $log->error('saveAndEnqueueMail() exception: '.$errorMsg);
         }
-		$mailId = $mstDB->insert_id;
+		$mailId = ($result !== false) ? (int)$mstDB->insert_id : 0;
 		
 		if( $result === false ) {
 			$log->error('saveAndEnqueueMail() Inserting of mail failed, ' . $errorMsg);
@@ -128,6 +128,8 @@ class MstMailQueue
 		
 		$mail->id = $mailId;
 		$mail->list_id = $mList->id;
+        if($mailId < 1){ return 0; }
+        self::prepareStoredMail($mail, $beforePublish);
 		
 		// ####### TRIGGER NEW EVENT #######
 		$mstEvents = MstFactory::getEvents();
@@ -142,6 +144,28 @@ class MstMailQueue
 		return $mailId;
 	}
 	
+    // Register all attachment rows before events, recipients or digest queues run.
+    // Compensating deletes support MyISAM and the separate mail-insert connection.
+    private static function prepareStoredMail($mail, $beforePublish){
+        if($beforePublish === null){ return; }
+        try {
+            call_user_func($beforePublish, $mail);
+        } catch (Throwable $e){
+            global $wpdb;
+            foreach(array('mailster_mails' => 'id', 'mailster_attachments' => 'mail_id') as $table => $key){
+                try {
+                    if($wpdb->delete($wpdb->prefix . $table, array($key => (int)$mail->id), array('%d')) === false){
+                        throw new RuntimeException('Compensating delete failed.');
+                    }
+                } catch (Throwable $cleanupError){
+                    MstFactory::getLogger()->error('Could not clean up ' . $table . ' for incomplete mail ' . (int)$mail->id . '; recovery required.');
+                }
+            }
+            $mail->id = 0;
+            throw new RuntimeException('Could not register all attachments; mailbox message retained.', 0, $e);
+        }
+    }
+
 	public static function resetMailAsUnblockedAndUnsent($mailId){		
 		global $wpdb;
 		$log = MstFactory::getLogger();
@@ -399,7 +423,7 @@ class MstMailQueue
 	
 	
 	
-	public static function saveNonQueueMail($mail, $mList, $blocked, $bounced, $filtered, $moderated){
+	public static function saveNonQueueMail($mail, $mList, $blocked, $bounced, $filtered, $moderated, $beforePublish = null){
 		$log = MstFactory::getLogger();
 		// The blocked_mail field has the following coding:
 		// 0 - not blocked
@@ -480,7 +504,7 @@ class MstMailQueue
             $errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
             $log->error('saveNonQueueMail() exception: '.$errorMsg);
         }
-		$mail->id = $mstDB->insert_id;
+		$mail->id = ($result !== false) ? (int)$mstDB->insert_id : 0;
 
         if( $result === false ) {
             $log->error('saveNonQueueMail() Inserting of mail failed, ' . $errorMsg);
@@ -499,6 +523,9 @@ class MstMailQueue
 			$log->info('saveNonQueueMail() Saved non-queue mail ' . $mail->subject . '  new id: ' . $mail->id);
 		}		
 				
+        if($mail->id < 1){ return 0; }
+        self::prepareStoredMail($mail, $beforePublish);
+
 		// ####### TRIGGER NEW EVENT #######
 		$mstEvents = MstFactory::getEvents();
 		if($bounced){

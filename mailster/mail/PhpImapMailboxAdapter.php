@@ -239,7 +239,7 @@ class MstPhpImapMailboxAdapter implements MstMailboxAdapter
         if(is_null($mailingList->mail_in_use_secure) || $mailingList->mail_in_use_secure === ''){
             $useSec = '/notls';
         }else{
-            $useSec = '/' . $mailingList->mail_in_use_secure;
+            $useSec = $mailingList->mail_in_use_secure === 'starttls' ? '/tls' : '/' . $mailingList->mail_in_use_secure;
         }
         $protocol = $mailingList->mail_in_protocol !== '' ? '/' . $mailingList->mail_in_protocol : '';
         return '{'. trim($mailingList->mail_in_host) . ':'

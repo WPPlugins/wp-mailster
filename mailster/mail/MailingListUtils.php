@@ -34,6 +34,15 @@ class MstMailingListUtils
 		}		
 	}
 	
+    public static function getInboxServer($mailingList){
+        if(!$mailingList || !isset($mailingList->server_inb_id) || intval($mailingList->server_inb_id) < 1){
+            return false;
+        }
+
+        global $wpdb;
+        return $wpdb->get_row('SELECT * FROM ' . $wpdb->prefix . 'mailster_servers WHERE id = ' . intval($mailingList->server_inb_id));
+    }
+
 	public static function getMailingList($listId){
 		global $wpdb;
 		$mstList = MstFactory::getMailingList();
@@ -128,6 +137,7 @@ class MstMailingListUtils
         foreach($mLists AS $mList){
             if($mList->mail_in_use_secure === 'ssl'
                 || $mList->mail_in_use_secure === 'tls'
+                || $mList->mail_in_use_secure === 'starttls'
                 || $mList->mail_out_use_secure === 'ssl'
                 || $mList->mail_out_use_secure === 'tls'
             ){

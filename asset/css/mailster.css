@@ -225,6 +225,64 @@ table.wp-list-table.widefat tbody tr td.column-has_attachments
 .suboptions {
     margin-left: 20px;
 }
+.wp-core-ui .button.mst-recipient-toggle {
+    margin-block: 2px;
+    white-space: nowrap;
+}
+.mst-recipient-toggle .dashicons {
+    width: 1em;
+    height: 1em;
+    font-size: 1em;
+    vertical-align: middle;
+}
+.mst-recipient-toggle[aria-expanded="true"] .dashicons {
+    transform: rotate(180deg);
+}
+.mst-recipient-panel {
+    margin-block: .35em;
+    padding-inline-start: .65em;
+    border-inline-start: 2px solid var(--wp-admin-theme-color, #2271b1);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+.mst-mailbox-summary {
+    max-width: 44rem;
+    padding: 1rem;
+    border: 1px solid #c3c4c7;
+    background: #fff;
+}
+#oauth_test_help:not([hidden]) {
+    display: inline-block;
+    vertical-align: middle;
+}
+#oauth_test_help summary {
+    cursor: pointer;
+    color: var(--wp-admin-theme-color, #2271b1);
+}
+.mst-mailbox-address {
+    display: block;
+    margin-block: .25rem;
+    font-size: 1.2em;
+    overflow-wrap: anywhere;
+}
+.mst-mailbox-settings {
+    margin-top: 1rem;
+}
+.mst-mailbox-settings summary {
+    color: var(--wp-admin-theme-color, #2271b1);
+    cursor: pointer;
+}
+#inbox_test_controls #progressIndicator1 {
+    display: inline-block;
+    vertical-align: middle;
+}
+#inbox_test_controls .mtrActivityIndicator {
+    width: 24px;
+    height: 24px;
+}
+.mst-discovery-cancel[hidden], .mst_container .mst-discovery-pending {
+    display: none !important;
+}
 .hTip {
     color: #66B4FF;
     cursor: pointer;

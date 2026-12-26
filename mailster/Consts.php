@@ -131,6 +131,9 @@ if ( ! defined( 'ABSPATH' ) ) {
         const MAILBOX_BACKEND_PHP_IMAP = 'php_imap';
         const MAILBOX_BACKEND_WEBKLEX = 'webklex';
 
+        const OAUTH_SENDING_OFF = 0;
+        const OAUTH_SENDING_PENDING = 1;
+        const OAUTH_SENDING_ACTIVE = 2;
         const MAIL_AUTH_MODE_PASSWORD = 'password';
         const MAIL_AUTH_MODE_OAUTH2 = 'oauth2';
         const OAUTH_PROVIDER_NONE = '';

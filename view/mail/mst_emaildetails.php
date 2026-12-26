@@ -9,8 +9,6 @@ $mailUtils 	= MstFactory::getMailUtils();
 $dateUtils 	= MstFactory::getDateUtils();
 $mstUtils 	= MstFactory::getUtils();
 $fileUtils	= MstFactory::getFileUtils();
-//$mstUtils->addTabs();
-//$mstUtils->addTips();
 
 include_once $this->WPMST_PLUGIN_DIR."/models/MailsterModelMail.php";
 $sid   = (isset($_GET['sid']) && $_GET['sid']!=''?intval($_GET['sid']):'');
@@ -60,13 +58,6 @@ if($data){
     $listUtils = MstFactory::getMailingListUtils();
     $mList = $listUtils->getMailingList($data->list_id);
 ?>
-	<script language="javascript" type="text/javascript">
-		var $j = jQuery.noConflict();
-		$j(document).ready(function(){
-			prepareTabs();
-			prepareTips();
-		});
-	</script>
 	<h2><?php _e('Email Details', 'wp-mailster'); ?></h2>
 	<?php
     if($message && strlen($message)>0){
@@ -318,11 +309,13 @@ if($data){
 									<th width="20px">&nbsp;</th>
 									<th width="200px"><?php _e( 'Event', 'wp-mailster' ); ?></th>
 									<th width="450px"><?php _e( 'Description', 'wp-mailster' ); ?></th>
-									<th width="200px"></th>
+									<th width="200px"><?php esc_html_e( 'Recipients', 'wp-mailster' ); ?></th>
 								</tr>
 								<?php
 
-								foreach($sendreport AS $event){
+								$recipientLabels = array('to' => __('To', 'wp-mailster'), 'cc' => __('Cc', 'wp-mailster'), 'bcc' => __('Bcc', 'wp-mailster'));
+								foreach($sendreport as $index => $event){
+									$panelId = 'mst-report-recipients-' . (int)$index;
 									?>
 									<tr>
 										<td width="130px" title="<?php esc_attr_e($event->event_time); ?>"><?php esc_html_e($dateUtils->formatDateAsConfigured($event->event_time)); ?></td>
@@ -330,18 +323,21 @@ if($data){
 										<td width="200px"><?php echo esc_html($event->name); ?></td>
 										<td width="450px"><?php echo nl2br(esc_html(str_replace('<br/>', "\n", $event->desc))); ?></td>
 										<td width="200px"><?php
-											if($event->recips != null){
-												if(property_exists($event->recips, 'to') && count($event->recips->to) > 0){
-													echo '<img src="'.esc_url($event->recips->toImg).'" title="' . esc_attr($event->recips->toStr) . '" class="hTipWI" style="margin:3px"/> ';
+											foreach($recipientLabels as $type => $label){
+												if(empty($event->recips->$type)){
+													continue;
 												}
-												if(property_exists($event->recips, 'cc') && count($event->recips->cc) > 0){
-													echo '<img src="'.esc_url($event->recips->ccImg).'" title="' . esc_attr($event->recips->ccStr) . '" class="hTipWI" style="margin:3px"/> ';
-												}
-												if(property_exists($event->recips, 'bcc') && count($event->recips->bcc) > 0){
-													echo '<img src="'.esc_url($event->recips->bccImg).'" title="' . esc_attr($event->recips->bccStr) . '" class="hTipWI" style="margin:3px"/> ';
-												}
+												$recipients = $event->recips->$type;
+												$count = is_array($recipients) ? count($recipients) : 1;
+												?>
+												<button type="button" class="button button-small mst-recipient-toggle"
+													aria-controls="<?php echo esc_attr($panelId); ?>" aria-expanded="false"
+													title="<?php echo esc_attr($event->recips->{$type.'Str'}); ?>"><?php echo esc_html($label . ' (' . $count . ')'); ?> <span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></button>
+												<?php
 											}
-											?></td>
+											?>
+											<div id="<?php echo esc_attr($panelId); ?>" class="mst-recipient-panel" hidden></div>
+										</td>
 									</tr>
 									<?php
 								}

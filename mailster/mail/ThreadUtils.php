@@ -25,82 +25,37 @@ class MstThreadUtils
 {		
 	public static function getThreadIdOfMail($mail){
 		$log = MstFactory::getLogger();
-		$mailUtils 	= MstFactory::getMailUtils();
-		$inReplyTo 	= $mail->in_reply_to;
 		$references = $mail->references_to;
-		$origReferences = $mail->references_to_orig;
-		$allReferences = '';
-        $threadId = false;
-		$foundThread = false;
-		
-		if(!is_null($origReferences) && (strlen(trim($origReferences))>0)){
-			$references = $origReferences;
+		if(trim((string)$mail->references_to_orig) !== ''){
+			$references = $mail->references_to_orig;
 		}
-		
+
 		$log->debug('Searching for thread ID for mail ' . $mail->id . '(in list ' . $mail->listId . ')');
-		
-		if(!is_null($references) && (strlen(trim($references))>0)){
-			$allReferences = $allReferences . ' ' . trim($references);
-		}
-		if(!is_null($inReplyTo) && (strlen(trim($inReplyTo))>0)){
-			$allReferences = $allReferences . ' ' . trim($inReplyTo); 
-		}
-				
-		$allReferences = trim($allReferences);
-		$foundMailsterThreadReference = false;
-		$threadReference = null;
-		if(strlen($allReferences) > 0){
-			$log->debug('All references: ' . $allReferences);
-			$refArr = explode(' ', $references);
-			for($i=0; $i < count($refArr); $i++){
-				$foundMailsterThreadReference = false;
-				$ref = $refArr[$i];
-				$ref = str_replace(array('<','>'), array('',''),$ref);
-				$ref = trim(strtolower($ref));
-				$log->debug('Search in ' . $ref . ' for Mailster thread reference: ' .
-							 MstConsts::MAIL_HEADER_MAILSTER_REFERENCE_DOMAIN);
-				$pos = strpos($ref, MstConsts::MAIL_HEADER_MAILSTER_REFERENCE_DOMAIN);
-				if($pos !== false){
-					$foundMailsterThreadReference = true;
-					$threadReference = substr($ref, 0, $pos-1);
-					$log->debug('Found Mailster thread reference: ' . $ref 
-								. ' -> take: ' . $threadReference);
-					$foundThread = false;
-					if($foundMailsterThreadReference){
-						$threadId = self::getThreadIdByReferenceId($threadReference);
-						if($threadId){
-							$log->debug('ID of found thread: ' . $threadId);
-							$foundThread = true;
-							break;
-						}else{
-							$log->error('Could not find ID for thread reference: ' . $threadReference);
-						}
-					}
-				}
+		foreach(preg_split('/\s+/', (string)$references, -1, PREG_SPLIT_NO_EMPTY) as $ref){
+			if($ref[0] === '<' && substr($ref, -1) === '>'){
+				$ref = substr($ref, 1, -1);
 			}
-		}
-							
-		if(!$foundThread){
-			// thread could be new or could just reference be missing... 
-			$threadId = self::getThreadIdByMailArchiveSearch($mail); 
+			$parts = explode('@', strtolower($ref), 2);
+			if(count($parts) !== 2 || $parts[1] !== MstConsts::MAIL_HEADER_MAILSTER_REFERENCE_DOMAIN){
+				continue;
+			}
+			$threadId = self::getThreadIdByReferenceId($parts[0]);
 			if($threadId){
 				return $threadId;
 			}
-			return false;			
 		}
-		
-		return $threadId;
+
+		return self::getThreadIdByMailArchiveSearch($mail);
 	}
-	
+
 	public static function hasThreadAttachments($threadId){
-		$log = MstFactory::getLogger();
 		global $wpdb;
-		$query = 'SELECT COUNT(*) FROM ' . $wpdb->prefix . 'mailster_attachments'
-					. ' WHERE mail_id in ('
-						. ' SELECT id  FROM ' . $wpdb->prefix . 'mailster_mails'
-						. ' WHERE thread_id=\'' . $threadId . '\''
-					. ' )'
-					. ' AND disposition=\'' . MstConsts::DISPOSITION_TYPE_ATTACH . '\'';
+		$query = $wpdb->prepare(
+			"SELECT COUNT(*) FROM {$wpdb->prefix}mailster_attachments
+			 WHERE mail_id IN (SELECT id FROM {$wpdb->prefix}mailster_mails WHERE thread_id = %d)
+			 AND disposition = %d",
+			$threadId, MstConsts::DISPOSITION_TYPE_ATTACH
+		);
 		$count = $wpdb->get_var( $query );
 		if($count > 0){
 			return true;
@@ -113,7 +68,6 @@ class MstThreadUtils
 		global $wpdb;
 		$log->debug('Updating mail ' . $mailId . ' with references ' . $references);
 		
-		//$query = 'UPDATE ' . $wpdb->prefix . 'mailster_mails SET references_to =' . $references . ' WHERE id=\'' . $mailId . '\'';		
 		$errorMsg = '';
         try {
         	$result = $wpdb->update(
@@ -140,7 +94,6 @@ class MstThreadUtils
 		
 		// Update Mail
 		global $wpdb;
-		//$query = 'UPDATE ' . $wpdb->prefix . 'mailster_mails SET thread_id = \'' . $threadId . '\' WHERE id=\'' . $mailId . '\'';		
 		$errorMsg = '';
 		$result = false;
         try {
@@ -159,7 +112,6 @@ class MstThreadUtils
 		}
 		
 		// Update Thread
-		//$query = 'UPDATE ' . $wpdb->prefix . 'mailster_threads SET last_mail_id = \'' . $mailId . '\' WHERE id=\'' . $threadId . '\'';		
 		$errorMsg = '';		
         try {
         	 $result = $wpdb->update(
@@ -177,7 +129,6 @@ class MstThreadUtils
 		}
 		
 		// Update Digest
-		//$query = 'UPDATE ' . $wpdb->prefix . 'mailster_digest_queue SET thread_id = \'' . $threadId . '\' WHERE mail_id=\'' . $mailId . '\'';		
 		$errorMsg = '';
         try {
             $result = $wpdb->update(
@@ -196,13 +147,20 @@ class MstThreadUtils
 		return $result;	
 	}
 	
-	private static function searchMailArchiveForSimilarSubject($subject, $listId, $mailId2Filter){
+	private static function searchMailArchiveForSimilarSubject($subject, $listId, $mailId2Filter, $match = 'exact'){
 		$log = MstFactory::getLogger();
 		$log->debug('Searching for mail with subject: ' . $subject . ' (list id: ' . $listId . ')');
 		global $wpdb;
-		$query = 'SELECT * FROM ' . $wpdb->prefix . 'mailster_mails '
-				. ' WHERE subject LIKE \'' . $subject . '\''
-				. ' AND list_id =\'' . $listId . '\' AND id <> \'' . $mailId2Filter . '\'';
+		$pattern = $wpdb->esc_like($subject);
+		if($match === 'suffix'){
+			$pattern = '%' . $pattern;
+		}elseif($match === 'prefix'){
+			$pattern .= '%';
+		}
+		$query = $wpdb->prepare(
+			"SELECT * FROM {$wpdb->prefix}mailster_mails WHERE subject LIKE %s AND list_id = %d AND id <> %d",
+			$pattern, $listId, $mailId2Filter
+		);
 		$error = false;
 		$errorMsg = '';
         try {
@@ -231,7 +189,7 @@ class MstThreadUtils
 		}
 		
 		if(is_null($similarMail)){
-			$res = self::searchMailArchiveForSimilarSubject('%'.$subject, $listId, $mailId); // similar at the end?
+			$res = self::searchMailArchiveForSimilarSubject($subject, $listId, $mailId, 'suffix'); // similar at the end?
 			if(count($res) > 0){
 				$similarMail = $res[0];	
 				$log->debug('2 - Similar Subject Found: mail ' . $similarMail->id . ' with subject: ' . $similarMail->subject);
@@ -239,7 +197,7 @@ class MstThreadUtils
 		}
 		
 		if(is_null($similarMail)){
-			$res = self::searchMailArchiveForSimilarSubject($subject.'%', $listId, $mailId); // similar at the start?
+			$res = self::searchMailArchiveForSimilarSubject($subject, $listId, $mailId, 'prefix'); // similar at the start?
 			if(count($res) > 0){
 				$similarMail = $res[0];	
 				$log->debug('2 - Similar Subject Found: mail ' . $similarMail->id . ' with subject: ' . $similarMail->subject);
@@ -262,10 +220,10 @@ class MstThreadUtils
 		$log->debug('Search mail with message_id ' . $msgId . ' from in_reply_to (and of list ' . $listId . ')');
 		
 		global $wpdb;
-		$query = 'SELECT * FROM ' . $wpdb->prefix . 'mailster_mails '
-				. ' WHERE list_id =\'' . $listId . '\''
-				. ' AND message_id = \'' . $msgId . '\'';
-		
+		$query = $wpdb->prepare(
+			"SELECT * FROM {$wpdb->prefix}mailster_mails WHERE list_id = %d AND message_id = %s",
+			$listId, $msgId
+		);
 		$error = false;
 		$errorMsg = '';
         try {
@@ -292,10 +250,10 @@ class MstThreadUtils
 		$log->debug('Search mail with same in-reply-to: ' . $inReplyTo . ' (and of list ' . $listId . ')');
 		
 		global $wpdb;
-		$query = 'SELECT * FROM ' . $wpdb->prefix . 'mailster_mails '
-				. ' WHERE list_id =\'' . $listId . '\''
-				. ' AND in_reply_to = \'' . $inReplyTo . '\''
-				. ' AND id <> \'' . $mail->id . '\'';
+		$query = $wpdb->prepare(
+			"SELECT * FROM {$wpdb->prefix}mailster_mails WHERE list_id = %d AND in_reply_to = %s AND id <> %d",
+			$listId, $inReplyTo, $mail->id
+		);
 		$error = false;
 		$errorMsg = '';
         try {
@@ -319,16 +277,13 @@ class MstThreadUtils
 		$references = $mail->references_to;
 		$listId 	= $mail->listId;
 		
-		$refs = explode(' ', $references);
-		$log->debug('Search mail with one of references ' . print_r($refs, true) . ' (and of list ' . $listId . ')');
-		
+		$refs = preg_split('/\s+/', $references, -1, PREG_SPLIT_NO_EMPTY);
 		global $wpdb;
-		for($i=0; $i < count($refs); $i++){
-			$curRef = trim($refs[$i]);
-			$query = 'SELECT * FROM ' . $wpdb->prefix . 'mailster_mails '
-					. ' WHERE list_id =\'' . $listId . '\''
-					. ' AND references_to LIKE \'' . '%'.$curRef .'%\''
-					. ' AND id <> \'' . $mail->id . '\'';
+		foreach($refs as $curRef){
+			$query = $wpdb->prepare(
+				"SELECT * FROM {$wpdb->prefix}mailster_mails WHERE list_id = %d AND references_to LIKE %s AND id <> %d",
+				$listId, '%' . $wpdb->esc_like($curRef) . '%', $mail->id
+			);
 			$error = false;
 			$errorMsg = '';
             try {
@@ -340,7 +295,7 @@ class MstThreadUtils
                 return false;
             }
 			if($res){
-				$log->debug('Found mail with reference to ' . $refs[$i] . ': mail id ' . $res->id);
+				$log->debug('Found mail with reference to ' . $curRef . ': mail id ' . $res->id);
 				return $res;
 			}
 		}
@@ -391,22 +346,11 @@ class MstThreadUtils
 		$log->debug('Create new thread id, use generated reference key ' . $refKey);
 		
 		global $wpdb;
-		/*$query = 'INSERT INTO ' . $wpdb->prefix . 'mailster_threads ('
-				. ' id,'
-				. ' first_mail_id,'
-				. ' last_mail_id,'
-				. ' ref_message_id'
-				. ') VALUES ('
-				. ' NULL, \'' . $mail->id . '\', \'' . $mail->id . '\', ' . $wpdb->_real_escape($refKey)
-				. ')'; */
-		$query = 'INSERT INTO ' . $wpdb->prefix . 'mailster_threads ('
-		         . ' id,'
-		         . ' first_mail_id,'
-		         . ' last_mail_id,'
-		         . ' ref_message_id'
-		         . ') VALUES ('
-		         . ' NULL, \'' . $mail->id . '\', \'' . $mail->id . '\', \'' . $wpdb->_real_escape($refKey)
-		         . '\')';
+		$query = $wpdb->prepare(
+			"INSERT INTO {$wpdb->prefix}mailster_threads (first_mail_id, last_mail_id, ref_message_id)
+			 VALUES (%d, %d, %s)",
+			$mail->id, $mail->id, $refKey
+		);
 		$errorMsg = '';
         try {
             $result = $wpdb->query( $query );
@@ -436,16 +380,24 @@ class MstThreadUtils
 	
 	public static function getAllMessagesOfThread($threadId){		
 		global $wpdb;
-		$query = 'SELECT * FROM ' . $wpdb->prefix . 'mailster_mails '
-				. ' WHERE thread_id =\'' . $threadId . '\''
-                . ' ORDER BY id ASC';
+		$query = $wpdb->prepare(
+			"SELECT * FROM {$wpdb->prefix}mailster_mails WHERE thread_id = %d ORDER BY id ASC",
+			$threadId
+		);
 		$res = $wpdb->get_results( $query );
 		return $res;
 	}
 		
 	public static function getThreadByReferenceId($refKey){
 		global $wpdb;
-		$query = 'SELECT * FROM ' . $wpdb->prefix . 'mailster_threads WHERE ref_message_id=\'' . $refKey . '\'';
+		// Only Mailster-generated keys are valid here. External message IDs use the archive search.
+		if(!is_string($refKey) || !preg_match('/\A[0-9a-f]+(?:\.[0-9a-f]+)?\z/i', $refKey)){
+			return null;
+		}
+		$query = $wpdb->prepare(
+			"SELECT * FROM {$wpdb->prefix}mailster_threads WHERE ref_message_id = %s",
+			$refKey
+		);
 		$thread = $wpdb->get_row( $query );
 		return $thread;	
 	}
@@ -463,7 +415,10 @@ class MstThreadUtils
 	
 	public static function getThread($threadId){
 		global $wpdb;
-		$query = 'SELECT * FROM ' . $wpdb->prefix . 'mailster_threads WHERE id=\'' . $threadId . '\'';
+		$query = $wpdb->prepare(
+			"SELECT * FROM {$wpdb->prefix}mailster_threads WHERE id = %d",
+			$threadId
+		);
 		$thread = $wpdb->get_row( $query );
 		return $thread;
 	}
@@ -473,7 +428,10 @@ class MstThreadUtils
         $log = MstFactory::getLogger();
 		$thread = self::getThread($threadId);
 		if($thread){
-			$query = 'SELECT subject FROM ' . $wpdb->prefix . 'mailster_mails WHERE id=\'' . $thread->first_mail_id . '\'';
+			$query = $wpdb->prepare(
+				"SELECT subject FROM {$wpdb->prefix}mailster_mails WHERE id = %d",
+				$thread->first_mail_id
+			);
 			$subject = $wpdb->get_var( $query );
             if($subject){
 		    	return trim($subject);
@@ -482,7 +440,10 @@ class MstThreadUtils
             $log->warning('ThreadUtils::getThreadSubject Could not find thread of thread ID '.$threadId);
             if($threadId > 0){
                 $log->debug('ThreadUtils::getThreadSubject As thread based query for first email went wrong, try to directly find email(s) for '.$threadId);
-                $query = 'SELECT subject FROM ' . $wpdb->prefix . 'mailster_mails WHERE thread_id=\'' . $threadId . '\' ORDER BY id ASC LIMIT 1';
+                $query = $wpdb->prepare(
+                    "SELECT subject FROM {$wpdb->prefix}mailster_mails WHERE thread_id = %d ORDER BY id ASC LIMIT 1",
+                    $threadId
+                );
                 $subject = $wpdb->get_var( $query );
                 if($subject){
                     $log->info('ThreadUtils::getThreadSubject Managed to find email(s) for '.$threadId.', return subject: '.$subject);

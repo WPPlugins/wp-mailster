@@ -47,6 +47,7 @@ class MailsterModelList extends MailsterModel
 			$list->mail_in_auth_mode		= MstConsts::MAIL_AUTH_MODE_PASSWORD;
 			$list->mail_in_user				= null;
 			$list->mail_in_pw				= null;
+            $list->mail_out_oauth = MstConsts::OAUTH_SENDING_OFF;
             $list->mail_in_oauth_access_token      = null;
             $list->mail_in_oauth_access_token_expires = null;
             $list->mail_in_oauth_refresh_token     = null;

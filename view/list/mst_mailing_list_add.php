@@ -51,7 +51,9 @@ if(isset($_POST['add_user']) && $_POST['add_user'] == 'add') {
 	    $oauthStatus = isset($_GET['oauth_microsoft_status']) ? sanitize_text_field($_GET['oauth_microsoft_status']) : sanitize_text_field($_GET['oauth_google_status']);
 	    if($oauthStatus === 'connected'){
 	        $message = $this->wpmst_view_message("updated", sprintf(__("%s OAuth authorization saved. Use Test connection to verify IMAP mailbox access.", 'wp-mailster'), $oauthStatusProvider->getProviderLabel()));
-	    }elseif($oauthStatus === 'disconnected'){
+	    }elseif($oauthStatus === 'sending_denied'){
+            $message = $this->wpmst_view_message("error", __('Sending permission was declined. The list is still using its previous sender. You can retry authorization in Mailbox settings.', 'wp-mailster'));
+        }elseif($oauthStatus === 'disconnected'){
 	        $message = $this->wpmst_view_message("updated", sprintf(__("%s OAuth mailbox disconnected.", 'wp-mailster'), $oauthStatusProvider->getProviderLabel()));
 	    }elseif($oauthStatus === 'wrong_mode'){
 	        $message = $this->wpmst_view_message("error", __("The mailing list is not set to OAuth 2.0 authentication.", 'wp-mailster'));
@@ -210,7 +212,9 @@ if( isset( $_POST['list_action'] ) ) { //if form is submitted
         } else {
 			$options['mail_in_auth_mode'] = MstConsts::MAIL_AUTH_MODE_PASSWORD;
 		}
-        if($options['mail_in_auth_mode'] !== MstConsts::MAIL_AUTH_MODE_OAUTH2){
+        $savedList = $List->getFormData();
+        $inboxChanged = $lid && (int)$savedList->server_inb_id !== (int)$options['server_inb_id'];
+        if($inboxChanged || $options['mail_in_auth_mode'] !== MstConsts::MAIL_AUTH_MODE_OAUTH2){
             $options['mail_in_oauth_access_token'] = null;
             $options['mail_in_oauth_access_token_expires'] = null;
             $options['mail_in_oauth_refresh_token'] = null;
@@ -218,61 +222,78 @@ if( isset( $_POST['list_action'] ) ) { //if form is submitted
             $options['mail_in_oauth_last_error'] = '';
             $options['mail_in_oauth_last_refresh'] = null;
         }
-        $options['mail_in_pw'] = $converterUtils->sanitizePasswordField($_POST['mail_in_pw']);
+        $options['mail_in_pw'] = $converterUtils->sanitizePasswordField($_POST['mail_in_pw'] ?? '');
 		
 		//tab3		
-		$options['use_cms_mailer'] = intval($_POST['use_cms_mailer']);
+		$options['mail_out_oauth'] = MstConsts::OAUTH_SENDING_OFF;
+        $sendingProvider = MstFactory::getOAuthProvider($selectedInboxOauthProvider);
+        $senderMethod = sanitize_key($_POST['list_sender_method'] ?? '');
+        $useMailbox = $senderMethod === 'mailbox' || ($senderMethod === '' && !empty($_POST['use_connected_mailbox']));
+        if($useMailbox){
+            // Keep the saved transport while the new mailbox awaits consent or if its server changed.
+            $options['use_cms_mailer'] = (int)$savedList->use_cms_mailer;
+            if($sendingProvider){
+                $alreadyActive = (int)($savedList->mail_out_oauth ?? 0) === MstConsts::OAUTH_SENDING_ACTIVE;
+                $gmailConnected = $selectedInboxOauthProvider === MstConsts::OAUTH_PROVIDER_GOOGLE
+                    && $sendingProvider->isMailingListConnected($savedList);
+                $options['mail_out_oauth'] = !$inboxChanged && ($alreadyActive || $gmailConnected)
+                    ? MstConsts::OAUTH_SENDING_ACTIVE : MstConsts::OAUTH_SENDING_PENDING;
+            }
+        }else{
+			$options['use_cms_mailer'] = $senderMethod === '' ? intval($_POST['use_cms_mailer'] ?? 0) : (int)($senderMethod === 'wordpress');
 
-		$server_options_out['server_type'] = MstConsts::SERVER_TYPE_SMTP;
-		$server_options_out['protocol'] = "smtp";
-		if( isset($_POST['server_name_out']) ) {
-			$server_options_out['name'] = sanitize_text_field($_POST['server_name_out']);
-		} else {
-			$server_options_out['name'] = "New Server (smtp)";
-		}
-		if( isset($_POST['server_host_out']) ) {
-			$server_options_out['server_host'] = sanitize_text_field($_POST['server_host_out']);
-		} else {
-			$server_options_out['server_host'] = "";
-		}
-		if( isset($_POST['server_port_out']) ) {
-			$server_options_out['server_port'] = sanitize_text_field($_POST['server_port_out']);
-		} else {
-			$server_options_out['server_port'] = "";
-		}
-		if( isset($_POST['secure_protocol_out']) ) {
-			$server_options_out['secure_protocol'] = sanitize_text_field($_POST['secure_protocol_out']);
-		} else {
-			$server_options_out['secure_protocol'] = "";
-		}
-		if( isset($_POST['secure_authentication_out']) ) {
-			$server_options_out['secure_authentication'] = sanitize_text_field($_POST['secure_authentication_out']);
-		} else {
-			$server_options_out['secure_authentication'] = "";
-		}
-		$server_options_out['published'] = 1;
-		if ( ( isset($_POST['server_out_id']) && $_POST['server_out_id'] == 0 ) && $options['use_cms_mailer'] == 0 ) { //add a new server
-			$created = $ServerOut->saveData($server_options_out, 'add');
-			if($created) {				
-				$options['server_out_id'] = $ServerOut->getId();
+			$server_options_out['server_type'] = MstConsts::SERVER_TYPE_SMTP;
+			$server_options_out['protocol'] = "smtp";
+			if( isset($_POST['server_name_out']) ) {
+				$server_options_out['name'] = sanitize_text_field($_POST['server_name_out']);
 			} else {
-				$message .= __("There was an error while saving the outbox server. Please try again.", 'wp-mailster');
+				$server_options_out['name'] = "New Server (smtp)";
 			}
-		}  else if( ( isset($_POST['server_out_id']) && $_POST['server_out_id'] != 0 ) && $options['use_cms_mailer'] == 0 && $_POST['out_edited'] == 1) {
-			$ServerOut = new MailsterModelServer(intval($_POST['server_out_id']));
-			$created = $ServerOut->saveData($server_options_out, 'edit');
-			$options['server_out_id'] = intval($_POST['server_out_id']);
-		} else if($options['use_cms_mailer'] == 1) { //use WP mailer
-			$options['server_out_id'] = 0;
-		}else {
-			$options['server_out_id'] = intval($_POST['server_out_id']);
-		}
-		if( isset( $_POST['mail_out_user'] ) ) {
-			$options['mail_out_user'] = sanitize_text_field($_POST['mail_out_user']);
-		}
-		if( isset( $_POST['mail_out_pw'] ) ) {
-            $options['mail_out_pw'] = $converterUtils->sanitizePasswordField($_POST['mail_out_pw']);
-		}
+			if( isset($_POST['server_host_out']) ) {
+				$server_options_out['server_host'] = sanitize_text_field($_POST['server_host_out']);
+			} else {
+				$server_options_out['server_host'] = "";
+			}
+			if( isset($_POST['server_port_out']) ) {
+				$server_options_out['server_port'] = sanitize_text_field($_POST['server_port_out']);
+			} else {
+				$server_options_out['server_port'] = "";
+			}
+			if( isset($_POST['secure_protocol_out']) ) {
+				$server_options_out['secure_protocol'] = sanitize_text_field($_POST['secure_protocol_out']);
+			} else {
+				$server_options_out['secure_protocol'] = "";
+			}
+			if( isset($_POST['secure_authentication_out']) ) {
+				$server_options_out['secure_authentication'] = sanitize_text_field($_POST['secure_authentication_out']);
+			} else {
+				$server_options_out['secure_authentication'] = "";
+			}
+			$server_options_out['published'] = 1;
+			if ( ( isset($_POST['server_out_id']) && $_POST['server_out_id'] == 0 ) && $options['use_cms_mailer'] == 0
+	            && trim($server_options_out['server_host']) !== '' ) { //add a new server
+				$created = $ServerOut->saveData($server_options_out, 'add');
+				if($created) {
+					$options['server_out_id'] = $ServerOut->getId();
+				} else {
+					$message .= __("There was an error while saving the outbox server. Please try again.", 'wp-mailster');
+				}
+			}  else if( ( isset($_POST['server_out_id']) && $_POST['server_out_id'] != 0 ) && $options['use_cms_mailer'] == 0 && $_POST['out_edited'] == 1) {
+				$ServerOut = new MailsterModelServer(intval($_POST['server_out_id']));
+				$created = $ServerOut->saveData($server_options_out, 'edit');
+				$options['server_out_id'] = intval($_POST['server_out_id']);
+			} else if($options['use_cms_mailer'] == 1) { //use WP mailer
+				$options['server_out_id'] = $sendingProvider ? (int)$savedList->server_out_id : 0;
+			}else {
+				$options['server_out_id'] = intval($_POST['server_out_id']);
+			}
+			if( isset( $_POST['mail_out_user'] ) ) {
+				$options['mail_out_user'] = sanitize_text_field($_POST['mail_out_user']);
+			}
+			if( isset( $_POST['mail_out_pw'] ) ) {
+	            $options['mail_out_pw'] = $converterUtils->sanitizePasswordField($_POST['mail_out_pw']);
+			}
+        }
 
         $addWhitespace = false;
         if(substr($_POST['subject_prefix'], -1) == ' '){ // last character of subject prefix a space?
@@ -890,7 +911,7 @@ jQuery(document).ready(function() {
     jQuery('#mail_in_pw').keyup(function() {
         passwordFieldChanged('in');
     });
-    jQuery('#mail_out_pw').keyup(function() {
+    jQuery('#mail_out_pw').on('input', function() {
         passwordFieldChanged('out');
     });
 

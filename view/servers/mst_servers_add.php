@@ -90,6 +90,9 @@ if($sid) {
 		}
 		if( isset( $_POST['secure_protocol'] ) && $_POST['secure_protocol'] != 'none') {
 			$server_options['secure_protocol'] = sanitize_text_field($_POST['secure_protocol']);
+            if ($server_options['server_type'] === MstConsts::SERVER_TYPE_SMTP && $server_options['secure_protocol'] === 'starttls') {
+                $server_options['secure_protocol'] = 'tls';
+            }
 		} else {
 			$server_options['secure_protocol'] = "none";
 		}
@@ -252,7 +255,8 @@ $serverAuthChoicePending = ($options->server_type == MstConsts::SERVER_TYPE_MAIL
 						array(
 							"" => __("None", 'wp-mailster'),
 							"ssl" => __("SSL", 'wp-mailster'),
-							"tls" => __("TLS", 'wp-mailster')
+							"tls" => __("TLS", 'wp-mailster'),
+							"starttls" => __("STARTTLS", 'wp-mailster')
 						),
 						$options->secure_protocol,
 						null,
@@ -308,7 +312,7 @@ $serverAuthChoicePending = ($options->server_type == MstConsts::SERVER_TYPE_MAIL
 	                                    <strong><?php _e("Microsoft setup checklist", 'wp-mailster'); ?></strong>
 	                                    <p><?php _e("Create an app registration in Microsoft Entra, add the redirect URI shown above for a Web platform, and configure delegated IMAP mailbox access.", 'wp-mailster'); ?></p>
 	                                    <p><?php echo esc_html__("Required OAuth scope:", 'wp-mailster') . ' '; ?><code>https://outlook.office.com/IMAP.AccessAsUser.All</code> <code>offline_access</code></p>
-	                                    <p><?php _e("Depending on the Microsoft 365 tenant, an administrator may need to grant consent before the mailbox can be connected.", 'wp-mailster'); ?></p>
+	                                    <p><?php _e("For optional mailbox sending, add the delegated Exchange Online SMTP.Send permission and allow authenticated SMTP for the mailbox. Depending on the Microsoft 365 tenant, an administrator may need to grant consent before the mailbox can be connected.", 'wp-mailster'); ?></p>
 	                                </div>
 	                            </td>
 	                        </tr>

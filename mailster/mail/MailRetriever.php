@@ -54,37 +54,53 @@ class MstMailRetriever
         $nrRetrievedMessages = 0;
 		if($listUtils->lockMailingList($mList->id)){
 			$log->debug('Successfully locked list ' . $mList->name . ' (id: ' . $mList->id . ')', MstConsts::LOGENTRY_MAIL_RETRIEVE);
-			$mailbox = MstFactory::getMailingListMailbox();
-			if($mailbox->open($mList)){
-                $nrRetrievedMessages = $mailbox->retrieveAllMessages($minDuration, $execEnd);
-				$mailbox->close();
-			}else{
-	                $errorContext = '';
-	                if(MstMailingListUtils::requiresModernInboxAuth($mList)){
-	                    $oauthProviderKey = isset($mList->mail_in_oauth_provider) ? trim((string)$mList->mail_in_oauth_provider) : MstConsts::OAUTH_PROVIDER_NONE;
-	                    $oauthProvider = MstFactory::getOAuthProvider($oauthProviderKey);
-	                    $connectedEmail = isset($mList->mail_in_oauth_connected_email) ? trim((string)$mList->mail_in_oauth_connected_email) : '';
-	                    $lastRefresh = isset($mList->mail_in_oauth_last_refresh) ? trim((string)$mList->mail_in_oauth_last_refresh) : '';
-	                    $lastOauthError = isset($mList->mail_in_oauth_last_error) ? trim((string)$mList->mail_in_oauth_last_error) : '';
-	                    $errorContext = ' OAuth provider: ' . ($oauthProvider ? $oauthProvider->getProviderLabel() : ($oauthProviderKey !== '' ? $oauthProviderKey : '(unknown)'));
-	                    $errorContext .= ', OAuth status: ' . ($oauthProvider ? $oauthProvider->getConnectionStatusLabel($mList) : '(unknown)');
-	                    $errorContext .= ', OAuth mailbox: ' . ($connectedEmail !== '' ? $connectedEmail : '(not connected)');
-                    if($lastRefresh !== ''){
-                        $errorContext .= ', last token refresh: ' . $lastRefresh;
+            $mailbox = null;
+            $failure = null;
+            try {
+                $mailbox = MstFactory::getMailingListMailbox();
+                if($mailbox->open($mList)){
+                    $nrRetrievedMessages = $mailbox->retrieveAllMessages($minDuration, $execEnd);
+                }else{
+                    $errorContext = '';
+                    if(MstMailingListUtils::requiresModernInboxAuth($mList)){
+                        $oauthProviderKey = isset($mList->mail_in_oauth_provider) ? trim((string)$mList->mail_in_oauth_provider) : MstConsts::OAUTH_PROVIDER_NONE;
+                        $oauthProvider = MstFactory::getOAuthProvider($oauthProviderKey);
+                        $connectedEmail = isset($mList->mail_in_oauth_connected_email) ? trim((string)$mList->mail_in_oauth_connected_email) : '';
+                        $lastRefresh = isset($mList->mail_in_oauth_last_refresh) ? trim((string)$mList->mail_in_oauth_last_refresh) : '';
+                        $lastOauthError = isset($mList->mail_in_oauth_last_error) ? trim((string)$mList->mail_in_oauth_last_error) : '';
+                        $errorContext = ' OAuth provider: ' . ($oauthProvider ? $oauthProvider->getProviderLabel() : ($oauthProviderKey !== '' ? $oauthProviderKey : '(unknown)'));
+                        $errorContext .= ', OAuth status: ' . ($oauthProvider ? $oauthProvider->getConnectionStatusLabel($mList) : '(unknown)');
+                        $errorContext .= ', OAuth mailbox: ' . ($connectedEmail !== '' ? $connectedEmail : '(not connected)');
+                        if($lastRefresh !== ''){
+                            $errorContext .= ', last token refresh: ' . $lastRefresh;
+                        }
+                        if($lastOauthError !== ''){
+                            $errorContext .= ', last OAuth error: ' . $lastOauthError;
+                        }
                     }
-                    if($lastOauthError !== ''){
-                        $errorContext .= ', last OAuth error: ' . $lastOauthError;
+                    $log->error('Mailbox Connection NOT ok:  ' . $mList->name . ' (id: ' . $mList->id . ') Errors: ' . $mailbox->getErrors() . $errorContext, MstConsts::LOGENTRY_MAIL_RETRIEVE);
+                }
+            } catch (Throwable $e){
+                $failure = $e;
+            } finally {
+                try {
+                    if($mailbox){ $mailbox->close(); }
+                } catch (Throwable $e){
+                    if($failure === null){ $failure = $e; }
+                    else { $log->error('Mailbox cleanup also failed for list ' . $mList->id); }
+                } finally {
+                    try {
+                        if(!$listUtils->unlockMailingList($mList->id)){
+                            $log->error('Could not unlock list ' . $mList->id);
+                        }
+                    } catch (Throwable $e){
+                        if($failure === null){ $failure = $e; }
+                        else { $log->error('List unlock also failed for list ' . $mList->id); }
                     }
                 }
-				$log->error('Mailbox Connection NOT ok:  ' . $mList->name . ' (id: ' . $mList->id . ') Errors: ' . $mailbox->getErrors() . $errorContext, MstConsts::LOGENTRY_MAIL_RETRIEVE);
-			}
-			
-			if($listUtils->unlockMailingList($mList->id)){				
-				$log->debug('Successfully unlocked list ' . $mList->name . ' (id: ' . $mList->id . ')', MstConsts::LOGENTRY_MAIL_RETRIEVE);
-			}else{		
-				$listUtils->isListLocked($mList->id) ? 		$log->error('Could not unlock list ' . $mList->name . ' (id: ' . $mList->id . ')') 
-													  	: 	$log->debug('List was already unlocked');
-			}
+            }
+            if($failure !== null){ throw $failure; }
+
 		}else{
 			$log->debug('List ' . $mList->name . ' (id: ' . $mList->id . ') could not be locked!', MstConsts::LOGENTRY_MAIL_RETRIEVE);
 		}

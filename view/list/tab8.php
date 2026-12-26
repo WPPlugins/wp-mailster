@@ -32,18 +32,16 @@ if ( ! defined( 'ABSPATH' ) ) {
         }
         if(MstFactory::getV()->getFtSetting(MstVersionMgmt::MST_FT_ID_D_ARCHIVE)){
             $archiveRetentionOpts = array (
-                "0" => __('Keep emails indefinitely'),
-                "1" => __('Keep emails for one day'),
-                "3" => sprintf(__('Keep emails for %d days'), 3),
-                "7" => sprintf(__('Keep emails for %d days'), 7),
-                "14" => sprintf(__('Keep emails for %d days'), 14),
-                "21" => sprintf(__('Keep emails for %d days'), 21),
-                "30" => sprintf(__('Keep emails for %d days'), 30),
-                "60" => sprintf(__('Keep emails for %d days'), 60),
-                "90" => sprintf(__('Keep emails for %d days'), 90),
-                "180" => sprintf(__('Keep emails for %d days'), 180),
-                "365" => sprintf(__('Keep emails for %d days'), 365),
+                0 => __('Keep emails indefinitely', 'wp-mailster'),
+                1 => __('Keep emails for one day', 'wp-mailster'),
             );
+            foreach (array(3, 7, 14, 21, 30, 60, 90, 180) as $days) {
+                $archiveRetentionOpts[$days] = sprintf(__('Keep emails for %d days', 'wp-mailster'), $days);
+            }
+            foreach (array(1, 2, 3) as $years) {
+                /* translators: %d: Number of years to keep archived emails. */
+                $archiveRetentionOpts[$years * 365] = sprintf(_n('Keep emails for %d year', 'Keep emails for %d years', $years, 'wp-mailster'), $years);
+            }
             $this->mst_display_select_field( __("Archive Retention", 'wp-mailster'), 'archive_retention',
                 $archiveRetentionOpts,
                 $options->archive_retention,

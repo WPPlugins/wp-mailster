@@ -2849,26 +2849,32 @@ msgid ""
 "The subject will still be visible in the email archive."
 msgstr ""
 
-#: view/list/tab8.php:16
+#: view/list/tab8.php:35
 msgid "Keep emails indefinitely"
 msgstr ""
 
-#: view/list/tab8.php:17
+#: view/list/tab8.php:36
 msgid "Keep emails for one day"
 msgstr ""
 
-#: view/list/tab8.php:18 view/list/tab8.php:19 view/list/tab8.php:20
-#: view/list/tab8.php:21 view/list/tab8.php:22 view/list/tab8.php:23
-#: view/list/tab8.php:24 view/list/tab8.php:25 view/list/tab8.php:26
+#: view/list/tab8.php:39
 #, php-format
 msgid "Keep emails for %d days"
 msgstr ""
 
-#: view/list/tab8.php:28 view/list/tab8.php:38
+#. translators: %d: Number of years to keep archived emails.
+#: view/list/tab8.php:43
+#, php-format
+msgid "Keep emails for %d year"
+msgid_plural "Keep emails for %d years"
+msgstr[0] ""
+msgstr[1] ""
+
+#: view/list/tab8.php:45 view/list/tab8.php:55
 msgid "Archive Retention"
 msgstr ""
 
-#: view/list/tab8.php:33 view/list/tab8.php:38
+#: view/list/tab8.php:50 view/list/tab8.php:55
 msgid ""
 "Keep emails in archive forever or delete them after the defined number of "
 "days"

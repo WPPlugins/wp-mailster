@@ -130,7 +130,7 @@ class MailsterModelServer extends MailsterModel
 			. ' FROM ' . $this->getTable()
 			. ' WHERE server_type = '.MstConsts::SERVER_TYPE_MAIL_INBOX;
 		$results = $wpdb->get_results( $query );
-		$items = array(0 => __("New Server", 'wp-mailster'));
+		$items = array(0 => '----- ' . __("New Server", 'wp-mailster') . ' -----');
 		foreach($results as $item) {
             if(self::isPlaceholderServerRecord($item)) {
                 continue;
@@ -165,13 +165,27 @@ class MailsterModelServer extends MailsterModel
         return 0;
     }
 
+    public function getServerForEmailDomain($domain, $side) {
+        global $wpdb;
+        $inbox = $side === 'in';
+        $column = $inbox ? 'server_inb_id' : 'server_out_id';
+        $type = $inbox ? MstConsts::SERVER_TYPE_MAIL_INBOX : MstConsts::SERVER_TYPE_SMTP;
+        $usable = $inbox ? "(TRIM(s.server_host) <> '' OR TRIM(s.oauth_provider) <> '')" : "TRIM(s.server_host) <> ''";
+        $sql = 'SELECT s.id, s.oauth_provider FROM ' . $wpdb->prefix . 'mailster_lists l'
+            . ' JOIN ' . $this->getTable() . ' s ON s.id = l.' . $column
+            . ' WHERE LOWER(TRIM(l.list_mail)) LIKE %s AND s.server_type = %d AND ' . $usable
+            . ($inbox ? '' : ' AND l.use_cms_mailer = 0 AND l.mail_out_oauth <> ' . MstConsts::OAUTH_SENDING_ACTIVE)
+            . ' GROUP BY s.id, s.oauth_provider ORDER BY COUNT(*) DESC, s.id ASC LIMIT 1';
+        return $wpdb->get_row($wpdb->prepare($sql, '%@' . $wpdb->esc_like(strtolower($domain)), $type));
+    }
+
     function getSMTPServers() {
         global $wpdb;
         $query = 'SELECT id, name, server_type, oauth_provider, server_host, server_port, protocol'
 			. ' FROM ' . $this->getTable()
 			. ' WHERE server_type = '.MstConsts::SERVER_TYPE_SMTP;
 		$results = $wpdb->get_results( $query );
-		$items = array(0 => __("New Server", 'wp-mailster'));
+		$items = array(0 => '----- ' . __("New Server", 'wp-mailster') . ' -----');
 		foreach($results as $item) {
             if(self::isPlaceholderServerRecord($item)) {
                 continue;

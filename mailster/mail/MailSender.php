@@ -161,7 +161,13 @@ class MstMailSender
 		
 		$recipCount = 1;
 		$sendError = false;
-		$preparedMail = $this->prepareMail($mail, $mList);
+        try {
+            $preparedMail = $this->prepareMail($mail, $mList);
+        } catch (RuntimeException $e){
+            $log->error('Could not prepare mail ' . $mail->id . ': ' . $e->getMessage(), MstConsts::LOGENTRY_MAIL_SEND);
+            $mstQueue->incrementMailError($mail->id, $maxSendAttempts);
+            return 0;
+        }
 					
 		// ####### SAVE SEND EVENT  ########
 		$sendEvents = MstFactory::getSendEvents();
@@ -252,6 +258,10 @@ class MstMailSender
                     $exceptionErrorMsg = null;
 					try {
                         $mail2send->Send();
+                    } catch (MstOAuthSendingUnavailable $e) {
+                        $log->warning('Holding queued mail for list ' . $mList->id . ': ' . $e->getMessage(), MstConsts::LOGENTRY_MAIL_SEND);
+                        $sendError = true;
+                        break;
                     } catch (Exception $e) {
                         $exceptionErrorMsg = ' Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
                     }
@@ -417,7 +427,7 @@ class MstMailSender
 	
 	function needToCorrectBCCAndCCOnWindows($mList){
 		$log = MstFactory::getLogger();
-		if($mList->use_cms_mailer != '1') {
+		if((int)($mList->mail_out_oauth ?? 0) === MstConsts::OAUTH_SENDING_ACTIVE || $mList->use_cms_mailer != '1') {
 			$log->debug('We are not using the CMS mailer, no need to correct BCC settings', MstConsts::LOGENTRY_MAIL_SEND);
 			return false; // using smtp is fine
 		}		
@@ -547,7 +557,8 @@ class MstMailSender
 		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_ERRORS_TO . ': ' . $bounceAddress); // try to ensure return/error path
 		
 		// Fixed in Mailster 0.4.1 -> Sender is always the mailing list...
-		$senderAddress = trim($mList->list_mail); // default
+		$senderAddress = (int)($mList->mail_out_oauth ?? 0) === MstConsts::OAUTH_SENDING_ACTIVE
+            ? trim((string)$mList->mail_in_oauth_connected_email) : trim($mList->list_mail);
 		$mail2send->Sender = $senderAddress;
 		$mail2send->addCustomHeader(MstConsts::MAIL_HEADER_SENDER . ': ' . $senderAddress); //  make sure Sender is really set correct		
 			
@@ -738,14 +749,16 @@ class MstMailSender
 		$log = MstFactory::getLogger();
 		$attachUtils = MstFactory::getAttachmentsUtils();
 		$attachs = $attachUtils->getAttachmentsOfMail($mail->id);
+        if(!empty($mail->has_attachments) && empty($attachs)){
+            throw new RuntimeException('Attachment records are missing.');
+        }
 		$log->debug('prepareAttachments: has ' . count($attachs) . ' attachments...', MstConsts::LOGENTRY_MAIL_SEND);
 		for($k = 0; $k < count($attachs); $k++) {
 			$log->debug('prepareAttachments: ----------- add attachment ' . ($k+1) . ' -----------', MstConsts::LOGENTRY_MAIL_SEND);
 			$attach = &$attachs[$k];
             $filePath = $attachUtils->getAttachmentAbsoluteFilePath($attach);
-            if($filePath === false){
-                $log->warning('Skipping attachment with an invalid storage path');
-                continue;
+            if($filePath === false || !is_file($filePath) || !is_readable($filePath)){
+                throw new RuntimeException('Attachment file is missing or unreadable.');
             }
 			$log->debug('Filepath of attachment: '.$filePath);
 			$newFilename = rawurldecode($attach->filename);
@@ -797,10 +810,13 @@ class MstMailSender
 				}
 				$log->debug('prepareAttachments: adding as attachment: ' . $newFilename . ', type: ' . $typeStr . ', params: ' . $params . ' (path: ' . $filePath . ')', MstConsts::LOGENTRY_MAIL_SEND);
 				try{
-					$mail2send->AddAttachment($filePath, $newFilename, 'base64', $typeStr . $params);
+                    if($mail2send->AddAttachment($filePath, $newFilename, 'base64', $typeStr . $params) === false){
+                        throw new RuntimeException('Could not add attachment.');
+                    }
 				} catch (Exception $e) {
 					$exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
 					$log->error('prepareAttachments adding attachment: ' . $newFilename . ', type: ' . $typeStr . ', params: ' . $params . ' (path: ' . $filePath . ') caused exception: '.$exceptionErrorMsg);
+                    throw new RuntimeException('Could not prepare attachment for delivery.', 0, $e);
 				}
 			}elseif($attach->disposition == MstConsts::DISPOSITION_TYPE_INLINE){
                 $disposition = 'inline'; // default type for inline attachments
@@ -824,10 +840,13 @@ class MstMailSender
 				}
 
 				try {
-                    $mail2send->AddEmbeddedImage($filePath, $contentId, $inlineFilename, 'base64', $typeStr . $params, $disposition);
+                    if($mail2send->AddEmbeddedImage($filePath, $contentId, $inlineFilename, 'base64', $typeStr . $params, $disposition) === false){
+                        throw new RuntimeException('Could not add inline attachment.');
+                    }
 				} catch (Exception $e) {
 					$exceptionErrorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
 					$log->error('prepareAttachments AddEmbeddedImage content id: ' . $contentId  . ', type: ' . $typeStr . ' (' . $filePath . ') caused exception: '.$exceptionErrorMsg);
+                    throw new RuntimeException('Could not prepare attachment for delivery.', 0, $e);
 				}
 			}
 			if(method_exists($mail2send, 'GetAttachments')){
@@ -929,6 +948,12 @@ class MstMailSender
         $log = MstFactory::getLogger();
         $mail2send = null;
         try{
+            if((int)($mList->mail_out_oauth ?? 0) === MstConsts::OAUTH_SENDING_ACTIVE){
+                $mail2send = MstFactory::createClassInstance('Mailer');
+                $mail2send->useConnectedMailbox($mList->id);
+                $mail2send->From = $mList->mail_in_oauth_connected_email;
+                return $mail2send;
+            }
             $mail2send = MstFactory::getMailer();
             $mail2send->ClearAllRecipients();
             $mail2send->From = $mList->list_mail; // not $mail->from_email because of PHPMAILER_FROM_FAILED error
@@ -971,11 +996,9 @@ class MstMailSender
                 $log->error('getListMailTmpl mList->mail_out_use_sec_auth: '.$mList->mail_out_use_sec_auth);
                 $log->error('getListMailTmpl mList->mail_out_host: '.$mList->mail_out_host);
                 $log->error('getListMailTmpl mList->mail_out_user: '.$mList->mail_out_user);
-                $log->error('getListMailTmpl mList->mail_out_pw: '.$mList->mail_out_pw);
                 $log->error('getListMailTmpl mList->mail_out_use_secure: '.$mList->mail_out_use_secure);
                 $log->error('getListMailTmpl mList->mail_out_port: '.$mList->mail_out_port);
             }
-            $log->debug('getListMailTmpl mList: '.print_r($mList, true));
         }
 		return $mail2send;	
 	}

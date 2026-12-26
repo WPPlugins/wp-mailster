@@ -127,7 +127,25 @@ function conncheck_callback() {
                 $log->error('inboxConnCheck '.$res);
             }
 		
-		}else if($task == 'outboxConnCheck'){
+		}else if($task === 'oauthSenderCheck'){
+        $list = MstFactory::getMailingListUtils()->getMailingList((int)($ajaxParams->listId ?? 0));
+        if(!$list || (int)$list->mail_out_oauth !== MstConsts::OAUTH_SENDING_ACTIVE){
+            $res = __('Save and authorize the connected mailbox for sending first.', 'wp-mailster');
+        }else{
+            try{
+                $mailer = MstFactory::getMailSender()->getListMailTmpl($list);
+                $mailer->FromName = $list->name;
+                $mailer->AddAddress($list->admin_mail);
+                $mailer->addReplyTo($list->list_mail);
+                $mailer->setSubject(__('WP Mailster - Mail Sender Test Email', 'wp-mailster'));
+                $mailer->setBody(sprintf(__('This message tests the connected mailbox for the mailing list %s.', 'wp-mailster'), $list->name));
+                $mailer->Send();
+                $res = sprintf(__('Test email sent to %s.', 'wp-mailster'), $list->admin_mail);
+            }catch(Exception $e){
+                $res = sprintf(__('Sender test failed. %s', 'wp-mailster'), $e->getMessage());
+            }
+        }
+    }else if($task == 'outboxConnCheck'){
         $res = __("Sender check called", 'wp-mailster');
         $sendOk = false;
         $exceptionErrorMsg = '';

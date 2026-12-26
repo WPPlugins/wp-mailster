@@ -92,6 +92,8 @@ function mailster_setupInitialDatabaseIfNeeded(){
       reply_to_sender tinyint(1) DEFAULT NULL,
       list_mail varchar(255) DEFAULT NULL,
       subject_prefix varchar(255) DEFAULT NULL,
+      mail_out_oauth tinyint(1) NOT NULL DEFAULT 0,
+      mail_out_ms_personal tinyint(1) NOT NULL DEFAULT 0,
       use_cms_mailer tinyint(1) DEFAULT NULL,
       copy_to_sender tinyint(1) DEFAULT NULL,
       mail_in_auth_mode varchar(32) DEFAULT 'password',
@@ -511,11 +513,14 @@ function mailster_remove_cc_addressing(){
 }
 
 
+function wpmst_current_db_version(){
+    return '1.9.3';
+}
+
 function wpmst_update_db_check(){
     $log = MstFactory::getLogger();
     $dbUtils = MstFactory::getDBUtils();
-    $currentVersion = '1.9.2.0';
-    $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
+    $currentVersion = wpmst_current_db_version();
     $dbVersion = get_option('wpmst_cfg_mailster_db_version');
     $res = array();
 
@@ -627,6 +632,14 @@ function wpmst_update_db_check(){
             $res['v1.9.0_12'] = $dbUtils->addColIfNotExists($serversTbl, 'oauth_token_uri', 'VARCHAR(255) NULL', 'oauth_auth_uri');
         }
 
+        if(version_compare($dbVersion, '1.9.3', '<')){
+            $log->info('wpmst_update_db_check Run updates for 1.9.3 (DB version: '.$dbVersion.')');
+            $res['oauth_sender'] = $dbUtils->addColIfNotExists($listsTbl, 'mail_out_oauth', 'TINYINT(1) NOT NULL DEFAULT 0', 'use_cms_mailer');
+            $res['oauth_sender_account'] = $dbUtils->addColIfNotExists($listsTbl, 'mail_out_ms_personal', 'TINYINT(1) NOT NULL DEFAULT 0', 'mail_out_oauth');
+            if($res['oauth_sender'] < 0 || $res['oauth_sender_account'] < 0){
+                return $res; // Retry on the next update check.
+            }
+        }
         if(count($res)){
             $log->info('wpmst_update_db_check result: '.print_r($res, true), MstConsts::LOGENTRY_INSTALLER);
         }

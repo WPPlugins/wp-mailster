@@ -1,9 +1,9 @@
 === WP Mailster ===
 Contributors: brandtoss, svelon
 Tags: mailing list, listserv, discussion list, mailman, group email
-Tested up to: 7.1.3
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.9.2.0
+Stable tag: 1.9.3.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -75,7 +75,14 @@ Automatic backend selection prefers the legacy PHP IMAP backend when available. 
 = How do I connect a Google or Microsoft inbox with OAuth? =
 Create or edit an inbox server in WP Mailster, select OAuth 2.0 and the provider, and enter your OAuth application's client ID and client secret. Register the exact OAuth Redirect URI shown in the server settings with your application provider.
 Select that server in the mailing list's mailbox settings, save the list, then use the provider's connect button to authorize the mailbox. Run the inbox connection check after authorization; successful authorization alone does not confirm that the mailbox permits IMAP access.
-Tokens are refreshed during regular mailbox retrieval. If access is revoked, reconnect the mailbox. OAuth support applies to incoming IMAP mail; configure outgoing SMTP separately.
+Tokens are refreshed during regular mailbox retrieval. If access is revoked, reconnect the mailbox.
+
+= Can I send list email through my connected Google or Microsoft mailbox? =
+Yes. In Sender settings, select Connected mailbox and save the list. If prompted, authorize sending in Mailbox settings. Your provider must allow authenticated SMTP for the mailbox. Use Send test email to list admin to check delivery.
+The connected mailbox supplies the From address. Replies still follow the list's Reply-To setting. You can also keep using WordPress or a separate SMTP server.
+
+= How does automatic mail server lookup work? =
+WP Mailster suggests saved servers used by other lists at the same domain. To find new settings, it can send the mailbox address to the provider's configuration service and look up the domain in DNS and Thunderbird's provider database. The lookup checks the encrypted connection without sending your password. You can cancel the lookup and enter settings manually. Use Test connection to check the inbox login.
 
 = Why do I get "Connection refused" or "Network is unreachable" messages, although I use the correct mailbox settings? =
 In most situations this connection errors show up when your web hoster (where WordPress/WP Mailster is installed) is blocking outgoing connections such as connection attempts to 3rd party email servers. This is done to avoid spam sending.
@@ -126,6 +133,15 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 10. Add members to your list (both WP users and users outside WP are possible)
 
 == Changelog ==
+
+= 1.9.3 =
+*Release Date - December 26th, 2026*
+*   [Bug Fix] Fix an SQL injection vulnerability in email thread lookups
+*   [Bug Fix] Save attachments before forwarding messages and keep shared files when deleting a message from the archive
+*   [Feature] Send list email through a connected Google or Microsoft mailbox using OAuth 2.0
+*   [Improvement] Simplify mailbox and sender setup with saved server suggestions and automatic server lookup that you can cancel
+*   [Improvement] Show To, Cc and Bcc counts in send reports and expand each count to see the recipients
+*   [Improvement] Add two-year and three-year email retention options for Club, Society and Enterprise
 
 = 1.9.2 =
 *Release Date - October 18th, 2026*
@@ -250,6 +266,9 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 
 == Upgrade Notice ==
+= 1.9.3 =
+Update promptly to fix SQL injection in email thread lookups. Existing sender settings stay in place. To send through a Google or Microsoft OAuth mailbox, select Connected mailbox in Sender settings, save the list and authorize sending if prompted.
+
 = 1.9.2 =
 Security update: hardens attachment storage, fixes stored mail XSS and restricts CSV tools to administrators. Existing archives and blocked/bounce attachments remain available. Server CSV files must be in uploads; unsafe HTML is removed from web previews. Update promptly.
 

@@ -20,7 +20,9 @@ abstract class MstOAuthProvider
     abstract public function getProviderLabel();
     abstract public function getDefaultAuthorizationUri();
     abstract public function getDefaultTokenUri();
-    abstract public function getScopes();
+    abstract public function getScopes($forSending = false);
+    abstract public function hasSendingGrant($tokenData);
+    abstract public function getSmtpHost($mailingList);
     abstract public function getDefaultInboxHost();
 
     public function getDefaultInboxPort(){
@@ -43,8 +45,8 @@ abstract class MstOAuthProvider
         return '';
     }
 
-    public function getScopeString(){
-        return implode(' ', $this->getScopes());
+    public function getScopeString($forSending = false){
+        return implode(' ', $this->getScopes($forSending));
     }
 
     public function getStateTransientPrefix(){
@@ -76,13 +78,14 @@ abstract class MstOAuthProvider
         return ($refreshToken !== '');
     }
 
-    public function createAuthorizationState($listId, $serverId, $userId, $returnUrl){
+    public function createAuthorizationState($listId, $serverId, $userId, $returnUrl, $forSending = false){
         $state = wp_generate_password(32, false, false);
         $payload = array(
             'list_id' => intval($listId),
             'server_id' => intval($serverId),
             'user_id' => intval($userId),
             'return_url' => (string)$returnUrl,
+            'for_sending' => $forSending,
             'provider' => $this->getProviderKey(),
         );
         set_transient($this->getStateTransientPrefix() . $state, $payload, 15 * MINUTE_IN_SECONDS);
@@ -108,7 +111,7 @@ abstract class MstOAuthProvider
     }
 
     public function getAuthorizationUrl($mailingList, $server, $redirectUri, $returnUrl){
-        $state = $this->createAuthorizationState($mailingList->id, $mailingList->server_inb_id, get_current_user_id(), $returnUrl);
+        $state = $this->createAuthorizationState($mailingList->id, $mailingList->server_inb_id, get_current_user_id(), $returnUrl, !empty($mailingList->mail_out_oauth));
         $params = $this->getAuthorizationParams($mailingList, $server, $redirectUri, $state);
 
         $loginHint = $this->getMailboxAddress($mailingList);
@@ -125,27 +128,27 @@ abstract class MstOAuthProvider
             'client_id' => $this->getServerClientId($server),
             'redirect_uri' => $redirectUri,
             'response_type' => 'code',
-            'scope' => $this->getScopeString(),
+            'scope' => $this->getScopeString(!empty($mailingList->mail_out_oauth)),
             'state' => $state,
         );
     }
 
-    public function exchangeAuthorizationCode($server, $code, $redirectUri){
+    public function exchangeAuthorizationCode($server, $code, $redirectUri, $forSending = false){
         MstFactory::getLogger()->debug($this->getLogPrefix() . ' authorization code exchange requested for server provider ' . $this->getServerOAuthProvider($server) . ', redirect URI ' . $redirectUri);
         return $this->requestToken($server, array(
             'code' => $code,
             'grant_type' => 'authorization_code',
             'redirect_uri' => $redirectUri,
-            'scope' => $this->getScopeString(),
+            'scope' => $this->getScopeString($forSending),
         ));
     }
 
-    public function refreshAccessToken($server, $refreshToken){
+    public function refreshAccessToken($server, $refreshToken, $forSending = false){
         MstFactory::getLogger()->debug($this->getLogPrefix() . ' access token refresh requested for server provider ' . $this->getServerOAuthProvider($server));
         return $this->requestToken($server, array(
             'refresh_token' => $refreshToken,
             'grant_type' => 'refresh_token',
-            'scope' => $this->getScopeString(),
+            'scope' => $this->getScopeString($forSending),
         ));
     }
 
@@ -197,7 +200,7 @@ abstract class MstOAuthProvider
     protected function loadTokenState($listId){
         global $wpdb;
         return $wpdb->get_row($wpdb->prepare(
-            'SELECT server_inb_id, mail_in_auth_mode, mail_in_oauth_access_token, mail_in_oauth_access_token_expires,'
+            'SELECT server_inb_id, mail_out_oauth, mail_out_ms_personal, mail_in_auth_mode, mail_in_oauth_access_token, mail_in_oauth_access_token_expires,'
             . ' mail_in_oauth_refresh_token, mail_in_oauth_connected_email, mail_in_oauth_last_error, mail_in_oauth_last_refresh'
             . ' FROM ' . $wpdb->prefix . 'mailster_lists WHERE id = %d', intval($listId)
         ));
@@ -216,7 +219,8 @@ abstract class MstOAuthProvider
             return false;
         }
 
-        $tokenData = $this->refreshAccessToken($server, $refreshToken);
+        $forSending = isset($mailingList->mail_out_oauth) && (int)$mailingList->mail_out_oauth === MstConsts::OAUTH_SENDING_ACTIVE;
+        $tokenData = $this->refreshAccessToken($server, $refreshToken, $forSending);
         if(!$this->isValidTokenSet($tokenData)){
             $errorMessage = $this->getRefreshFailureMessage($tokenData);
             $this->storeErrorForList($mailingList->id, $errorMessage, $mailingList);
@@ -334,6 +338,9 @@ abstract class MstOAuthProvider
     private function tokenStateWhere($listId, $mailingList){
         $where = array('id' => intval($listId));
         if($mailingList){
+            if(isset($mailingList->mail_out_oauth)){
+                $where['mail_out_oauth'] = (int)$mailingList->mail_out_oauth;
+            }
             $where['server_inb_id'] = intval($mailingList->server_inb_id);
             $where['mail_in_auth_mode'] = $mailingList->mail_in_auth_mode;
             $where['mail_in_oauth_refresh_token'] = isset($mailingList->mail_in_oauth_refresh_token) ? $mailingList->mail_in_oauth_refresh_token : null;
@@ -345,21 +352,27 @@ abstract class MstOAuthProvider
     public function storeAuthorizationForList($mailingList, $tokenData){
         if(!$this->isValidTokenSet($tokenData)){
             $error = $this->getRefreshFailureMessage($tokenData);
+        }elseif(!empty($mailingList->mail_out_oauth) && !$this->hasSendingGrant($tokenData)){
+            $error = __('Sending permission was not granted. Authorize the mailbox again to enable sending.', 'wp-mailster');
         }elseif(empty($tokenData['refresh_token'])){
             $error = __('No refresh token was returned. Please reconnect and grant offline mailbox access. The previous authorization has not been replaced.', 'wp-mailster');
         }else{
             // Never combine a new mailbox's access token with an old identity or refresh token.
             $email = $this->getConnectedEmailFromTokenData($tokenData);
-            if($email !== ''){
-                return $this->storeTokenSetForList($mailingList->id, $tokenData, $email, $mailingList);
+            if((int)($mailingList->mail_out_oauth ?? 0) === MstConsts::OAUTH_SENDING_PENDING
+                && $this->isMailingListConnected($mailingList) && strcasecmp($email, $this->getMailboxAddress($mailingList)) !== 0){
+                $error = __('Authorize sending with the account already connected to this list.', 'wp-mailster');
+            }elseif($email !== ''){
+                return $this->storeTokenSetForList($mailingList->id, $tokenData, $email, $mailingList, !empty($mailingList->mail_out_oauth));
+            }else{
+                $error = __('The authorized mailbox address could not be determined. Please reconnect and grant the requested identity permissions.', 'wp-mailster');
             }
-            $error = __('The authorized mailbox address could not be determined. Please reconnect and grant the requested identity permissions.', 'wp-mailster');
         }
         $this->storeErrorForList($mailingList->id, $error, $mailingList);
         return false;
     }
 
-    public function storeTokenSetForList($listId, $tokenData, $connectedEmail = '', $mailingList = null){
+    public function storeTokenSetForList($listId, $tokenData, $connectedEmail = '', $mailingList = null, $activateSending = false){
         global $wpdb;
 
         if(!$this->isValidTokenSet($tokenData)){
@@ -368,6 +381,14 @@ abstract class MstOAuthProvider
 
         $updates = array();
         $formats = array();
+        if($activateSending){
+            $updates['mail_out_oauth'] = MstConsts::OAUTH_SENDING_ACTIVE;
+            $formats[] = '%d';
+            if($this->getProviderKey() === MstConsts::OAUTH_PROVIDER_MICROSOFT){
+                $updates['mail_out_ms_personal'] = (int)$this->isPersonalAccount($tokenData);
+                $formats[] = '%d';
+            }
+        }
 
         if(array_key_exists('access_token', $tokenData)){
             $updates['mail_in_oauth_access_token'] = (string)$tokenData['access_token'];

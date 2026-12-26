@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 ?>
 <table class="form-table">
-	<tbody>
+	<tbody id="inbox_server_home">
 	<?php
 	    $selectedInboxOauthProvider = ($serverInOptions && property_exists($serverInOptions, 'oauth_provider') ? trim((string)$serverInOptions->oauth_provider) : MstConsts::OAUTH_PROVIDER_NONE);
 	    $effectiveInboxAuthMode = ((isset($options->mail_in_auth_mode) && $options->mail_in_auth_mode !== '') ? $options->mail_in_auth_mode : MstConsts::MAIL_AUTH_MODE_PASSWORD);
@@ -34,6 +34,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     $oauthModeSelected = ($effectiveInboxAuthMode === MstConsts::MAIL_AUTH_MODE_OAUTH2);
     $connectedEmail = isset($options->mail_in_oauth_connected_email) ? trim((string)$options->mail_in_oauth_connected_email) : '';
     $hasRefreshToken = (isset($options->mail_in_oauth_refresh_token) && trim((string)$options->mail_in_oauth_refresh_token) !== '');
+    $oauthSending = (int)($options->mail_out_oauth ?? 0);
     $lastRefresh = isset($options->mail_in_oauth_last_refresh) ? trim((string)$options->mail_in_oauth_last_refresh) : '';
     $lastError = isset($options->mail_in_oauth_last_error) ? trim((string)$options->mail_in_oauth_last_error) : '';
     $showOauthConnectedMailbox = ($oauthModeSelected && $hasRefreshToken && $connectedEmail !== '');
@@ -55,18 +56,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 		false,
 		__("Inbox server", 'wp-mailster')
     );
+    ?>
+    </tbody>
+    <tbody>
+    <?php
     $this->mst_display_hidden_field('initial_server_inb_id', intval($options->server_inb_id));
     $this->mst_display_hidden_field('selected_inbox_oauth_provider', $selectedInboxOauthProvider);
     $this->mst_display_hidden_field('mail_in_auth_mode', $effectiveInboxAuthMode);
     $this->mst_display_hidden_field('mailbox_oauth_connected_email', $connectedEmail);
     $this->mst_display_hidden_field('mailbox_oauth_is_connected', ($hasRefreshToken ? '1' : '0'));
     ?>
-	    <tr id="mail_in_auth_mode_hint"<?php if(!$oauthProvider || !$showMailboxAuthInputs){ echo ' style="display:none;"'; } ?>>
-	        <td colspan="2">
-	            <em><?php echo esc_html(sprintf(__("This inbox server uses %s OAuth 2.0. Password login is disabled for this mailing list.", 'wp-mailster'), $oauthProvider ? $oauthProvider->getProviderLabel() : __('OAuth', 'wp-mailster'))); ?></em>
-	        </td>
-	    </tr>
-    <tr id="mail_in_user_row"<?php if($showOauthConnectedMailbox || !$showMailboxAuthInputs){ echo ' style="display:none;"'; } ?>>
+    <tr id="mail_in_user_row"<?php if($showOauthConnectedMailbox){ echo ' style="display:none;"'; } ?>>
         <th scope="row">
             <label for="mail_in_user"><?php _e("User/Login", 'wp-mailster'); ?> </label>
         </th>
@@ -85,17 +85,6 @@ if ( ! defined( 'ABSPATH' ) ) {
     <?php
     $this->mst_display_hidden_field('initial_mail_in_user', $options->mail_in_user);
     ?>
-    <tr id="mailbox_oauth_connected_mailbox_row"<?php if(!$showOauthConnectedMailbox || !$showMailboxAuthInputs){ echo ' style="display:none;"'; } ?>>
-        <th scope="row">
-            <?php _e("Connected mailbox", 'wp-mailster'); ?>
-        </th>
-        <td>
-	            <label><?php echo ($connectedEmail !== '' ? esc_html($connectedEmail) : esc_html(sprintf(__('Connected %s mailbox', 'wp-mailster'), $oauthProvider ? $oauthProvider->getProviderLabel() : __('OAuth', 'wp-mailster')))); ?></label>
-	            <span class="hTip" title="<?php echo esc_attr(sprintf(__("This mailbox address comes from the completed %s OAuth connection. Use Change Mailbox only if you want to authorize a different mailbox.", 'wp-mailster'), $oauthProvider ? $oauthProvider->getProviderLabel() : __('OAuth', 'wp-mailster'))); ?>">
-                <span class="dashicons dashicons-info"></span>
-            </span>
-        </td>
-    </tr>
     <?php
 	$this->mst_display_password_field( __("Password", 'wp-mailster'), 'mail_in_pw', $options->mail_in_pw, null, false, false, __("Email Password. Allowed special characters: @!$%&/~*#.:,_", 'wp-mailster'), '<span id="mail_in_pw_msg" class="invalidCharMsg"></span>');
 	?>
@@ -106,63 +95,73 @@ if ( ! defined( 'ABSPATH' ) ) {
             </div>
         </td>
     </tr>
-    <?php if($oauthModeSelected){ ?>
-    <tr id="mailbox_oauth_status_row"<?php if(!$showMailboxAuthInputs){ echo ' style="display:none;"'; } ?>>
-        <td colspan="2">
-            <div style="padding:10px;border:1px solid #ccd0d4;background:#fff;">
-	                <strong><?php echo esc_html(sprintf(__("%s OAuth 2.0", 'wp-mailster'), $oauthProvider ? $oauthProvider->getProviderLabel() : __('OAuth', 'wp-mailster'))); ?></strong><br/>
-	                <?php
-	                if(!$lid || intval($options->server_inb_id) < 1){
-	                    echo esc_html(sprintf(__("Save the mailing list and choose an inbox server first, then connect the mailbox to %s.", 'wp-mailster'), $oauthProvider ? $oauthProvider->getProviderLabel() : __('OAuth', 'wp-mailster')));
-	                }elseif(!$oauthProvider || !$oauthProvider->isServerConfigured($serverInOptions)){
-	                    echo esc_html(sprintf(__("This inbox server is not configured for %s OAuth yet. Open / edit the server settings and add the OAuth client details first.", 'wp-mailster'), $oauthProvider ? $oauthProvider->getProviderLabel() : __('OAuth', 'wp-mailster')));
-	                }else{
-	                    $startAction = $oauthProvider->getProviderKey() === MstConsts::OAUTH_PROVIDER_MICROSOFT ? 'wpmst_microsoft_oauth_start' : 'wpmst_google_oauth_start';
-	                    $disconnectAction = $oauthProvider->getProviderKey() === MstConsts::OAUTH_PROVIDER_MICROSOFT ? 'wpmst_microsoft_oauth_disconnect' : 'wpmst_google_oauth_disconnect';
-	                    $startUrl = wp_nonce_url(admin_url('admin-post.php?action=' . $startAction . '&lid=' . intval($options->id)), 'mst_' . $oauthProvider->getProviderKey() . '_oauth_start_' . intval($options->id));
-	                    $disconnectUrl = wp_nonce_url(admin_url('admin-post.php?action=' . $disconnectAction . '&lid=' . intval($options->id)), 'mst_' . $oauthProvider->getProviderKey() . '_oauth_disconnect_' . intval($options->id));
-
-                    echo '<strong>' . esc_html__('Status', 'wp-mailster') . ':</strong> ';
-                    echo esc_html($oauthConnectionStatusLabel);
-                    if($connectedEmail !== ''){
-                        echo ' - ' . esc_html($connectedEmail);
-                    }
-                    echo '<br/>';
-	                    if($hasRefreshToken){
-                            echo '<p class="description">' . esc_html__('OAuth authorization and IMAP access are separate. Use Test connection to verify mailbox access.', 'wp-mailster') . '</p>';
-                        }
-	                    if($oauthConnectionStatus === MstOAuthProvider::STATUS_RECONNECT_REQUIRED){
-	                        echo '<strong style="color:#a00;">' . esc_html__('Reconnect required', 'wp-mailster') . ':</strong> ';
-	                        echo esc_html(sprintf(__('WP Mailster can no longer refresh this %s mailbox in the background until it is reconnected.', 'wp-mailster'), $oauthProvider->getProviderLabel())) . '<br/>';
-                    }
-                    if($lastRefresh !== ''){
-                        echo '<strong>' . esc_html__('Last refresh', 'wp-mailster') . ':</strong> ' . esc_html($dateUtils->formatDateAsConfigured($lastRefresh)) . '<br/>';
-                    }
-                    if($lastError !== ''){
-                        echo '<strong>' . esc_html__('Last OAuth error', 'wp-mailster') . ':</strong> <span style="color:#a00;">' . esc_html($lastError) . '</span><br/>';
-                    }
-	                    if(!$hasRefreshToken){
-	                        $oauthStartButtonLabel = sprintf(__('Connect %s Mailbox', 'wp-mailster'), $oauthProvider->getProviderLabel());
-	                        $oauthStartButtonTitle = sprintf(__('Start %s OAuth authorization for this mailing list.', 'wp-mailster'), $oauthProvider->getProviderLabel());
-	                    }elseif($oauthConnectionStatus !== MstOAuthProvider::STATUS_RECONNECT_REQUIRED){
-	                        $oauthStartButtonLabel = sprintf(__('Change %s Mailbox', 'wp-mailster'), $oauthProvider->getProviderLabel());
-	                        $oauthStartButtonTitle = sprintf(__('Authorize a different %s mailbox for this mailing list.', 'wp-mailster'), $oauthProvider->getProviderLabel());
-	                    }else{
-	                        $oauthStartButtonLabel = sprintf(__('Reconnect %s Mailbox', 'wp-mailster'), $oauthProvider->getProviderLabel());
-	                        $oauthStartButtonTitle = sprintf(__('Run %s OAuth authorization again to repair or renew mailbox access.', 'wp-mailster'), $oauthProvider->getProviderLabel());
-	                    }
-	                    echo '<a class="button wpmst-oauth-start" title="' . esc_attr($oauthStartButtonTitle) . '" href="' . esc_url($startUrl) . '">' . esc_html($oauthStartButtonLabel) . '</a>';
-	                    if($hasRefreshToken){
-	                        echo '&nbsp;<a class="button" title="' . esc_attr__('Remove the stored OAuth tokens from this mailing list. WP Mailster will no longer be able to retrieve this mailbox until it is connected again.', 'wp-mailster') . '" href="' . esc_url($disconnectUrl) . '">' . esc_html__('Disconnect', 'wp-mailster') . '</a>';
-	                    }
-                }
-                ?>
-            </div>
-        </td>
-    </tr>
+    <?php if($oauthProvider){
+        $ready = $oauthProvider->isServerConfigured($serverInOptions);
+        $saved = $lid && intval($options->server_inb_id) > 0;
+        $providerLabel = $oauthProvider->getProviderLabel();
+        $providerKey = $oauthProvider->getProviderKey();
+        $pending = $oauthSending === MstConsts::OAUTH_SENDING_PENDING;
+        $primary = !$hasRefreshToken || $lastError !== '' || $pending;
+        if(!$hasRefreshToken){
+            $connectLabel = sprintf(__('Connect %s mailbox', 'wp-mailster'), $providerLabel);
+        }elseif($pending && $providerKey === MstConsts::OAUTH_PROVIDER_MICROSOFT){
+            $connectLabel = __('Authorize sending with Microsoft', 'wp-mailster');
+        }elseif($lastError !== ''){
+            $connectLabel = sprintf(__('Reconnect %s mailbox', 'wp-mailster'), $providerLabel);
+        }else{
+            $connectLabel = sprintf(__('Change %s mailbox', 'wp-mailster'), $providerLabel);
+        }
+        $actionBase = admin_url('admin-post.php?action=wpmst_' . $providerKey . '_oauth_');
+        $nonceBase = 'mst_' . $providerKey . '_oauth_';
+        $listId = (int)$lid;
+        $startUrl = wp_nonce_url($actionBase . 'start&lid=' . $listId, $nonceBase . 'start_' . $listId);
+        $disconnectUrl = wp_nonce_url($actionBase . 'disconnect&lid=' . $listId, $nonceBase . 'disconnect_' . $listId);
+        ?>
+        <tr id="mailbox_oauth_status_row" data-ready="<?php echo $ready ? '1' : '0'; ?>">
+            <td colspan="2">
+                <div class="mst-mailbox-summary">
+                    <span><?php echo esc_html($providerLabel); ?></span>
+                    <?php if($hasRefreshToken && $connectedEmail !== ''){ ?>
+                        <strong class="mst-mailbox-address"><?php echo esc_html($connectedEmail); ?></strong>
+                    <?php } ?>
+                    <p><?php if($oauthConnectionStatus === MstOAuthProvider::STATUS_CONNECTED){ ?><span aria-hidden="true">✓ </span><?php } echo esc_html($oauthConnectionStatusLabel); ?></p>
+                    <?php if($lastError !== ''){ ?><p class="notice notice-warning inline"><?php echo esc_html($lastError); ?></p><?php } ?>
+                    <div id="oauth_inbox_test_slot"></div>
+                    <?php if($pending){ ?><p><?php esc_html_e('Complete mailbox authorization to switch sending. Until then, this list uses its previous sender.', 'wp-mailster'); ?></p><?php } ?>
+                    <?php if($hasRefreshToken){ ?>
+                        <p><?php if($oauthSending === MstConsts::OAUTH_SENDING_ACTIVE){ esc_html_e('Also used for sending.', 'wp-mailster'); } ?>
+                            <a class="mst-list-tab-link" href="#sender_settings"><?php esc_html_e('Sender settings', 'wp-mailster'); ?></a></p>
+                    <?php } ?>
+                    <?php if(!$saved){ ?>
+                        <p><?php esc_html_e('Save the mailing list before connecting the mailbox.', 'wp-mailster'); ?></p>
+                    <?php }elseif(!$ready){ ?>
+                        <p><?php esc_html_e('Add the OAuth client details in the server settings to connect this mailbox.', 'wp-mailster'); ?></p>
+                    <?php }elseif($primary){ ?>
+                        <a class="button button-primary wpmst-oauth-start" href="<?php echo esc_url($startUrl); ?>"><?php echo esc_html($connectLabel); ?></a>
+                    <?php } ?>
+                    <?php if($saved){ ?>
+                        <details class="mst-mailbox-settings"<?php if(!$ready){ echo ' open'; } ?>>
+                            <summary><?php esc_html_e('Connection settings', 'wp-mailster'); ?></summary>
+                            <table class="form-table"><tbody id="oauth_server_slot"></tbody></table>
+                            <?php if(current_user_can('manage_options')){ ?>
+                                <p><a class="mst-oauth-edit-server" href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=mst_servers&subpage=edit&sid=' . (int)$options->server_inb_id), 'mst_edit_server')); ?>"><?php esc_html_e('Edit server settings', 'wp-mailster'); ?></a></p>
+                            <?php } ?>
+                            <?php if($ready && !$primary){ ?>
+                                <a class="button wpmst-oauth-start" href="<?php echo esc_url($startUrl); ?>"><?php echo esc_html($connectLabel); ?></a>
+                            <?php } ?>
+                            <?php if($hasRefreshToken){ ?>
+                                <a class="button wpmst-oauth-disconnect" href="<?php echo esc_url($disconnectUrl); ?>"><?php esc_html_e('Disconnect', 'wp-mailster'); ?></a>
+                                <?php if($lastRefresh !== ''){ ?><p><?php esc_html_e('Last refresh', 'wp-mailster'); ?>: <?php echo esc_html($dateUtils->formatDateAsConfigured($lastRefresh)); ?></p><?php } ?>
+                                <?php if($connectedEmail !== '' && strcasecmp((string)$options->list_mail, $connectedEmail) !== 0){ ?>
+                                    <p class="description"><?php esc_html_e('The authorized mailbox address differs from the mailing list address.', 'wp-mailster'); ?></p>
+                                <?php } ?>
+                            <?php } ?>
+                        </details>
+                    <?php } ?>
+                </div>
+            </td>
+        </tr>
     <?php } ?>
-	<?php
-	?>
 	<tr id="inbox_settings_toggle_row"<?php if(!$showInlineInboxSettings){ echo ' style="display:none;"'; } ?>>
 		<td colspan="2">
 			<a href="#inbox_settings" id="show_settings_inb"<?php if($openInboxSettings){ echo ' style="display:none;"'; } ?>><?php _e("Show / edit server settings", 'wp-mailster'); ?></a>
@@ -190,7 +189,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 					array(
 						"" => __("None", 'wp-mailster'),
 						"ssl" => __("SSL", 'wp-mailster'),
-						"tls" => __("TLS", 'wp-mailster')
+						"tls" => __("TLS", 'wp-mailster'),
+						"starttls" => __("STARTTLS", 'wp-mailster')
 					),
 					$secureProtocolIn,
 					null,
@@ -211,11 +211,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</td>
 	</tr>
 	<tr class="form-field" id="inbox_connection_check_row"<?php if(!$showMailboxAuthInputs){ echo ' style="display:none;"'; } ?>>
-		<td colspan="2">
-			<a href="#" id="inboxConnectionCheck2">
-				<span class="dashicons dashicons-update donotshowlink"></span><span class="donotshowlink">&nbsp;</span><?php _e("Test connection", 'wp-mailster'); ?>
-				<div id="progressIndicator1" style="display:inline; margin:5px; padding-right:20px;min-height:30px;width:30px;"></div>
-			</a>
+		<td colspan="2" id="inbox_test_home">
+            <div id="inbox_test_controls">
+                <button type="button" class="button" id="inboxConnectionCheck2"><?php esc_html_e('Test connection', 'wp-mailster'); ?></button>
+                <span id="progressIndicator1"></span>
+                <details id="oauth_test_help" hidden>
+                    <summary><?php esc_html_e('About this test', 'wp-mailster'); ?></summary>
+                    <p class="description"><?php esc_html_e('This checks whether the authorized mailbox allows IMAP access.', 'wp-mailster'); ?></p>
+                </details>
+            </div>
 		</td>
 	</tr>
 	</tbody>

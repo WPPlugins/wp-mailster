@@ -32,7 +32,15 @@ class MstGoogleOAuthProvider extends MstOAuthProvider
         return 'imap.gmail.com';
     }
 
-    public function getScopes(){
+    public function hasSendingGrant($tokenData){
+        return !isset($tokenData['scope']) || in_array('https://mail.google.com/', preg_split('/\s+/', trim($tokenData['scope'])), true);
+    }
+
+    public function getSmtpHost($mailingList){
+        return 'smtp.gmail.com';
+    }
+
+    public function getScopes($forSending = false){
         return array(
             'https://mail.google.com/',
             'openid',

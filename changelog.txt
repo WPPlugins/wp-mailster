@@ -1,5 +1,14 @@
 == Changelog ==
 
+= 1.9.3 =
+*Release Date - December 26th, 2026*
+*   [Bug Fix] Fix an SQL injection vulnerability in email thread lookups
+*   [Bug Fix] Save attachments before forwarding messages and keep shared files when deleting a message from the archive
+*   [Feature] Send list email through a connected Google or Microsoft mailbox using OAuth 2.0
+*   [Improvement] Simplify mailbox and sender setup with saved server suggestions and automatic server lookup that you can cancel
+*   [Improvement] Show To, Cc and Bcc counts in send reports and expand each count to see the recipients
+*   [Improvement] Add two-year and three-year email retention options for Club, Society and Enterprise
+
 = 1.9.2 =
 *Release Date - October 18th, 2026*
 *   [Bug Fix] Harden email attachment storage to prevent executable file uploads while retaining original filenames and existing archives

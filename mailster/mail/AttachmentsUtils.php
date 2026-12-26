@@ -35,20 +35,14 @@ class MstAttachmentsUtils
 	}
 
     public static function storeAttachments($baseDir, $attachs){
-        $log = MstFactory::getLogger();
+        if(empty($attachs)){ return array(); }
         $convUtils = MstFactory::getConverterUtils();
         $uploads = wp_upload_dir();
-        $saved = array();
-        if(empty($attachs)){
-            return $saved;
-        }
         if(!empty($uploads['error']) || !wp_mkdir_p($uploads['path'])){
-            $log->error('Could not create attachment upload directory');
-            return $saved;
+            throw new RuntimeException('Could not create attachment upload directory.');
         }
 
-        // The format marker distinguishes these files from historical archives.
-        // Neither a MIME filename nor a MIME type can affect a physical filename.
+        // Keep the existing format: encoded names are metadata, physical files are inert.
         $mailDir = false;
         for($attempt = 0; $attempt < 10; $attempt++){
             $folder = 'wpmst-attachments-' . bin2hex(random_bytes(16));
@@ -58,46 +52,61 @@ class MstAttachmentsUtils
                 break;
             }
         }
-        if($mailDir === false){
-            $log->error('Could not create a unique attachment directory');
-            return $saved;
-        }
+        if($mailDir === false){ throw new RuntimeException('Could not create a unique attachment directory.'); }
 
-        foreach(array_values($attachs) as $index => $attachment){
-            $attachmentDir = $mailDir . '/' . $index;
-            if(!mkdir($attachmentDir, 0755)){
-                $log->error('Could not create attachment directory');
-                continue;
+        $saved = array();
+        $created = array();
+        try {
+            foreach(array_values($attachs) as $index => $attachment){
+                $attachmentDir = $mailDir . '/' . $index;
+                if(!@mkdir($attachmentDir, 0755)){ throw new RuntimeException('Could not create attachment directory.'); }
+                $created[] = $attachmentDir;
+                $filename = $convUtils->imapUtf8(rawurldecode($attachment['filename']));
+                if($filename === ''){
+                    $filename = apply_filters('wpmailster_email_processing_attachment_default_filename',
+                        MstConsts::ATTACHMENT_NO_FILENAME_FOUND, $attachment);
+                }
+                $entry = (object)array(
+                    'filename' => rawurlencode($filename),
+                    'filepath' => rtrim($uploads['subdir'], '/') . '/' . $folder . '/' . $index,
+                    'content_id' => $attachment['content_id'],
+                    'disposition' => self::getDispositionType($attachment['disposition']),
+                    'type' => $attachment['type'], 'subtype' => $attachment['subtype'],
+                    'params' => $attachment['params'], 'success' => true
+                );
+                $bytes = @file_put_contents($attachmentDir . '/attachment.bin', $attachment['filedata']);
+                if($bytes === false || $bytes !== strlen($attachment['filedata'])){
+                    throw new RuntimeException('Could not store attachment completely.');
+                }
+                $saved[] = $entry;
             }
-            $filename = $convUtils->imapUtf8(rawurldecode($attachment['filename']));
-            if($filename === ''){
-                $filename = apply_filters('wpmailster_email_processing_attachment_default_filename',
-                    MstConsts::ATTACHMENT_NO_FILENAME_FOUND, $attachment);
+            return $saved;
+        } catch (Throwable $e){
+            // Nothing is registered yet, so all files created by this attempt are ours.
+            foreach($created as $directory){
+                @unlink($directory . '/attachment.bin');
+                @rmdir($directory);
             }
-            $entry = new stdClass();
-            // Keep the original name as metadata for downloads and forwarding only.
-            $entry->filename = rawurlencode($filename);
-            $entry->filepath = rtrim($uploads['subdir'], '/') . '/' . $folder . '/' . $index;
-            $entry->content_id = $attachment['content_id'];
-            $entry->disposition = self::getDispositionType($attachment['disposition']);
-            $entry->type = $attachment['type'];
-            $entry->subtype = $attachment['subtype'];
-            $entry->params = $attachment['params'];
-            $path = $attachmentDir . '/attachment.bin';
-            $bytes = file_put_contents($path, $attachment['filedata']);
-            if($bytes === false || $bytes !== strlen($attachment['filedata'])){
-                @unlink($path);
-                @rmdir($attachmentDir);
-                $log->error('Could not store attachment completely');
-                continue;
-            }
-            $entry->success = true;
-            $saved[] = $entry;
-        }
-        if(empty($saved)){
             @rmdir($mailDir);
+            throw new RuntimeException('Could not store all attachments; mailbox message retained.', 0, $e);
         }
-        return $saved;
+    }
+
+    // Used only for newly staged files when mail/attachment registration failed.
+    public static function discardStoredAttachments($attachments){
+        foreach($attachments as $attachment){
+            if(!preg_match('~(?:^|/)wpmst-attachments-[a-f0-9]{32}/[0-9]+$~D', str_replace('\\', '/', $attachment->filepath))){ continue; }
+            try {
+                // Failed compensating database deletes must not destroy referenced files.
+                if(self::hasAttachmentReferences($attachment)){ continue; }
+                $path = self::getAttachmentAbsoluteFilePath($attachment);
+                if($path !== false && !self::removeAttachmentFile($path)){
+                    throw new RuntimeException('Could not remove staged attachment file.');
+                }
+            } catch (Throwable $e){
+                MstFactory::getLogger()->error('Could not discard staged attachment; retained for recovery.');
+            }
+        }
     }
 
 	public static function getAttachmentTypeString($type, $subtype){
@@ -112,53 +121,24 @@ class MstAttachmentsUtils
 	 * @param $mailId
 	 * @param $attachs
 	 */
-	public static function saveAttachmentsInDB($mailId, $attachs){
-		$log = MstFactory::getLogger();
-		global $wpdb;
-
-		for($i=0; $i < count($attachs); $i++){
-			$attach = &$attachs[$i];
-			$log->debug('Saving to database: ' . print_r($attach, true));
-			$query = 'INSERT INTO '
-			         . $wpdb->prefix . 'mailster_attachments'
-			         . '(id,'
-			         . ' mail_id,'
-			         . ' filename,'
-			         . ' filepath,'
-			         . ' content_id,'
-			         . ' disposition,'
-			         . ' type,'
-			         . ' subtype,'
-			         . ' params'
-			         . ' )VALUES'
-			         . ' (NULL,'
-			         . '  \'' . $mailId . '\','
-			         . '  \'' . $wpdb->_real_escape($attach->filename) . '\','
-			         . '  \'' . $wpdb->_real_escape($attach->filepath) . '\','
-			         . '  \'' . $wpdb->_real_escape($attach->content_id). '\','
-			         . '  \'' . $wpdb->_real_escape($attach->disposition). '\','
-			         . '  \'' . $attach->type . '\','
-			         . '  \'' . $wpdb->_real_escape($attach->subtype). '\','
-			         . '  \'' . $wpdb->_real_escape($attach->params). '\''
-			         . ')';
-			$result = false;
-			$errorMsg = '';
-			try {
-				$result = $wpdb->query( $query ); // update cache version/state
-			} catch (Exception $e) {
-				$errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
-                $log->error('Inserting of attachment failed, error: ' . $errorMsg);
-                $log->error('Query was: ' . $query);
-			}
-			$attachId = $wpdb->insert_id;
-			if($attachId < 1){
-                $log->error('Inserting of attachment failed, error: ' . $errorMsg.' '.$wpdb->last_error);
-                $log->error('Query was: ' . $query);
-			}else{
-				$log->info('Saved attachment ' . $attach->filename . ' of mail ' . $mailId . '  new id: ' . $attachId);
-			}
-		}
-	}
+    public static function saveAttachmentsInDB($mailId, $attachs){
+        global $wpdb;
+        if((int)$mailId < 1){ throw new RuntimeException('Cannot register attachments without a stored mail.'); }
+        foreach($attachs as $attach){
+            if(isset($attach->success) && !$attach->success){
+                throw new RuntimeException('Cannot register an incomplete attachment.');
+            }
+            // Copy only attachment fields, never the source ID or internal state.
+            $row = array('mail_id' => (int)$mailId);
+            foreach(array('filename', 'filepath', 'content_id', 'disposition', 'type', 'subtype', 'params') as $field){
+                $row[$field] = $attach->$field;
+            }
+            if($wpdb->insert($wpdb->prefix . 'mailster_attachments', $row) !== 1){
+                throw new RuntimeException('Could not register attachment.');
+            }
+        }
+        return true;
+    }
 
 	public static function copyAttachments2Mail($mailIdSource, $mailIdTarget){
 		$log = MstFactory::getLogger();
@@ -171,8 +151,11 @@ class MstAttachmentsUtils
 	public static function getAttachmentsOfMail($mailId){
 		$log = MstFactory::getLogger();
 		global $wpdb;
-		$query = 'SELECT * from ' . $wpdb->prefix . 'mailster_attachments WHERE mail_id = \''.$mailId.'\' ORDER BY id';
+		$query = 'SELECT * from ' . $wpdb->prefix . 'mailster_attachments WHERE mail_id = \''.(int)$mailId.'\' ORDER BY id';
 		$attachs = $wpdb->get_results( $query );
+        if($wpdb->last_error !== '' || !is_array($attachs)){
+            throw new RuntimeException('Could not read attachment records.');
+        }
 		return $attachs;
 	}
 
@@ -250,93 +233,46 @@ class MstAttachmentsUtils
 		return file_get_contents($absolutePath);
 	}
 
-	public static function deleteAttachmentsOfMail($mailId, $removeEntryFromDB=true){
-		$log = MstFactory::getLogger();
-		$mailModel = MstFactory::getMailModel();
-		$mailModel->setId($mailId);
-		$mail = $mailModel->getData();
-		if($mail->has_attachments == 1){
-			$log->debug('Mail ' . $mailId . ' has attachments, delete them');
-            $allAttachmentFolders = array();
-			$attachFolder = null;
+    private static function hasAttachmentReferences($attachment, $excludeId = 0){
+        global $wpdb;
+        $modern = preg_match('~(?:^|/)wpmst-attachments-[a-f0-9]{32}/[0-9]+$~D', str_replace('\\', '/', $attachment->filepath));
+        foreach(array('mailster_attachments', 'mailster_oa_attachments') as $table){
+            $where = $wpdb->prepare('filepath = %s', $attachment->filepath);
+            // Modern filenames are metadata; all names in this directory share one file.
+            if(!$modern){ $where .= $wpdb->prepare(' AND filename = %s', $attachment->filename); }
+            if($excludeId > 0 && $table === 'mailster_attachments'){ $where .= ' AND id <> ' . (int)$excludeId; }
+            $reference = $wpdb->get_var('SELECT 1 FROM ' . $wpdb->prefix . $table . ' WHERE ' . $where . ' LIMIT 1');
+            if($wpdb->last_error !== ''){ throw new RuntimeException('Could not check attachment references.'); }
+            if($reference !== null){ return true; }
+        }
+        return false;
+    }
 
-			$attachs = self::getAttachmentsOfMail($mailId);
-            $uploads = wp_get_upload_dir();
-            $log->debug('deleteAttachmentsOfMail attachs: '.print_r($attachs, true));
-            $log->debug('deleteAttachmentsOfMail upload dir: '.print_r($uploads, true));
+    private static function removeAttachmentFile($path){
+        if(file_exists($path) && (!is_file($path) || !@unlink($path))){ return false; }
+        $directory = dirname($path);
+        @rmdir($directory);
+        // Historical per-attachment directories also sit below one per-message folder.
+        if(ctype_digit(basename($directory))){ @rmdir(dirname($directory)); }
+        return true;
+    }
 
-			for($i=0; $i < count($attachs); $i++){
-				$attach = &$attachs[$i];
-                $fname = self::getAttachmentAbsoluteFilePath($attach);
-                if($fname === false){
-                    $log->warning('Refusing to delete attachment outside the upload directory');
-                    continue;
+    public static function deleteAttachmentsOfMail($mailId, $removeEntryFromDB=true){
+        global $wpdb;
+        foreach(self::getAttachmentsOfMail((int)$mailId) as $attachment){
+            if(!self::hasAttachmentReferences($attachment, $attachment->id)){
+                $path = self::getAttachmentAbsoluteFilePath($attachment);
+                if($path === false){
+                    MstFactory::getLogger()->warning('Refusing to delete attachment with an invalid storage path');
+                    return false;
                 }
-                $attachFolder = dirname($fname);
-                $allAttachmentFolders[] = $attachFolder;
-
-				$log->debug('Work with attachment: ' . $fname .' (ID: '.$attach->id.')');
-				if(!is_dir($fname)){
-					if(file_exists($fname)){
-						if(!touch($fname)){
-							$log->error('can not touch ' . $fname);
-						}
-						if(unlink($fname)){
-							$log->debug('attachment successfully deleted/unlinked: ' . $fname);
-						}else{
-							$log->error('attachment not deleted/unlinked: ' . $fname);
-						}
-					}else{
-						$log->error('attachment does not exist: ' . $fname);
-					}
-				}else{
-					$log->error('attachment not a file: ' . $fname);
-				}
-
-				if($removeEntryFromDB && $attach->id > 0){
-					$log = MstFactory::getLogger();
-					global $wpdb;
-
-					$query = 'DELETE FROM ' . $wpdb->prefix . 'mailster_attachments'
-					         . ' WHERE id = \''. $attach->id .'\'';
-					try {
-						$result = $wpdb->query( $query );
-					} catch (Exception $e) {
-						$errorMsg = 'Exception ' . get_class($e) . ' Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
-						$log->error('deleteAttachmentsOfMail Failed to delete attachment DB entry of attachment ID: '.$attach->id.', error: ' . $errorMsg);
-						return false;
-					}
-				}
-			}
-
-            $parentAttachFolder = null;
-            foreach($allAttachmentFolders as $attachFolder){
-                // try to delete directory that contained attachments
-                if(is_dir($attachFolder)){
-                    if(rmdir($attachFolder)){
-                        $log->debug('attachment dir successfully deleted: ' . $attachFolder);
-                        if(basename($attachFolder) === '0'){ // because this could be something like /2023/03/s6j7t00s/0
-                            $log->debug('Go one up...');
-                            $parentAttachFolder = dirname($attachFolder); // go one level up
-                        }
-                    }else{
-                        $log->error('attachment dir not deleted: ' . $attachFolder);
-                    }
-                }else{
-                    $log->error('not a directory: ' . $attachFolder);
-                }
+                if(!self::removeAttachmentFile($path)){ return false; }
             }
-            if($parentAttachFolder && is_dir($parentAttachFolder)){
-                $log->debug('PARENT attachment dir to deal with: ' . $parentAttachFolder);
-                if(rmdir($parentAttachFolder)){
-                    $log->debug('PARENT attachment dir successfully deleted: ' . $parentAttachFolder);
-                }else{
-                    $log->error('PARENT attachment dir not deleted: ' . $parentAttachFolder);
-                }
+            if($removeEntryFromDB && $wpdb->delete($wpdb->prefix . 'mailster_attachments', array('id' => (int)$attachment->id), array('%d')) === false){
+                return false;
             }
-		}else{
-			$log->debug('Mail ' . $mailId . ' has no attachments to delete');
-		}
+        }
+        return true;
     }
 
 }

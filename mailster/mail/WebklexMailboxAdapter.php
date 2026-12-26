@@ -430,7 +430,7 @@ class MstWebklexMailboxAdapter implements MstMailboxAdapter
             );
         }
 
-        $server = $this->getInboxServer($mailingList);
+        $server = MstMailingListUtils::getInboxServer($mailingList);
         $oauthProviderKey = $server && isset($server->oauth_provider) ? trim(strtolower((string)$server->oauth_provider)) : MstConsts::OAUTH_PROVIDER_NONE;
         $oauthProvider = MstFactory::getOAuthProvider($oauthProviderKey);
         if(!$server || !$oauthProvider){
@@ -456,15 +456,6 @@ class MstWebklexMailboxAdapter implements MstMailboxAdapter
             'password' => $accessToken,
             'authentication' => 'oauth',
         );
-    }
-
-    private function getInboxServer($mailingList){
-        if(!$mailingList || !isset($mailingList->server_inb_id) || intval($mailingList->server_inb_id) < 1){
-            return false;
-        }
-
-        global $wpdb;
-        return $wpdb->get_row('SELECT * FROM ' . $wpdb->prefix . 'mailster_servers WHERE id = ' . intval($mailingList->server_inb_id));
     }
 
     private function normalizeProtocol($protocol){

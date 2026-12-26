@@ -49,6 +49,8 @@ require_once $idnaConvertFolder . 'PunycodeInterface.php';
 require_once $idnaConvertFolder . 'Punycode.php';
 require_once $idnaConvertFolder . 'IdnaConvert.php';
 
+class MstOAuthSendingUnavailable extends RuntimeException {}
+
 class MstMailer extends PHPMailer
 {
 
@@ -57,6 +59,45 @@ class MstMailer extends PHPMailer
 	 * @since  11.3
 	 */
 	protected static $instances = array();
+
+    private $oauthListId;
+
+    public function useConnectedMailbox($listId){
+        $this->oauthListId = (int)$listId;
+        $this->isSMTP();
+    }
+
+    private function prepareConnectedMailbox(){
+        $list = MstFactory::getMailingListUtils()->getMailingList($this->oauthListId);
+        if(!$list || (int)$list->mail_out_oauth !== MstConsts::OAUTH_SENDING_ACTIVE
+            || $list->mail_in_auth_mode !== MstConsts::MAIL_AUTH_MODE_OAUTH2){
+            throw new MstOAuthSendingUnavailable(__('Save and authorize the connected mailbox for sending first.', 'wp-mailster'));
+        }
+        $provider = MstFactory::getOAuthProvider($list->mail_in_oauth_provider);
+        $server = MstMailingListUtils::getInboxServer($list);
+        if(!$provider || !$provider->isServerConfigured($server) || !$provider->isMailingListConnected($list)){
+            throw new MstOAuthSendingUnavailable(__('Reconnect the mailbox to resume sending.', 'wp-mailster'));
+        }
+        $token = $provider->getValidAccessToken($list, $server);
+        $address = $provider->getMailboxAddress($list);
+        if(!$token || !is_email($address) || (int)$list->mail_out_oauth !== MstConsts::OAUTH_SENDING_ACTIVE){
+            throw new MstOAuthSendingUnavailable($list->mail_in_oauth_last_error ?: __('Reconnect the mailbox to resume sending.', 'wp-mailster'));
+        }
+
+        require_once __DIR__ . '/OAuthSmtp.php';
+        $personalOutlook = $list->mail_in_oauth_provider === 'microsoft' && !empty($list->mail_out_ms_personal);
+        $this->smtp = new MstOAuthSmtp($token, $personalOutlook);
+        $this->Host = $provider->getSmtpHost($list);
+        $this->Port = 587;
+        $this->SMTPSecure = 'tls';
+        $this->SMTPAuth = true;
+        $this->AuthType = 'XOAUTH2';
+        $this->Username = $address;
+        $this->Password = '';
+        $this->From = $address;
+        $this->Sender = $address;
+        $this->SMTPDebug = 0;
+    }
 
 	/**
 	 * @var    string  Charset of the message.
@@ -110,8 +151,14 @@ class MstMailer extends PHPMailer
 	{
         $result = false;
 	    try {
+            if($this->oauthListId !== null){
+                $this->prepareConnectedMailbox();
+            }
             $result = parent::send();
             if ($result == false){
+                if($this->oauthListId !== null && $this->smtp->authenticationError !== ''){
+                    throw new MstOAuthSendingUnavailable($this->smtp->authenticationError);
+                }
                 $log = MstFactory::getLogger();
                 $errorInfo = $this->ErrorInfo;
                 if($log){
@@ -119,8 +166,18 @@ class MstMailer extends PHPMailer
                 }
                 throw new RuntimeException(sprintf('%s::Send failed: "%s".', get_class($this), $errorInfo));
             }
+        }catch(MstOAuthSendingUnavailable $e){
+            $this->setError($e->getMessage());
+            throw $e;
         }catch(Exception $e){
+            if(!$this->IsError()){
+                $this->setError($e->getMessage());
+            }
 	        throw new RuntimeException(sprintf('%s::Send failed: "%s".', get_class($this), $e->getMessage()));
+        }finally{
+            if($this->oauthListId !== null){
+                $this->smtp = null;
+            }
         }
 
 		return $result;
@@ -338,4 +395,4 @@ class MstMailer extends PHPMailer
 
 		return $this;
 	}
-}		
+}

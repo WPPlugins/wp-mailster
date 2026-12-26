@@ -26,6 +26,7 @@ class MstMailingListMailbox
 {
 	private $mailboxAdapter;
 	private $mList;
+    private $mailboxOpened = false;
 
     function __construct(){
         $this->mailboxAdapter = null;
@@ -67,20 +68,32 @@ class MstMailingListMailbox
 			return false;
 		}
 
-        return $this->mailboxAdapter->open($mailingList);
+        $this->mailboxOpened = (bool)$this->mailboxAdapter->open($mailingList);
+        return $this->mailboxOpened;
 	}
 	
-	function close(){			
-		$this->log('debug', 'Deleting mails marked for deletion...', MstConsts::LOGENTRY_MAIL_RETRIEVE);
-		if($this->mailboxAdapter){
-            $this->mailboxAdapter->expunge(); // delete mails marked for deletion
+    function close(){
+        $adapter = $this->mailboxAdapter;
+        $opened = $this->mailboxOpened;
+        $this->mailboxAdapter = null;
+        $this->mailboxOpened = false;
+        if(!$adapter){ return; }
+        $failure = null;
+        try {
+            if($opened){ $adapter->expunge(); }
+            $this->log('debug', 'Cleared errors before closing: ' . $adapter->getErrors(), MstConsts::LOGENTRY_MAIL_RETRIEVE);
+        } catch (Throwable $e){
+            $failure = $e;
+        } finally {
+            try { $adapter->close(); }
+            catch (Throwable $e){
+                if($failure === null){ $failure = $e; }
+                else { $this->log('error', 'Mailbox close also failed.', MstConsts::LOGENTRY_MAIL_RETRIEVE); }
+            }
         }
-		$msgs = $this->getErrors(); // clear (useless) notices/warnings		
-		$this->log('debug', 'Cleared errors before closing: ' . $msgs, MstConsts::LOGENTRY_MAIL_RETRIEVE);
-		$res = ($this->mailboxAdapter ? $this->mailboxAdapter->close() : false); // close mailbox
-		$this->log('debug', 'Mailbox closed: ' . ($res ? 'Yes' : 'No'), MstConsts::LOGENTRY_MAIL_RETRIEVE);
-	}
-	
+        if($failure !== null){ throw $failure; }
+    }
+
 	function getErrors(){
         if($this->mailboxAdapter){
             return $this->mailboxAdapter->getErrors();
@@ -538,23 +551,27 @@ class MstMailingListMailbox
 		$insertId = 0;
 		$this->log('debug', 'storeMessageAndAttachments()');
 				
-		if( ($mail->isBouncedMail == false) && ($mail->hasUnauthSender == false) && ($mail->isFilteredMail == false) && ($mail->needsModeration == false) ){
-			$this->log('debug', 'Insert mail data into DB', MstConsts::LOGENTRY_MAIL_RETRIEVE);	
-			$insertId = $mstQueue->saveAndEnqueueMail($mail, $this->mList);						
-		}else{
-            $this->log('debug', 'Not enqueuing mail, handling/saving as bounced or blocked or moderated', MstConsts::LOGENTRY_MAIL_RETRIEVE);
-			$insertId = $mstQueue->saveNonQueueMail($mail, $this->mList, $mail->hasUnauthSender, $mail->isBouncedMail, $mail->isFilteredMail, $mail->needsModeration);
-		}
-		
-		$this->log('debug', 'Insert ID: ' . $insertId, MstConsts::LOGENTRY_MAIL_RETRIEVE);
-        if ($insertId <= 0) {
-            $this->log('error', 'storeMessageAndAttachments returning, since failed to save email "'.$mail->subject.'" of list ID '.$this->mList->id, MstConsts::LOGENTRY_MAIL_RETRIEVE);
-            return false;
+        $attachUtils = MstFactory::getAttachmentsUtils();
+        $saved = $attachUtils->storeAttachments('', $mail->attachments);
+        $mail->has_attachments = empty($saved) ? '0' : '1';
+        $registered = false;
+        $beforePublish = function($storedMail) use ($attachUtils, $saved, &$registered){
+            $attachUtils->saveAttachmentsInDB($storedMail->id, $saved);
+            $registered = true;
+        };
+        try {
+            if(!$mail->isBouncedMail && !$mail->hasUnauthSender && !$mail->isFilteredMail && !$mail->needsModeration){
+                $insertId = $mstQueue->saveAndEnqueueMail($mail, $this->mList, $beforePublish);
+            }else{
+                $insertId = $mstQueue->saveNonQueueMail($mail, $this->mList, $mail->hasUnauthSender,
+                    $mail->isBouncedMail, $mail->isFilteredMail, $mail->needsModeration, $beforePublish);
+            }
+        } finally {
+            if(!$registered){ $attachUtils->discardStoredAttachments($saved); }
         }
+        if($insertId <= 0){ return false; }
+        $mail->id = $insertId;
 
-		$mail->id = $insertId;
-		$mail = $this->storeAttachments($mail);
-				
 		$this->log('debug', 'Need to assign a thread to the mail...', MstConsts::LOGENTRY_MAIL_RETRIEVE);
 		$threadId = $threadUtils->getThreadIdOfMail($mail);
 		if(!$threadId){
@@ -599,7 +616,12 @@ class MstMailingListMailbox
 		$this->log('debug', 'Has attachments to save: ' . ((count($mail->attachments) > 0) ? 'Yes' : 'No'), MstConsts::LOGENTRY_MAIL_RETRIEVE);
 		$baseDir = "";
 		$savedAttachs = $attachUtils->storeAttachments($baseDir, $mail->attachments); // Save attachments to files
-		$attachUtils->saveAttachmentsInDB($mail->id, $savedAttachs); // Save attachments in DB	
+        try {
+            $attachUtils->saveAttachmentsInDB($mail->id, $savedAttachs);
+        } catch (Throwable $e){
+            $attachUtils->discardStoredAttachments($savedAttachs);
+            throw $e;
+        }
 		$mail->has_attachments = ( count($mail->attachments) > 0 ? '1' : '0');
 		
 		return $mail;

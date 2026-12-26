@@ -202,22 +202,16 @@ class MstSendEvent
 	}
 
 	public static function getEventExtraInformation(&$entry){
-		$log = MstFactory::getLogger();
-		$eventImg = '/../asset/images/';
-		$mstUtils	= MstFactory::getUtils();
-		$mailUtils = MstFactory::getMailUtils();
+		if(empty($entry->recips)){
+			return;
+		}
 
-		if($entry->recips && $entry->recips != null){
-			$entry->recips = $mstUtils->jsonDecode($entry->recips);
-			if(!isset($entry->recips->to)){
-				return;
+		$entry->recips = MstFactory::getUtils()->jsonDecode($entry->recips);
+		$mailUtils = MstFactory::getMailUtils();
+		foreach(array('to', 'cc', 'bcc') as $type){
+			if(!empty($entry->recips->$type)){
+				$entry->recips->{$type.'Str'} = $mailUtils->getRecipInfoStr($entry->recips->$type, false, false);
 			}
-			$entry->recips->toImg = plugins_url( $eventImg.'16-user-to.png', dirname(__FILE__) );
-			$entry->recips->ccImg = plugins_url( $eventImg.'16-user-cc.png', dirname(__FILE__) );
-			$entry->recips->bccImg = plugins_url( $eventImg.'16-user-bcc.png', dirname(__FILE__) );
-			$entry->recips->toStr = $mailUtils->getRecipInfoStr($entry->recips->to, false, false, "\r\n");
-			$entry->recips->ccStr = $mailUtils->getRecipInfoStr($entry->recips->cc, false, false, "\r\n");
-			$entry->recips->bccStr = $mailUtils->getRecipInfoStr($entry->recips->bcc, false, false, "\r\n");
 		}
 	}
 

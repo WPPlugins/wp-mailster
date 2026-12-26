@@ -5,7 +5,7 @@
  * Description: The Mailing List Plugin For WordPress
  * Author: brandtoss
  * Author URI: https://www.wpmailster.com
- * Version: 1.9.2.0
+ * Version: 1.9.3.0
  * License: GPL-2.0+
  * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
  * Requires at least: 5.3
@@ -165,8 +165,7 @@ class wpmst_mailster {
                 $log->info('mst_setup No wpmst_cfg_mailster_db_version');
                 mailster_install_or_update();
             }else{
-                $currentVersion = "1.9.2.0";
-                $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
+                $currentVersion = wpmst_current_db_version();
                 if(version_compare($dbVersion, $currentVersion, '<')){
                     $log->info('mst_setup DB version '.$dbVersion.' smaller than current version '.$currentVersion);
                     mailster_install_or_update();
@@ -309,6 +308,24 @@ class wpmst_mailster {
                 'deleted_first_email' => __('Deleted first email in inbox', 'wp-mailster'),
                 'deleted_all_emails' => __('Deleted all emails in inbox', 'wp-mailster'),
                 'save_lic_chk_nonce' => wp_create_nonce('wpmst_save_lic_chk_result_action'),
+                'discovery' => array(
+                    'cancel' => __('Cancel lookup', 'wp-mailster'),
+                    'cancelled' => __('Lookup cancelled. Enter the server settings manually.', 'wp-mailster'),
+                    'looking' => __('Looking up mail server settings…', 'wp-mailster'),
+                    'missing' => __('No supported secure settings were found. Enter the server settings manually.', 'wp-mailster'),
+                    'verified' => __('Filled in the published settings and verified the encrypted connection. Use Test connection to check your login.', 'wp-mailster'),
+                    'unverified' => __('Filled in the published settings. The encrypted connection could not be verified. Review the settings and use Test connection.', 'wp-mailster'),
+                    'failed' => __('Server lookup could not finish. You can enter the settings manually.', 'wp-mailster'),
+                    'loadFailed' => __('Could not load the saved server settings. Select the server again to retry.', 'wp-mailster'),
+                    'oauthInbox' => __('This provider requires OAuth. Choose a configured OAuth inbox server.', 'wp-mailster'),
+                    'oauthSmtp' => __('To send with this provider, choose its OAuth inbox and select Connected mailbox in Sender settings.', 'wp-mailster')
+                ),
+                'oauthDisconnect' => __('Disconnect this mailbox from the list? Receiving and sending through it will stop. You can also revoke app access in your provider account.', 'wp-mailster'),
+                'oauthSaveFirst' => __('Save the mailing list before authorizing this mailbox.', 'wp-mailster'),
+                'leaveList' => __('Leave this page and discard unsaved list changes?', 'wp-mailster'),
+                'senderTestMissingAdmin' => __('Enter the mailing list admin email under General before sending a test email.', 'wp-mailster'),
+                'senderTestSaveAdmin' => __('Save the updated mailing list admin email before testing the connected mailbox.', 'wp-mailster'),
+                'senderTestFailed' => __('The sender test request failed. Try again.', 'wp-mailster'),
                 'list_tools_nonce' => wp_create_nonce('wpmst_list_tools_action'),
                 'dashboard_nonce' => wp_create_nonce('wpmst_dashboard_action'),
             ));
@@ -632,12 +649,10 @@ Archived Emails
                                 $mstQueue->enqueueMail($mail, $mList);
                             } else {
                                 $log->debug('Email origins in a different list (id ' . $mail->list_id . '), thus create a copy and enqueue it as a new email...');
-                                $mailCopyId = $mstQueue->saveAndEnqueueMail($mail, $mList);
-
-                                if ($mail->has_attachments > 0) {
-                                    $log->debug('Email contains attachments, therefore copy attachments table entries...');
-                                    $attachUtilts->copyAttachments2Mail($mailId, $mailCopyId);
-                                }
+                                $mailCopyId = $mstQueue->saveAndEnqueueMail($mail, $mList, function($copy) use ($attachUtilts, $mailId){
+                                    $attachUtilts->copyAttachments2Mail($mailId, $copy->id);
+                                });
+                                if($mailCopyId < 1){ throw new RuntimeException('Could not store mail for resend.'); }
                             }
 
                             // ####### SAVE SEND EVENT  ########
@@ -1839,12 +1854,47 @@ function wpmst_ajax_callback_do_lic_reavulation(){
     }
 }
 
+add_action('wp_ajax_wpmst_suggest_list_server', 'wpmst_suggest_list_server');
+function wpmst_suggest_list_server() {
+    check_ajax_referer('wpmst_list_tools_action');
+    if (!current_user_can('manage_options')) {
+        wp_send_json_error(null, 403);
+    }
+    $email = isset($_POST['email']) && is_string($_POST['email']) ? trim(wp_unslash($_POST['email'])) : '';
+    $side = $_POST['side'] ?? '';
+    if (!is_email($email) || !in_array($side, array('in', 'out'), true)) {
+        wp_send_json_error(null, 400);
+    }
+    if (!empty($_POST['prefer_saved'])) {
+        $domain = substr(strrchr($email, '@'), 1);
+        $server = MstFactory::getServerModel()->getServerForEmailDomain($domain, $side);
+        if ($server) {
+            $provider = $side === 'in' ? MstFactory::getOAuthProvider($server->oauth_provider) : null;
+            $message = $provider
+                /* translators: %s is the mailbox provider, e.g. Google or Microsoft. */
+                ? sprintf(__('Selected the saved %s OAuth server for this domain. Save this list, then connect its mailbox.', 'wp-mailster'), $provider->getProviderLabel())
+                : __('Selected the saved server used by other lists at this domain.', 'wp-mailster');
+            wp_send_json_success(array('id' => (int)$server->id, 'message' => $message));
+        }
+    }
+    $settings = null;
+    if (!empty($_POST['discover'])) {
+        require_once __DIR__ . '/mailster/mail/ServerDiscovery.php';
+        $settings = (new MstServerDiscovery())->discover($email, $side);
+        if ($settings && empty($settings['needsOAuth'])) {
+            require_once __DIR__ . '/mailster/mail/DiscoveredServerCheck.php';
+            $settings['verified'] = MstDiscoveredServerCheck::check($settings);
+        }
+    }
+    wp_send_json_success(array('settings' => $settings));
+}
+
 //ajax load of server details
 add_action("wp_ajax_wpmst_get_server_data", "wpmst_get_server_data");
 function wpmst_get_server_data() {
     $log = MstFactory::getLogger();
     if(!isset( $_POST['_wpnonce'] ) || !wp_verify_nonce($_POST['_wpnonce'], 'wpmst_list_tools_action')){
-        $log->error('wpmst_get_server_data Invalid nonce '.print_r($_POST, true));
+        $log->error('wpmst_get_server_data Invalid nonce');
         wp_send_json_error( 'Invalid nonce' );
         wp_die();
     }
@@ -1860,7 +1910,9 @@ function wpmst_get_server_data() {
         if($ret && !property_exists($ret, 'oauth_provider')){
             $ret->oauth_provider = MstConsts::OAUTH_PROVIDER_NONE;
         }
-		echo json_encode( $ret );
+		$fields = array('id', 'name', 'server_host', 'server_port', 'protocol', 'secure_protocol',
+            'secure_authentication', 'connection_parameter', 'oauth_provider');
+        wp_send_json(array_intersect_key((array)$ret, array_flip($fields)));
 	}
 	exit();
 }
@@ -1985,12 +2037,18 @@ function wpmst_oauth_callback($providerKey, $statusQueryArg, $callbackAction, $r
         wp_die(__('Mailing list not found for OAuth callback.', 'wp-mailster'));
     }
 
-    if(intval($statePayload['server_id']) !== intval($mailingList->server_inb_id)
+    if(!empty($statePayload['for_sending']) !== !empty($mailingList->mail_out_oauth)
+        || intval($statePayload['server_id']) !== intval($mailingList->server_inb_id)
         || $mailingList->mail_in_auth_mode !== MstConsts::MAIL_AUTH_MODE_OAUTH2){
         wp_die(__('Mailbox settings changed during authorization. Please start the connection again.', 'wp-mailster'));
     }
 
     if(isset($_GET['error'])){
+        if((int)($mailingList->mail_out_oauth ?? 0) === MstConsts::OAUTH_SENDING_PENDING
+            && $provider->isMailingListConnected($mailingList) && $_GET['error'] === 'access_denied'){
+            wp_safe_redirect(add_query_arg($statusQueryArg, 'sending_denied', $returnUrl));
+            exit;
+        }
         $errorMessage = $provider->getRefreshFailureMessage(array('error' => sanitize_text_field($_GET['error'])));
         $provider->storeErrorForList($listId, $errorMessage, $mailingList);
         wp_safe_redirect(add_query_arg($statusQueryArg, 'error', $returnUrl));
@@ -2013,7 +2071,7 @@ function wpmst_oauth_callback($providerKey, $statusQueryArg, $callbackAction, $r
     if($redirectUri === null || trim((string)$redirectUri) === ''){
         $redirectUri = admin_url('admin-post.php?action=' . $callbackAction);
     }
-    $tokenData = $provider->exchangeAuthorizationCode($server, $code, $redirectUri);
+    $tokenData = $provider->exchangeAuthorizationCode($server, $code, $redirectUri, !empty($statePayload['for_sending']));
     if(!$provider->isValidTokenSet($tokenData)){
         $errorMessage = $provider->getRefreshFailureMessage($tokenData);
         $log->error('wpmst_oauth_callback provider '.$provider->getProviderKey().' token exchange failed for list '.$listId.': '.$errorMessage);

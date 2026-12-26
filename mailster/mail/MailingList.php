@@ -61,6 +61,8 @@ class MstMailingList
     public $published;
     public $active;
     public $use_cms_mailer;
+    public $mail_out_ms_personal = 0;
+    public $mail_out_oauth = MstConsts::OAUTH_SENDING_OFF;
     public $mail_in_use_sec_auth;
     public $mail_out_use_sec_auth;
     public $public_registration;
